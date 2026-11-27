@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MessageSquare, ShieldCheck, Zap, BarChart3, Globe } from "lucide-react";
+import { MessageSquare, ShieldCheck, Zap, BarChart3, Globe, Clock } from "lucide-react";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { logHttpEvent } from "@/lib/logs/http-logs";
 import { track } from "@/lib/activity/track";
@@ -16,6 +16,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [timeoutReason] = useState(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("reason") === "timeout";
+    }
+    return false;
+  });
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const supabase = createClient();
@@ -163,6 +169,13 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleLogin} className="grid gap-4">
+              {timeoutReason && !error && (
+                <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-600 dark:text-amber-400 animate-in zoom-in-95 duration-300">
+                  <Clock className="size-4 shrink-0 text-amber-500" />
+                  <span>You were automatically signed out due to inactivity to protect your account.</span>
+                </div>
+              )}
+
               {error && (
                 <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive animate-in zoom-in-95 duration-300">
                   {error}

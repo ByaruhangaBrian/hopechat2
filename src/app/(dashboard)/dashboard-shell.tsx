@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { SubscriptionBanner } from "@/components/billing/subscription-banner";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ConsentNotice } from "@/components/consent/consent-notice";
+import { IdleTimeoutManager } from "@/components/auth/idle-timeout-manager";
 import { canAccess, type PermissionKey } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -118,6 +119,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      <IdleTimeoutManager />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />

@@ -559,6 +559,7 @@ export default function LandingPage() {
       points: [
         "Full audit of logins, contacts, pipelines, broadcasts, and automations",
         "Tenant teams see activity events — never visitor IP addresses or location",
+        "Configurable inactivity auto-logout timeouts to safeguard unattended desks and live chats",
         "IPs are kept for security only and automatically truncated to their network prefix after 90 days",
         "Consent first: every new tenant accepts the Terms & Privacy Policy before using the app"
       ],
@@ -707,7 +708,7 @@ export default function LandingPage() {
     },
     {
       q: "What activity does HopeChat track, and how long is data kept?",
-      a: "We keep a privacy-first activity trail of events inside your workspace — logins, contact and pipeline changes, broadcasts, automation runs, and settings updates — so you can audit what happened and who did it. Your team never sees visitor IP addresses or location; IPs are captured only for security and automatically truncated to their network prefix after 90 days. New tenants are asked to accept the Terms of Service and Privacy Policy before using the platform, and your consent records are kept intact for audit purposes. Full details are in the Privacy Policy.",
+      a: "We keep a privacy-first activity trail of events inside your workspace — logins, contact and pipeline changes, broadcasts, automation runs, and settings updates — so you can audit what happened and who did it. Workspaces also include configurable automatic inactivity logout timeouts to prevent unauthorized access on unattended office computers. Your team never sees visitor IP addresses or location; IPs are captured only for security and automatically truncated to their network prefix after 90 days. New tenants are asked to accept the Terms of Service and Privacy Policy before using the platform, and your consent records are kept intact for audit purposes. Full details are in the Privacy Policy.",
     },
   ];
 

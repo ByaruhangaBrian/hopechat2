@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Settings, MessageSquare, Tag, User, Cpu, Blocks, Coins, Users, ClipboardList } from 'lucide-react';
+import { Settings, MessageSquare, Tag, User, Blocks, Coins, Users, ClipboardList } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { TagManager } from '@/components/settings/tag-manager';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { PasswordForm } from '@/components/settings/password-form';
+import { IdleTimeoutCard } from '@/components/settings/idle-timeout-card';
 import { SessionsCard } from '@/components/settings/sessions-card';
 import { IntegrationsHub } from '@/components/settings/integrations-hub';
 import { BillingPlan } from '@/components/settings/billing-plan';
@@ -127,6 +128,7 @@ export default function SettingsPage() {
         <TabsContent value="profile" className="space-y-6">
           <ProfileForm />
           <PasswordForm />
+          <IdleTimeoutCard />
           <SessionsCard />
         </TabsContent>
 

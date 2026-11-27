@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { Header } from "@/components/layout/header";
+import { IdleTimeoutManager } from "@/components/auth/idle-timeout-manager";
 import { ShieldCheck } from "lucide-react";
 
 function AdminShellInner({ children }: { children: React.ReactNode }) {
@@ -43,6 +44,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex h-screen overflow-hidden bg-background">
+      <IdleTimeoutManager isSuperAdmin />
       <AdminSidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
