@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Clock, LogOut, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { createClient } from '@/lib/supabase/client';
@@ -62,17 +62,16 @@ function playWarningChime() {
 }
 
 export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeoutManagerProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const { user, profile, signOut } = useAuth();
   const supabase = createClient();
 
-  const isSuperAdmin = propIsSuperAdmin || profile?.is_superadmin || pathname?.startsWith('/admin');
+  // Superadmin policy strictly applies when inside /admin routes or when propIsSuperAdmin is explicitly true
+  const isSuperAdmin = Boolean(propIsSuperAdmin || pathname?.startsWith('/admin'));
   const businessId = profile?.business_id;
 
   // Timeout setting in minutes (0 = disabled)
   const [timeoutMinutes, setTimeoutMinutes] = useState<number>(() => {
-    if (isSuperAdmin) return SUPERADMIN_TIMEOUT_MINUTES;
     if (typeof window !== 'undefined') {
       const cached = localStorage.getItem(STORAGE_TENANT_TIMEOUT_KEY);
       if (cached !== null) {
@@ -83,9 +82,13 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
     return 0; // default for regular businesses is disabled
   });
 
+  // Effective timeout minutes (superadmin routes enforce fixed 30m)
+  const effectiveTimeout = isSuperAdmin ? SUPERADMIN_TIMEOUT_MINUTES : timeoutMinutes;
+
   const [showWarning, setShowWarning] = useState(false);
   const [countdown, setCountdown] = useState(WARNING_WINDOW_SECONDS);
 
+  const mountTimeRef = useRef<number>(0);
   const lastActivityRef = useRef<number>(0);
   const lastRecordedRef = useRef<number>(0);
   const chimePlayedRef = useRef<boolean>(false);
@@ -93,12 +96,7 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
 
   // Sync settings for tenant from database
   useEffect(() => {
-    if (isSuperAdmin) {
-      setTimeoutMinutes(SUPERADMIN_TIMEOUT_MINUTES);
-      return;
-    }
-
-    if (!businessId) return;
+    if (isSuperAdmin || !businessId) return;
 
     let mounted = true;
     async function fetchBusinessTimeout() {
@@ -207,17 +205,28 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
   useEffect(() => {
     // Initial activity timestamp check
     const now = Date.now();
+    mountTimeRef.current = now;
+    lastRecordedRef.current = now;
+
     const stored = localStorage.getItem(STORAGE_LAST_ACTIVE_KEY);
     if (stored) {
       const parsed = parseInt(stored, 10);
-      if (!isNaN(parsed) && parsed > 0) {
+      const timeoutMs = (effectiveTimeout > 0 ? effectiveTimeout : 30) * 60 * 1000;
+      // Stale if NaN, non-positive, older than timeoutMs, or more than 1 min in the future
+      const isStale = isNaN(parsed) || parsed <= 0 || (now - parsed >= timeoutMs) || (parsed > now + 60000);
+      if (!isStale) {
         lastActivityRef.current = parsed;
       } else {
         lastActivityRef.current = now;
+        try {
+          localStorage.setItem(STORAGE_LAST_ACTIVE_KEY, String(now));
+        } catch {}
       }
     } else {
       lastActivityRef.current = now;
-      localStorage.setItem(STORAGE_LAST_ACTIVE_KEY, String(now));
+      try {
+        localStorage.setItem(STORAGE_LAST_ACTIVE_KEY, String(now));
+      } catch {}
     }
 
     const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
@@ -255,7 +264,7 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
       window.removeEventListener('storage', storageHandler);
       document.removeEventListener('visibilitychange', visibilityHandler);
     };
-  }, [recordActivity]);
+  }, [recordActivity, effectiveTimeout]);
 
   // Handle explicit stay signed in action
   const handleStaySignedIn = () => {
@@ -267,23 +276,27 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
   // Handle immediate manual signout from modal
   const handleSignOutNow = async () => {
     setShowWarning(false);
-    await signOut();
+    try {
+      localStorage.removeItem(STORAGE_LAST_ACTIVE_KEY);
+    } catch {}
+    await signOut('/login');
   };
 
   // Main countdown interval (checks every second)
   useEffect(() => {
-    if (!user) return;
-    if (timeoutMinutes <= 0) {
-      // Inactivity timeout disabled
-      if (showWarning) setShowWarning(false);
-      return;
-    }
+    if (!user || effectiveTimeout <= 0) return;
 
-    const timeoutMs = timeoutMinutes * 60 * 1000;
+    const timeoutMs = effectiveTimeout * 60 * 1000;
     const warningMs = WARNING_WINDOW_SECONDS * 1000;
 
     const interval = setInterval(() => {
       const now = Date.now();
+
+      // Mount grace period: never trigger auto-logout within the first 10 seconds of mounting
+      if (mountTimeRef.current > 0 && now - mountTimeRef.current < 10000) {
+        return;
+      }
+
       // Read freshest timestamp across tabs
       let latestActive = lastActivityRef.current;
       const stored = localStorage.getItem(STORAGE_LAST_ACTIVE_KEY);
@@ -303,15 +316,17 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
         clearInterval(interval);
         setShowWarning(false);
 
+        try {
+          localStorage.removeItem(STORAGE_LAST_ACTIVE_KEY);
+        } catch {}
+
         void track({
           category: 'auth',
           action: 'logout',
-          summary: `Signed out due to inactivity timeout (${timeoutMinutes}m idle)`,
+          summary: `Signed out due to inactivity timeout (${effectiveTimeout}m idle)`,
         });
 
-        void signOut().then(() => {
-          router.push('/login?reason=timeout');
-        });
+        void signOut('/login?reason=timeout');
         return;
       }
 
@@ -326,19 +341,19 @@ export function IdleTimeoutManager({ isSuperAdmin: propIsSuperAdmin }: IdleTimeo
           playWarningChime();
         }
       } else {
-        if (showWarning) {
-          setShowWarning(false);
-          chimePlayedRef.current = false;
-        }
+        setShowWarning((prev) => {
+          if (prev) chimePlayedRef.current = false;
+          return false;
+        });
       }
     }, 1000);
 
     return () => {
       clearInterval(interval);
     };
-  }, [user, timeoutMinutes, showWarning, signOut, router]);
+  }, [user, effectiveTimeout, signOut]);
 
-  if (!user || timeoutMinutes <= 0) return null;
+  if (!user || effectiveTimeout <= 0) return null;
 
   return (
     <Dialog open={showWarning} onOpenChange={(open) => !open && handleStaySignedIn()}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -25,6 +25,15 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const supabase = createClient();
+
+  useEffect(() => {
+    // Clear any stale idle timestamp whenever the user visits the login page
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("hopechat_last_active_ts");
+      } catch {}
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,6 +60,13 @@ export default function LoginPage() {
       return;
     }
 
+    // Set fresh timestamp for session
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("hopechat_last_active_ts", String(Date.now()));
+      } catch {}
+    }
+
     void logHttpEvent({
       userId: data.user.id,
       direction: 'system',
@@ -71,6 +87,11 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("hopechat_last_active_ts", String(Date.now()));
+      } catch {}
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {

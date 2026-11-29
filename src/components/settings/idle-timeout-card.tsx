@@ -42,12 +42,6 @@ export function IdleTimeoutCard() {
   const [selectedMinutes, setSelectedMinutes] = useState<string>('0');
 
   useEffect(() => {
-    if (isSuperAdmin) {
-      setSelectedMinutes('30');
-      setLoading(false);
-      return;
-    }
-
     if (!businessId) {
       setLoading(false);
       return;
@@ -85,10 +79,10 @@ export function IdleTimeoutCard() {
     return () => {
       mounted = false;
     };
-  }, [businessId, isSuperAdmin, supabase]);
+  }, [businessId, supabase]);
 
   const handleSave = async () => {
-    if (isSuperAdmin || !businessId) return;
+    if (!businessId) return;
 
     setSaving(true);
     const minutes = parseInt(selectedMinutes, 10);
@@ -151,9 +145,9 @@ export function IdleTimeoutCard() {
             Automatic Sign-out (Inactivity Timeout)
           </CardTitle>
           {isSuperAdmin && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
               <ShieldCheck className="size-3.5" />
-              Super Admin Policy: 30m
+              Super Admin Workspace
             </span>
           )}
         </div>
@@ -162,69 +156,69 @@ export function IdleTimeoutCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {isSuperAdmin ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-xs text-rose-600 dark:text-rose-400">
+        {isSuperAdmin && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-600 dark:text-amber-400">
             <ShieldCheck className="size-4 shrink-0 mt-0.5" />
             <p>
-              As a platform Super Admin with tenant impersonation and billing management access, a strict <strong>30-minute idle session timeout</strong> is enforced across all operations for compliance and security.
+              <strong>Super Admin Note:</strong> The platform administration console (<code>/admin</code>) strictly enforces a 30-minute inactivity limit for privileged operations. The setting below configures the inactivity timeout for this business workspace.
             </p>
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="max-w-md space-y-1.5">
-              <Label htmlFor="idle-timeout-select" className="text-xs font-medium text-foreground">
-                Inactivity threshold
-              </Label>
-              {loading ? (
-                <div className="h-9 w-full rounded-md border border-border bg-muted/40 animate-pulse" />
-              ) : (
-                <Select
-                  value={selectedMinutes}
-                  onValueChange={(val) => val && setSelectedMinutes(val)}
-                  disabled={saving}
-                >
-                  <SelectTrigger id="idle-timeout-select" className="w-full bg-card border-border text-foreground text-xs h-9">
-                    <SelectValue placeholder="Select timeout" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-card border-border text-foreground">
-                    {TIMEOUT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
-              <Info className="size-3.5 shrink-0 mt-0.5 text-primary" />
-              <p>
-                When enabled, users receive a 60-second warning countdown with a gentle chime before being signed out. Any active mouse movement, keystroke, or click across any open HopeChat tab instantly resets the timer.
-              </p>
-            </div>
-
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSave}
-              disabled={loading || saving}
-              className="h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="size-3.5 animate-spin mr-1.5" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="size-3.5 mr-1.5" />
-                  Save Timeout Setting
-                </>
-              )}
-            </Button>
-          </div>
         )}
+
+        <div className="space-y-4">
+          <div className="max-w-md space-y-1.5">
+            <Label htmlFor="idle-timeout-select" className="text-xs font-medium text-foreground">
+              Inactivity threshold
+            </Label>
+            {loading ? (
+              <div className="h-9 w-full rounded-md border border-border bg-muted/40 animate-pulse" />
+            ) : (
+              <Select
+                value={selectedMinutes}
+                onValueChange={(val) => val && setSelectedMinutes(val)}
+                disabled={saving}
+              >
+                <SelectTrigger id="idle-timeout-select" className="w-full bg-card border-border text-foreground text-xs h-9">
+                  <SelectValue placeholder="Select timeout" />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-border text-foreground">
+                  {TIMEOUT_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+
+          <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
+            <Info className="size-3.5 shrink-0 mt-0.5 text-primary" />
+            <p>
+              When enabled, users receive a 60-second warning countdown with a gentle chime before being signed out. Any active mouse movement, keystroke, or click across any open HopeChat tab instantly resets the timer.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleSave}
+            disabled={loading || saving}
+            className="h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin mr-1.5" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="size-3.5 mr-1.5" />
+                Save Timeout Setting
+              </>
+            )}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

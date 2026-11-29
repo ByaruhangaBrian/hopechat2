@@ -50,7 +50,7 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
-  signOut: () => Promise<void>;
+  signOut: (redirectUrlOrEvent?: string | unknown) => Promise<void>;
   refreshProfile: () => Promise<void>;
   /** True when the superadmin is viewing a tenant's dashboard */
   impersonating: boolean;
@@ -232,7 +232,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (typeof window !== "undefined") {
+        if (event === "SIGNED_IN") {
+          try {
+            localStorage.setItem("hopechat_last_active_ts", String(Date.now()));
+          } catch {}
+        } else if (event === "SIGNED_OUT") {
+          try {
+            localStorage.removeItem("hopechat_last_active_ts");
+          } catch {}
+        }
+      }
+
       if (!mounted) return;
       const currentUser = session?.user ?? null;
       setUser(currentUser);
@@ -251,9 +263,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(safetyTimer);
       subscription.unsubscribe();
     };
-  }, []);
+  }, [fetchProfile]);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (redirectUrlOrEvent?: string | unknown) => {
+    const redirectUrl = typeof redirectUrlOrEvent === "string" ? redirectUrlOrEvent : "/login";
     const supabase = createClient();
     // Fire-and-forget: report the sign-out while the session cookie is
     // still present (the activity API needs it). Never awaited so it
@@ -263,10 +276,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       action: 'logout',
       summary: 'Signed out',
     });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("hopechat_last_active_ts");
+      } catch {}
+    }
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
-    window.location.href = "/login";
+    window.location.href = redirectUrl;
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -296,8 +314,14 @@ export function useAuth(): AuthContextValue {
       user: null,
       profile: null,
       loading: false,
-      signOut: async () => {
-        window.location.href = "/login";
+      signOut: async (redirectUrlOrEvent?: string | unknown) => {
+        const redirectUrl = typeof redirectUrlOrEvent === "string" ? redirectUrlOrEvent : "/login";
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem("hopechat_last_active_ts");
+          } catch {}
+        }
+        window.location.href = redirectUrl;
       },
       refreshProfile: async () => {},
       impersonating: false,
