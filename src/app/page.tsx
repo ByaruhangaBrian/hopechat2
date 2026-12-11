@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { buttonVariants } from "@/components/ui/button";
-import { getAvatarGradient } from "@/lib/avatar-colors";
 import { RoiCalculator } from "@/components/landing/roi-calculator";
 import { InteractivePlayground } from "@/components/landing/interactive-playground";
 import {
@@ -39,7 +38,6 @@ import {
   Database,
   ShoppingCart,
   Download,
-  Star,
   CheckCircle2,
   TrendingUp,
   ShieldCheck,
@@ -420,7 +418,7 @@ export default function LandingPage() {
       icon: Globe,
       title: "Click-to-WhatsApp Ads",
       desc: "Auto-capture leads from Facebook, Instagram, or website ads straight into an instant automated WhatsApp sequence.",
-      points: ["Facebook & Instagram ads → WhatsApp", "Capture IndiaMart & JustDial leads", "Instant automated first reply", "No lead goes cold or unanswered"],
+      points: ["Facebook & Instagram ads → WhatsApp", "Website & landing-page ads → WhatsApp", "Instant automated first reply", "No lead goes cold or unanswered"],
       color: "text-fuchsia-500 dark:text-fuchsia-400",
       bg: "bg-fuchsia-500/10 border-fuchsia-500/25",
       reverse: false,
@@ -1670,63 +1668,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ─── TESTIMONIALS ─── */}
-        <section className="py-20 lg:py-28 bg-slate-50/60 border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                Customer Proof
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Trusted by high-growth businesses across East Africa
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                Real results from retail brands, distribution networks, and digital service companies.
-              </motion.p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {[
-                { quote: "HopeChat tripled our lead response speed in week one. The shared inbox eliminated chaos across our 8 sales representatives.", name: "Sarah Akello", role: "Operations Manager, Kampala Retail", company: "Retail Hub" },
-                { quote: "Our broadcast campaign open rates jumped from 18% on email to 82% on WhatsApp. HopeChat is now essential to our marketing stack.", name: "David Ochieng", role: "Marketing Head, Nairobi Mart", company: "E-Commerce" },
-                { quote: "We replaced three separate tools with HopeChat. The AI handles 70% of customer inquiries automatically — our team can finally focus on closing deals.", name: "Grace Mugisha", role: "COO, Kigali Exports", company: "Logistics" },
-              ].map((t, i) => (
-                <motion.div
-                  key={i}
-                  className="p-6 sm:p-8 rounded-3xl bg-white border border-border shadow-xs hover:shadow-xl hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col justify-between"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  <div>
-                    {/* 5 Gold Stars */}
-                    <div className="flex items-center gap-1 mb-4 text-amber-400">
-                      {[...Array(5)].map((_, sIdx) => (
-                        <Star key={sIdx} className="size-4 fill-amber-400 text-amber-400" />
-                      ))}
-                    </div>
-                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">&ldquo;{t.quote}&rdquo;</p>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 mt-6 pt-5 border-t border-border">
-                    <div className={cn("size-10 rounded-xl flex items-center justify-center text-sm font-bold text-white shadow-sm select-none", getAvatarGradient(t.name))}>
-                      {t.name[0]}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-foreground truncate">{t.name}</span>
-                        <CheckCircle2 className="size-3 text-emerald-600 shrink-0" />
-                      </div>
-                      <div className="text-xs text-muted-foreground font-medium truncate">{t.role}</div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ─── FAQ ─── */}
         <section id="faq" className="py-20 lg:py-28 bg-white border-t border-border overflow-hidden">
           <div className="mx-auto max-w-3xl px-4 text-center space-y-12">
@@ -1786,7 +1727,7 @@ export default function LandingPage() {
                   Turn WhatsApp into your highest-converting sales channel.
                 </h2>
                 <p className="text-sm sm:text-base text-emerald-100 leading-relaxed font-medium">
-                  Join hundreds of growing businesses automating customer chats, broadcasts, and lead follow-ups with HopeChat.
+                  Automate customer chats, broadcasts, and lead follow-ups, all from one WhatsApp number, with HopeChat.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                   <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto bg-white hover:bg-slate-100 text-emerald-900 h-12 px-8 text-base font-extrabold rounded-xl shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all border-0 group")}>

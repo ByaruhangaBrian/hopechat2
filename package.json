@@ -2,16 +2,16 @@
   "name": "hopechat",
   "version": "0.1.0",
   "private": true,
-  "description": "Modern self-hosted SaaS messaging CRM for WhatsApp — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "HopeChat — WhatsApp CRM for African businesses: shared inbox, AI assistant, broadcasts, bulk SMS, pipelines and no-code automations.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/your-org/hopechat",
+  "author": "HopeTech Solutions Ltd",
+  "homepage": "https://hopechat.net",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-org/hopechat.git"
+    "url": "git+https://github.com/ByaruhangaBrian/hopechat2.git"
   },
   "bugs": {
-    "url": "https://github.com/your-org/hopechat/issues"
+    "url": "https://github.com/ByaruhangaBrian/hopechat2/issues"
   },
   "keywords": [
     "crm",
@@ -21,8 +21,8 @@
     "supabase",
     "automation",
     "broadcast",
-    "self-hosted",
-    "template"
+    "africa",
+    "mobile-money"
   ],
   "engines": {
     "node": ">=20.0.0"

@@ -46,3 +46,4 @@ next-env.d.ts
 
 # supabase cli
 supabase/.temp/
+tsc_output.txt
