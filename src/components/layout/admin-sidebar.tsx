@@ -43,12 +43,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface AdminNavItem {
+export interface AdminNavItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  bg: string;
 }
 
 interface AdminNavGroup {
@@ -56,15 +54,13 @@ interface AdminNavGroup {
   items: AdminNavItem[];
 }
 
-const adminNavGroups: AdminNavGroup[] = [
+export const adminNavGroups: AdminNavGroup[] = [
   {
     items: [
       {
         href: "/admin",
         label: "Admin Overview",
         icon: LayoutDashboard,
-        color: "text-indigo-500 dark:text-indigo-400",
-        bg: "bg-indigo-500/10 dark:bg-indigo-500/15",
       },
     ],
   },
@@ -75,36 +71,26 @@ const adminNavGroups: AdminNavGroup[] = [
         href: "/admin/businesses",
         label: "Businesses & Billing",
         icon: Building2,
-        color: "text-sky-500 dark:text-sky-400",
-        bg: "bg-sky-500/10 dark:bg-sky-500/15",
       },
       {
         href: "/admin/tenants",
         label: "Tenant Directory",
         icon: Coins,
-        color: "text-teal-500 dark:text-teal-400",
-        bg: "bg-teal-500/10 dark:bg-teal-500/15",
       },
       {
         href: "/admin/payments",
         label: "Payments",
         icon: CreditCard,
-        color: "text-emerald-500 dark:text-emerald-400",
-        bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
       },
       {
         href: "/admin/pricing-tiers",
         label: "Pricing Tiers",
         icon: Tag,
-        color: "text-amber-500 dark:text-amber-400",
-        bg: "bg-amber-500/10 dark:bg-amber-500/15",
       },
       {
         href: "/admin/revenue",
         label: "Revenue & Ledger",
         icon: TrendingUp,
-        color: "text-green-500 dark:text-green-400",
-        bg: "bg-green-500/10 dark:bg-green-500/15",
       },
     ],
   },
@@ -115,43 +101,31 @@ const adminNavGroups: AdminNavGroup[] = [
         href: "/admin/alerts",
         label: "Alerts",
         icon: Bell,
-        color: "text-rose-500 dark:text-rose-400",
-        bg: "bg-rose-500/10 dark:bg-rose-500/15",
       },
       {
         href: "/admin/leads",
         label: "Lead Recovery",
         icon: UserPlus,
-        color: "text-orange-500 dark:text-orange-400",
-        bg: "bg-orange-500/10 dark:bg-orange-500/15",
       },
       {
         href: "/admin/health",
         label: "System Health",
         icon: Activity,
-        color: "text-emerald-500 dark:text-emerald-400",
-        bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
       },
       {
         href: "/admin/ai-usage",
         label: "AI Usage",
         icon: Cpu,
-        color: "text-fuchsia-500 dark:text-fuchsia-400",
-        bg: "bg-fuchsia-500/10 dark:bg-fuchsia-500/15",
       },
       {
         href: "/admin/credits",
         label: "Credit Usage",
         icon: Wallet,
-        color: "text-violet-500 dark:text-violet-400",
-        bg: "bg-violet-500/10 dark:bg-violet-500/15",
       },
       {
         href: "/admin/broadcast-monitor",
         label: "Broadcast Monitor",
         icon: Radio,
-        color: "text-blue-500 dark:text-blue-400",
-        bg: "bg-blue-500/10 dark:bg-blue-500/15",
       },
     ],
   },
@@ -162,29 +136,21 @@ const adminNavGroups: AdminNavGroup[] = [
         href: "/admin/activity",
         label: "User Sessions",
         icon: MonitorSmartphone,
-        color: "text-cyan-500 dark:text-cyan-400",
-        bg: "bg-cyan-500/10 dark:bg-cyan-500/15",
       },
       {
         href: "/admin/impersonation-logs",
         label: "Impersonation Logs",
         icon: Shield,
-        color: "text-purple-500 dark:text-purple-400",
-        bg: "bg-purple-500/10 dark:bg-purple-500/15",
       },
       {
         href: "/admin/logs",
         label: "System Logs",
         icon: FileCode,
-        color: "text-slate-500 dark:text-slate-400",
-        bg: "bg-slate-500/10 dark:bg-slate-500/15",
       },
       {
         href: "/admin/settings",
         label: "System Settings",
         icon: Settings,
-        color: "text-pink-500 dark:text-pink-400",
-        bg: "bg-pink-500/10 dark:bg-pink-500/15",
       },
     ],
   },
@@ -283,7 +249,7 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
         {/* Header Branding */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
           <Link href="/admin" className="flex items-center gap-2.5 group">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/25 transition-transform duration-200 group-hover:scale-105">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-200 group-hover:scale-105">
               <ShieldCheck className="size-5" />
             </div>
             <div className="flex flex-col">
@@ -355,31 +321,26 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition-all duration-200",
+                          "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                           isActive
-                            ? "bg-primary/10 text-foreground font-semibold shadow-sm"
-                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                            ? "bg-primary/10 font-semibold text-foreground"
+                            : "font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                         )}
                       >
-                        <div
+                        {isActive && (
+                          <span className="absolute -left-3 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                        )}
+                        <item.icon
                           className={cn(
-                            "flex size-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200",
-                            item.bg,
-                            item.color,
-                            "group-hover:scale-110",
-                            isActive &&
-                              "ring-1 ring-primary/20 shadow-[0_0_12px_rgba(0,0,0,0.06)]"
+                            "size-4 shrink-0 transition-colors",
+                            isActive ? "text-primary" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground"
                           )}
-                        >
-                          <item.icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-105" />
-                        </div>
-                        <span className="flex-1 truncate text-xs font-medium tracking-tight">
+                        />
+                        <span className="flex-1 truncate tracking-tight">
                           {item.label}
                         </span>
-                        {isActive && (
-                          <div className="absolute right-2 size-1.5 rounded-full bg-primary" />
-                        )}
                       </Link>
                     </li>
                   );

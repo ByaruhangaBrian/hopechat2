@@ -415,7 +415,7 @@ export function LandingPage() {
       icon: Users,
       title: "Shared Team Inbox",
       desc: "One WhatsApp number for your entire team with multi-agent routing, collision detection, custom tags, internal notes, and per-member access controls.",
-      points: ["Smart routing to the right agent", "Tags, notes, and full chat history", "Assign and collaborate on chats", "Granular permissions per test, per member"],
+      points: ["Smart routing to the right agent", "Tags, notes, and full chat history", "Assign and collaborate on chats", "Ctrl + K to jump to any contact, chat or page"],
       color: "text-blue-500 dark:text-blue-400",
       bg: "bg-blue-500/10 border-blue-500/25",
       reverse: false,
@@ -657,7 +657,7 @@ export function LandingPage() {
       points: [
         "One-tap install from Chrome, Edge, or the iOS share sheet",
         "Launches full-screen from your home screen or desktop",
-        "Long-press shortcuts to Inbox, Broadcasts, and Contacts",
+        "Thumb-friendly bottom tabs with a live unread count on phones",
         "Updates ship instantly — no app store review, no waiting"
       ],
       color: "text-purple-500 dark:text-purple-400",

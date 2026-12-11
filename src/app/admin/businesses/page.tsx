@@ -120,6 +120,12 @@ export default function BusinessesPage() {
   // Search/filter
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  // `?status=past_due` deep link from the admin overview's "Needs attention" panel.
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get("status");
+    if (status) setStatusFilter(status);
+  }, []);
   const [tierFilter, setTierFilter] = useState<string>("all");
 
   const supabase = createClient();

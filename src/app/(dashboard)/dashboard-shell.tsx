@@ -9,6 +9,8 @@ import { SubscriptionBanner } from "@/components/billing/subscription-banner";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ConsentNotice } from "@/components/consent/consent-notice";
 import { IdleTimeoutManager } from "@/components/auth/idle-timeout-manager";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { BusinessCommandPalette } from "@/components/command/business-command-palette";
 import { canAccess, type PermissionKey } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -117,9 +119,14 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
+  // The inbox thread has its own composer pinned to the bottom, so the
+  // mobile tab bar would cover it there.
+  const isInbox = pathname?.startsWith("/inbox");
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <IdleTimeoutManager />
+      <BusinessCommandPalette />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
@@ -130,13 +137,14 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         <main
           className={cn(
             "flex-1 overflow-y-auto",
-            pathname === "/inbox" || pathname?.startsWith("/inbox")
+            isInbox
               ? "overflow-hidden p-0"
               : "p-3 sm:p-4 lg:p-4.5"
           )}
         >
           {children}
         </main>
+        {!isInbox && <MobileTabBar onOpenMenu={() => setSidebarOpen(true)} />}
       </div>
     </div>
   );

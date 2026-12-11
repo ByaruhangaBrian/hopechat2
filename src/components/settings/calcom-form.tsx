@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ConfirmationModal } from '@/components/ui/confirmation-modal';
 import { CalendarCheck, Info, KeyRound, Link2, Loader2, Unplug, UserRound } from 'lucide-react';
 
 interface CalComStatus {
@@ -17,6 +18,7 @@ interface CalComStatus {
 export function CalComForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [status, setStatus] = useState<CalComStatus>({ configured: false, api_key_masked: null, username: '' });
   const [apiKey, setApiKey] = useState('');
@@ -77,11 +79,7 @@ export function CalComForm() {
   };
 
   const handleDisconnect = async () => {
-    const confirmed = window.confirm(
-      'Disconnect Cal.com? Booking links will stop working and your Cal.com API key will be removed. Past bookings stay in the dashboard.',
-    );
-    if (!confirmed) return;
-
+    setConfirmDisconnect(false);
     try {
       setDisconnecting(true);
       const res = await fetch('/api/integrations/calcom', { method: 'DELETE' });
@@ -179,7 +177,7 @@ export function CalComForm() {
           {status.configured ? (
             <Button
               variant="outline"
-              onClick={handleDisconnect}
+              onClick={() => setConfirmDisconnect(true)}
               disabled={disconnecting}
               className="border-border text-muted-foreground hover:text-destructive"
             >
@@ -193,6 +191,16 @@ export function CalComForm() {
           </Button>
         </div>
       </CardContent>
+      <ConfirmationModal
+        open={confirmDisconnect}
+        onOpenChange={setConfirmDisconnect}
+        title="Disconnect Cal.com?"
+        description="Booking links will stop working and your Cal.com API key will be removed. Past bookings stay in the dashboard."
+        confirmText="Disconnect"
+        variant="destructive"
+        loading={disconnecting}
+        onConfirm={handleDisconnect}
+      />
     </Card>
   );
 }

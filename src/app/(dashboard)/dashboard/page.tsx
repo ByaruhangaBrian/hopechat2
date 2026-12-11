@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { WelcomeGuide } from '@/components/dashboard/welcome-guide';
+import { SetupChecklist } from '@/components/dashboard/setup-checklist';
 
 import {
   loadActivity,
@@ -51,6 +52,13 @@ const sectionItem: Variants = {
   hidden: { opacity: 0, y: 12 },
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 };
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export default function DashboardPage() {
   const { profile, refreshProfile } = useAuth();
@@ -164,9 +172,12 @@ export default function DashboardPage() {
           className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <h1 className="text-foreground text-xl sm:text-2xl font-bold tracking-tight">Dashboard</h1>
+            <h2 className="text-foreground text-xl sm:text-2xl font-bold tracking-tight">
+              {greeting()}
+              {profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
+            </h2>
             <p className="text-muted-foreground text-xs mt-0.5">
-              Live analytics across conversations, contacts, deals, broadcasts, and automations.
+              Here&apos;s how {profile?.business?.name ?? 'your business'} is doing today.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
@@ -182,8 +193,12 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
+        <motion.div variants={sectionItem}>
+          <SetupChecklist />
+        </motion.div>
+
         {profile?.business?.status === 'trialing' && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3.5 py-2 text-xs text-blue-600 shadow-sm dark:text-blue-400">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs text-primary shadow-sm">
             <span>
               <span className="inline-flex items-center gap-1 font-semibold">
                 <Clock className="h-3.5 w-3.5" />
@@ -193,7 +208,7 @@ export default function DashboardPage() {
             </span>
             <button
               onClick={() => router.push('/settings?tab=billing')}
-              className="shrink-0 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+              className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               View Plans
             </button>

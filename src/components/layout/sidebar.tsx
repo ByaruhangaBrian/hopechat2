@@ -48,20 +48,32 @@ import { useState, useEffect } from "react";
 import { ShieldAlert } from "lucide-react";
 import { canAccess, type PermissionKey } from "@/lib/permissions";
 import { getAvatarGradient } from "@/lib/avatar-colors";
+import type { Profile } from "@/hooks/use-auth";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, color: "text-indigo-500 dark:text-indigo-400", bg: "bg-indigo-500/10 dark:bg-indigo-500/15" },
-  { href: "/inbox", label: "Inbox", icon: MessageSquare, color: "text-emerald-500 dark:text-emerald-400", bg: "bg-emerald-500/10 dark:bg-emerald-500/15" },
-  { href: "/contacts", label: "Contacts", icon: Users, color: "text-sky-500 dark:text-sky-400", bg: "bg-sky-500/10 dark:bg-sky-500/15" },
-  { href: "/pipelines", label: "Pipelines", icon: GitBranch, color: "text-amber-500 dark:text-amber-400", bg: "bg-amber-500/10 dark:bg-amber-500/15" },
-  { href: "/broadcasts", label: "Broadcasts", icon: Radio, color: "text-rose-500 dark:text-rose-400", bg: "bg-rose-500/10 dark:bg-rose-500/15" },
-  { href: "/bookings", label: "Bookings", icon: CalendarCheck, color: "text-teal-500 dark:text-teal-400", bg: "bg-teal-500/10 dark:bg-teal-500/15" },
-  { href: "/automations", label: "Automations", icon: Zap, color: "text-purple-500 dark:text-purple-400", bg: "bg-purple-500/10 dark:bg-purple-500/15" },
-  { href: "/dashboard/menus", label: "Tests & Practice", icon: FolderTree, color: "text-orange-500 dark:text-orange-400", bg: "bg-orange-500/10 dark:bg-orange-500/15" },
-  { href: "/ai", label: "AI Hub", icon: Cpu, color: "text-fuchsia-500 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10 dark:bg-fuchsia-500/15" },
+export interface AppNavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  group: "Overview" | "Engage" | "Grow";
+  /** Extra words for command-palette search. */
+  keywords?: string;
+}
+
+export const navItems: AppNavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Overview", keywords: "home analytics" },
+  { href: "/inbox", label: "Inbox", icon: MessageSquare, group: "Engage", keywords: "chats conversations messages" },
+  { href: "/contacts", label: "Contacts", icon: Users, group: "Engage", keywords: "customers leads people" },
+  { href: "/broadcasts", label: "Broadcasts", icon: Radio, group: "Engage", keywords: "campaigns bulk sms blast" },
+  { href: "/bookings", label: "Bookings", icon: CalendarCheck, group: "Engage", keywords: "appointments calendar cal.com" },
+  { href: "/pipelines", label: "Pipelines", icon: GitBranch, group: "Grow", keywords: "deals sales kanban" },
+  { href: "/automations", label: "Automations", icon: Zap, group: "Grow", keywords: "flows bots workflows drip" },
+  { href: "/dashboard/menus", label: "Tests & Practice", icon: FolderTree, group: "Grow", keywords: "quiz exams screening" },
+  { href: "/ai", label: "AI Hub", icon: Cpu, group: "Grow", keywords: "assistant knowledge training" },
 ];
 
-const permissionByPath: Record<string, PermissionKey> = {
+const NAV_GROUP_ORDER: AppNavItem["group"][] = ["Overview", "Engage", "Grow"];
+
+export const permissionByPath: Record<string, PermissionKey> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
   "/contacts": "contacts",
@@ -73,6 +85,31 @@ const permissionByPath: Record<string, PermissionKey> = {
   "/ai": "ai",
 };
 
+
+const featureGates: Record<string, string> = {
+  "/inbox": "inbox_enabled",
+  "/contacts": "contacts_enabled",
+  "/pipelines": "pipelines_enabled",
+  "/broadcasts": "broadcasts_enabled",
+  "/automations": "automations_enabled",
+  "/ai": "ai_enabled",
+};
+
+/**
+ * Nav items this user may see: the business must have the module enabled
+ * and the user must hold the matching permission. Shared by the sidebar,
+ * mobile tab bar and command palette so they never disagree.
+ */
+export function filterNavItems(profile: Profile | null | undefined): AppNavItem[] {
+  const features = (profile?.business?.features || {}) as Record<string, unknown>;
+  return navItems.filter((item) => {
+    const flag = featureGates[item.href];
+    const featureEnabled = !flag || features[flag] !== false;
+    const permKey = permissionByPath[item.href];
+    const permissionEnabled = !permKey || canAccess(profile?.permissions, permKey, profile?.role);
+    return featureEnabled && permissionEnabled;
+  });
+}
 
 interface SidebarProps {
   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
@@ -88,10 +125,10 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
   const bottomNavItems = [
     ...(profile?.is_superadmin
-      ? [{ href: "/admin", label: "System Admin", icon: ShieldCheck, color: "text-rose-500 dark:text-rose-400", bg: "bg-rose-500/10 dark:bg-rose-500/15" }]
+      ? [{ href: "/admin", label: "System Admin", icon: ShieldCheck }]
       : []),
     ...(canAccess(profile?.permissions, "settings", profile?.role)
-      ? [{ href: "/settings", label: "Settings", icon: Settings, color: "text-cyan-500 dark:text-cyan-400", bg: "bg-cyan-500/10 dark:bg-cyan-500/15" }]
+      ? [{ href: "/settings", label: "Settings", icon: Settings }]
       : []),
   ];
 
@@ -164,24 +201,11 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
     onClose?.();
   }, [pathname, onClose]);
 
-  const features = profile?.business?.features || {};
-
-  const featureGates: Record<string, string> = {
-    "/inbox": "inbox_enabled",
-    "/contacts": "contacts_enabled",
-    "/pipelines": "pipelines_enabled",
-    "/broadcasts": "broadcasts_enabled",
-    "/automations": "automations_enabled",
-    "/ai": "ai_enabled",
-  };
-
-  const filteredNavItems = navItems.filter((item) => {
-    const flag = featureGates[item.href];
-    const featureEnabled = !flag || features[flag] !== false;
-    const permKey = permissionByPath[item.href];
-    const permissionEnabled = !permKey || canAccess(profile?.permissions, permKey, profile?.role);
-    return featureEnabled && permissionEnabled;
-  });
+  const filteredNavItems = filterNavItems(profile);
+  const groupedNav = NAV_GROUP_ORDER.map((group) => ({
+    group,
+    items: filteredNavItems.filter((i) => i.group === group),
+  })).filter((g) => g.items.length > 0);
 
   useEffect(() => {
     if (!open) return;
@@ -271,61 +295,47 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Main navigation */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto scrollbar-hide px-2 py-1.5">
-          <ul className="space-y-0.5">
-            {filteredNavItems.map((item) => {
-              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
-              const showUnreadDot = item.href === "/inbox" && totalUnread > 0 && !isActive;
-
-              const content = (
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "group relative flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-150",
-                    isActive
-                      ? "bg-primary/10 text-foreground font-semibold shadow-sm"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                    isCollapsed && "justify-center px-0 py-1.5"
-                  )}
-                >
-                  <div className={cn(
-                    "flex size-6.5 shrink-0 items-center justify-center rounded-md transition-all duration-150",
-                    item.bg,
-                    item.color,
-                    "group-hover:scale-105",
-                    isActive && "ring-1 ring-primary/20 shadow-[0_0_10px_rgba(0,0,0,0.06)]"
-                  )}>
-                    <item.icon className="size-3.5 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-                  </div>
-                  {!isCollapsed && <span className="flex-1 text-[13px] font-medium tracking-tight leading-none">{item.label}</span>}
-                  {showUnreadDot && (
-                    <span className={cn(
-                      "absolute flex h-2 w-2",
-                      isCollapsed ? "right-1.5 top-1.5" : "right-2"
-                    )}>
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                    </span>
-                  )}
-                  {isActive && !isCollapsed && (
-                    <div className="absolute left-0 h-3.5 w-1 rounded-full bg-primary shadow-[0_0_8px_oklch(var(--primary))]" />
-                  )}
-                </Link>
-              );
-
-              return (
-                <li key={item.href}>
-                  {isCollapsed ? (
-                    <Tooltip>
-                      <TooltipTrigger>{content}</TooltipTrigger>
-                      <TooltipContent side="right" className="bg-sidebar-accent text-sidebar-foreground border-sidebar-border">
-                        {item.label}
-                      </TooltipContent>
-                    </Tooltip>
-                  ) : content}
-                </li>
-              );
-            })}
-          </ul>
+          {groupedNav.map(({ group, items }) => (
+            <div key={group} className="pb-1.5">
+              {group !== "Overview" &&
+                (isCollapsed ? (
+                  <div className="mx-3 my-1.5 h-px bg-sidebar-border/60" />
+                ) : (
+                  <p className="px-2 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/45 select-none">
+                    {group}
+                  </p>
+                ))}
+              <ul className="space-y-0.5">
+                {items.map((item) => {
+                  const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                  const showUnread = item.href === "/inbox" && totalUnread > 0;
+                  const content = (
+                    <NavLink
+                      href={item.href}
+                      label={item.label}
+                      icon={item.icon}
+                      isActive={isActive}
+                      isCollapsed={isCollapsed}
+                      badge={showUnread ? totalUnread : undefined}
+                    />
+                  );
+                  return (
+                    <li key={item.href}>
+                      {isCollapsed ? (
+                        <Tooltip>
+                          <TooltipTrigger render={<div />}>{content}</TooltipTrigger>
+                          <TooltipContent side="right" className="bg-sidebar-accent text-sidebar-foreground border-sidebar-border">
+                            {item.label}
+                            {showUnread ? ` (${totalUnread} unread)` : ""}
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : content}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
 
           {!isCollapsed && <div className="mx-2 my-1.5 h-px bg-sidebar-border/50" />}
 
@@ -333,27 +343,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             {bottomNavItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               const content = (
-                <Link
+                <NavLink
                   href={item.href}
-                  className={cn(
-                    "group relative flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-150",
-                    isActive
-                      ? "bg-primary/10 text-foreground font-semibold shadow-sm"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                    isCollapsed && "justify-center px-0 py-1.5"
-                  )}
-                >
-                  <div className={cn(
-                    "flex size-6.5 shrink-0 items-center justify-center rounded-md transition-all duration-150",
-                    item.bg,
-                    item.color,
-                    "group-hover:scale-105",
-                    isActive && "ring-1 ring-primary/20 shadow-[0_0_10px_rgba(0,0,0,0.06)]"
-                  )}>
-                    <item.icon className="size-3.5 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-                  </div>
-                  {!isCollapsed && <span className="flex-1 text-[13px] font-medium tracking-tight leading-none">{item.label}</span>}
-                </Link>
+                  label={item.label}
+                  icon={item.icon}
+                  isActive={isActive}
+                  isCollapsed={isCollapsed}
+                />
               );
 
               return (
@@ -485,5 +481,52 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         </div>
       </aside>
     </TooltipProvider>
+  );
+}
+
+interface NavLinkProps {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  isActive: boolean;
+  isCollapsed: boolean;
+  badge?: number;
+}
+
+/** One sidebar row: neutral icon, green accent only for the active page. */
+function NavLink({ href, label, icon: Icon, isActive, isCollapsed, badge }: NavLinkProps) {
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      aria-label={isCollapsed ? label : undefined}
+      className={cn(
+        "group relative flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        isActive
+          ? "bg-primary/10 font-semibold text-foreground"
+          : "font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+        isCollapsed && "justify-center px-0",
+      )}
+    >
+      {isActive && !isCollapsed && (
+        <span className="absolute -left-2 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+      )}
+      <Icon
+        className={cn(
+          "size-4 shrink-0 transition-colors",
+          isActive ? "text-primary" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground",
+        )}
+      />
+      {!isCollapsed && <span className="flex-1 truncate leading-none tracking-tight">{label}</span>}
+      {badge !== undefined && badge > 0 && (
+        isCollapsed ? (
+          <span className="absolute right-2 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar" />
+        ) : (
+          <span className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-primary-foreground tabular-nums">
+            {badge > 99 ? "99+" : badge}
+          </span>
+        )
+      )}
+    </Link>
   );
 }

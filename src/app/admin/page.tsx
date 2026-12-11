@@ -17,6 +17,12 @@ import {
   ArrowRight,
   ShieldCheck,
   Server,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  WifiOff,
+  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import {
   Table,
@@ -44,6 +50,13 @@ export default function AdminDashboard() {
     aiMessages: 0,
   });
   const [topBusinesses, setTopBusinesses] = useState<any[]>([]);
+  const [attention, setAttention] = useState<{
+    pastDue: number;
+    canceled: number;
+    trialing: number;
+    waDisconnected: number;
+    httpErrors: number;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -59,6 +72,11 @@ export default function AdminDashboard() {
         { count: activeCount },
         { count: aiCount },
         { data: businesses },
+        { count: pastDue },
+        { count: canceled },
+        { count: trialing },
+        { data: waConfigs },
+        { count: httpErrors },
       ] = await Promise.all([
         supabase.from("businesses").select("*", { count: "exact", head: true }),
         supabase.from("profiles").select("*", { count: "exact", head: true }),
@@ -73,10 +91,27 @@ export default function AdminDashboard() {
           .eq("is_ai_response", true),
         supabase
           .from("businesses")
-          .select("id, name, slug, created_at")
-          .limit(5)
+          .select("id, name, slug, created_at, status")
+          .limit(6)
           .order("created_at", { ascending: false }),
+        supabase.from("businesses").select("id", { count: "exact", head: true }).eq("status", "past_due"),
+        supabase.from("businesses").select("id", { count: "exact", head: true }).eq("status", "canceled"),
+        supabase.from("businesses").select("id", { count: "exact", head: true }).eq("status", "trialing"),
+        supabase.from("whatsapp_config").select("status"),
+        supabase
+          .from("http_logs")
+          .select("id", { count: "exact", head: true })
+          .gte("created_at", yesterday.toISOString())
+          .gt("status_code", 499),
       ]);
+
+      setAttention({
+        pastDue: pastDue || 0,
+        canceled: canceled || 0,
+        trialing: trialing || 0,
+        waDisconnected: ((waConfigs ?? []) as { status: string | null }[]).filter((w) => w.status !== "connected").length,
+        httpErrors: httpErrors || 0,
+      });
 
       setStats({
         businesses: bizCount || 0,
@@ -102,40 +137,24 @@ export default function AdminDashboard() {
       value: stats.businesses.toLocaleString(),
       icon: Building2,
       description: "Registered tenant accounts",
-      tone: "sky",
-      containerStyle: "border-sky-500/25 from-sky-500/20 to-blue-500/5 text-sky-500 dark:text-sky-400 group-hover:border-sky-500/50 group-hover:shadow-[0_0_20px_rgba(14,165,233,0.35)]",
-      hoverBorder: "hover:border-sky-500/40 hover:shadow-sky-500/10",
-      cornerGlow: "bg-sky-500/10",
     },
     {
       title: "Active Today",
       value: stats.activeToday.toLocaleString(),
       icon: Activity,
       description: "Messages in the last 24h",
-      tone: "emerald",
-      containerStyle: "border-emerald-500/25 from-emerald-500/20 to-teal-500/5 text-emerald-500 dark:text-emerald-400 group-hover:border-emerald-500/50 group-hover:shadow-[0_0_20px_rgba(16,185,129,0.35)]",
-      hoverBorder: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
-      cornerGlow: "bg-emerald-500/10",
     },
     {
       title: "AI Automation",
       value: `${aiRatio.toFixed(1)}%`,
       icon: Cpu,
       description: "Automated vs Human ratio",
-      tone: "indigo",
-      containerStyle: "border-indigo-500/25 from-indigo-500/20 to-purple-500/5 text-indigo-500 dark:text-indigo-400 group-hover:border-indigo-500/50 group-hover:shadow-[0_0_20px_rgba(99,102,241,0.35)]",
-      hoverBorder: "hover:border-indigo-500/40 hover:shadow-indigo-500/10",
-      cornerGlow: "bg-indigo-500/10",
     },
     {
       title: "Est. Platform Spend",
       value: `$${estimatedAiCost.toFixed(2)}`,
       icon: TrendingUp,
       description: "Aggregate Gemini AI spend",
-      tone: "amber",
-      containerStyle: "border-amber-500/25 from-amber-500/20 to-orange-500/5 text-amber-500 dark:text-amber-400 group-hover:border-amber-500/50 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.35)]",
-      hoverBorder: "hover:border-amber-500/40 hover:shadow-amber-500/10",
-      cornerGlow: "bg-amber-500/10",
     },
   ];
 
@@ -145,32 +164,24 @@ export default function AdminDashboard() {
       href: "/admin/businesses",
       description: "Inspect tenants, balances, and quotas",
       icon: Building2,
-      color: "text-sky-500 dark:text-sky-400",
-      bg: "bg-sky-500/10 border-sky-500/20",
     },
     {
       label: "Pricing Tiers",
       href: "/admin/pricing-tiers",
       description: "Configure subscription plans & features",
       icon: Tag,
-      color: "text-amber-500 dark:text-amber-400",
-      bg: "bg-amber-500/10 border-amber-500/20",
     },
     {
       label: "System Alerts",
       href: "/admin/alerts",
       description: "Audit triggered threshold warnings",
       icon: Bell,
-      color: "text-rose-500 dark:text-rose-400",
-      bg: "bg-rose-500/10 border-rose-500/20",
     },
     {
       label: "Platform Credentials",
       href: "/admin/settings",
       description: "WhatsApp, Gemini, & system keys",
       icon: Settings,
-      color: "text-indigo-500 dark:text-indigo-400",
-      bg: "bg-indigo-500/10 border-indigo-500/20",
     },
   ];
 
@@ -189,9 +200,9 @@ export default function AdminDashboard() {
               Live Telemetry
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Admin Overview
-          </h1>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Platform at a glance
+          </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             System-wide multi-tenant performance, usage metrics, and platform telemetry.
           </p>
@@ -220,10 +231,7 @@ export default function AdminDashboard() {
         {cards.map((card) => (
           <div
             key={card.title}
-            className={cn(
-              "group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:shadow-xl",
-              card.hoverBorder
-            )}
+            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -238,13 +246,8 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </div>
-              <div
-                className={cn(
-                  "relative flex size-11 items-center justify-center rounded-xl border bg-gradient-to-tr transition-all duration-300",
-                  card.containerStyle
-                )}
-              >
-                <card.icon className="size-5 transition-transform duration-300 group-hover:scale-110" />
+              <div className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                <card.icon className="size-5" />
               </div>
             </div>
 
@@ -252,14 +255,6 @@ export default function AdminDashboard() {
               {card.description}
             </p>
 
-            {/* Corner ambient glow */}
-            <div
-              aria-hidden
-              className={cn(
-                "absolute -top-4 -right-4 size-20 rounded-full blur-2xl transition-opacity duration-300 opacity-60 group-hover:opacity-100",
-                card.cornerGlow
-              )}
-            />
           </div>
         ))}
       </div>
@@ -325,7 +320,7 @@ export default function AdminDashboard() {
                       className="group border-b border-border/40 hover:bg-muted/40 transition-colors"
                     >
                       <TableCell className="py-3 pl-5">
-                        <div className="flex items-center gap-3">
+                        <Link href={`/admin/businesses/${biz.id}`} className="flex items-center gap-3 focus-visible:outline-none">
                           <div
                             className={cn(
                               "flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white shadow-sm select-none transition-transform duration-200 group-hover:scale-105",
@@ -342,7 +337,7 @@ export default function AdminDashboard() {
                               {biz.slug}
                             </p>
                           </div>
-                        </div>
+                        </Link>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground py-3">
                         {new Date(biz.created_at).toLocaleDateString(undefined, {
@@ -352,13 +347,7 @@ export default function AdminDashboard() {
                         })}
                       </TableCell>
                       <TableCell className="text-right py-3 pr-5">
-                        <Badge
-                          variant="secondary"
-                          className="bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold text-[10px] gap-1 px-2 py-0.5"
-                        >
-                          <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          Active
-                        </Badge>
+                        <StatusBadge status={biz.status} />
                       </TableCell>
                     </TableRow>
                   ))
@@ -388,13 +377,7 @@ export default function AdminDashboard() {
                   className="group flex items-center justify-between rounded-xl border border-border/60 p-2.5 hover:bg-muted/50 hover:border-border transition-all duration-200"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105",
-                        action.bg,
-                        action.color
-                      )}
-                    >
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground transition-colors group-hover:border-primary/30 group-hover:text-primary">
                       <action.icon className="size-4" />
                     </div>
                     <div className="min-w-0">
@@ -412,58 +395,93 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
 
-          {/* System Services Telemetry Card */}
+          {/* Needs attention — real counts, each links to the filtered view */}
           <Card className="bg-card border-border shadow-sm rounded-2xl overflow-hidden">
-            <CardHeader className="border-b border-border/50 pb-3 flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-bold text-foreground">
-                  System Health
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Active service listeners and daemons.
-                </CardDescription>
-              </div>
-              <Link
-                href="/admin/health"
-                className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"
-              >
-                Telemetry &rarr;
-              </Link>
+            <CardHeader className="border-b border-border/50 pb-3">
+              <CardTitle className="text-sm font-bold text-foreground">Needs attention</CardTitle>
+              <CardDescription className="text-xs">Tenants and services that may need a follow-up.</CardDescription>
             </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              {[
-                { name: "PostgreSQL Database", status: "Operational", ping: "12ms" },
-                { name: "WhatsApp Webhook Gateway", status: "Operational", ping: "28ms" },
-                { name: "Gemini AI Automation Engine", status: "Operational", ping: "45ms" },
-                { name: "Pesapal Payment Webhook", status: "Operational", ping: "19ms" },
-              ].map((service) => (
-                <div
-                  key={service.name}
-                  className="flex items-center justify-between text-xs py-1"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse" />
-                    <span className="font-medium text-foreground truncate">
-                      {service.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono text-muted-foreground">
-                      {service.ping}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase tracking-wider py-0 px-1.5"
-                    >
-                      {service.status}
-                    </Badge>
-                  </div>
+            <CardContent className="p-2">
+              {!attention ? (
+                <div className="space-y-2 p-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="h-9 animate-pulse rounded-lg bg-muted/50" />
+                  ))}
                 </div>
-              ))}
+              ) : (
+                <ul>
+                  {(
+                    [
+                      { label: "Past-due subscriptions", count: attention.pastDue, href: "/admin/businesses?status=past_due", icon: Clock, tone: "warn" },
+                      { label: "Canceled businesses", count: attention.canceled, href: "/admin/businesses?status=canceled", icon: XCircle, tone: "bad" },
+                      { label: "WhatsApp not connected", count: attention.waDisconnected, href: "/admin/tenants", icon: WifiOff, tone: "warn" },
+                      { label: "Server errors (24h)", count: attention.httpErrors, href: "/admin/logs", icon: AlertTriangle, tone: "bad" },
+                      { label: "Businesses on trial", count: attention.trialing, href: "/admin/businesses?status=trialing", icon: Building2, tone: "info" },
+                    ] as { label: string; count: number; href: string; icon: LucideIcon; tone: "warn" | "bad" | "info" }[]
+                  ).map((row) => (
+                    <li key={row.label}>
+                      <AttentionRow {...row} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
     </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string | null }) {
+  const map: Record<string, { label: string; className: string }> = {
+    active: { label: "Active", className: "border-primary/25 bg-primary/10 text-primary" },
+    trialing: { label: "Trial", className: "border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-400" },
+    past_due: { label: "Past due", className: "border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400" },
+    canceled: { label: "Canceled", className: "border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400" },
+  };
+  const s = (status && map[status]) || { label: status || "Unknown", className: "border-border text-muted-foreground" };
+  return (
+    <Badge variant="secondary" className={cn("border px-2 py-0.5 text-[10px] font-semibold", s.className)}>
+      {s.label}
+    </Badge>
+  );
+}
+
+function AttentionRow({
+  label,
+  count,
+  href,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  count: number;
+  href: string;
+  icon: LucideIcon;
+  tone: "warn" | "bad" | "info";
+}) {
+  const clear = count === 0;
+  const toneClass = clear
+    ? "text-primary"
+    : tone === "bad"
+      ? "text-red-600 dark:text-red-400"
+      : tone === "warn"
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-sky-600 dark:text-sky-400";
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-3 rounded-lg px-2.5 py-2 text-xs transition-colors hover:bg-muted/60"
+    >
+      {clear && tone !== "info" ? (
+        <CheckCircle2 className="size-4 shrink-0 text-primary" />
+      ) : (
+        <Icon className={cn("size-4 shrink-0", toneClass)} />
+      )}
+      <span className="flex-1 font-medium text-foreground">{label}</span>
+      <span className={cn("font-mono text-sm font-bold tabular-nums", toneClass)}>{count.toLocaleString()}</span>
+      <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+    </Link>
   );
 }

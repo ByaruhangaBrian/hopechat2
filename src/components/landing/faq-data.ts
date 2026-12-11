@@ -26,6 +26,10 @@ export const FAQS: { q: string; a: string }[] = [
     a: "Yes. HopeChat is a Progressive Web App. On Android and desktop Chrome or Edge you'll see an install banner the first time you sign in — tap Install App and it lands on your home screen. On iPhone or iPad, tap the Share button and choose 'Add to Home Screen'. Either way it launches full-screen with no browser address bar, supports home-screen shortcuts to your inbox, broadcasts, and contacts, and updates the moment we deploy — no app store in the loop.",
   },
   {
+    q: "How quickly can my team find their way around?",
+    a: "Very quickly. Your dashboard shows a short setup checklist (connect WhatsApp, add contacts, train your AI assistant, create an automation, send a broadcast) that ticks itself off as you go. Press Ctrl + K (⌘ + K on Mac) anywhere to jump straight to any page, setting, contact or conversation, and on phones the main sections sit in a bottom tab bar with your unread count.",
+  },
+  {
     q: "What happens if I don't finish my signup or setup right away?",
     a: "No pressure — you can pause and pick up where you left off anytime. If you start creating an account or setting up your workspace and stop before finishing, our team will follow up with a friendly reminder (by email, easily opt-outable) and offer a free guided setup session so you can get live without the guesswork.",
   },

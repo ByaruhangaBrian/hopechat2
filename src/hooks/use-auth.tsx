@@ -24,7 +24,7 @@ interface BusinessSubscription {
   created_at: string;
 }
 
-interface Profile {
+export interface Profile {
   id: string;
   full_name: string | null;
   email: string;
