@@ -39,6 +39,58 @@ const FILTER_OPTIONS: { label: string; value: ConversationFilter }[] = [
 
 type ConversationFilter = ConversationStatus | "all" | "needs_attention";
 
+const CONVERSATION_PAGE_SIZE = 40;
+
+/**
+ * Strip characters that have meaning in PostgREST filter syntax (commas,
+ * parentheses, wildcards, quotes, backslashes) so user input can be
+ * embedded in an `.or()` expression safely.
+ */
+function sanitizeSearchTerm(raw: string): string {
+  return raw.replace(/[,()*%\\"':]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Fetch one page of conversations (newest activity first) for a filter
+ * and optional search term. `before` is the last_message_at cursor of the
+ * oldest conversation already shown; null fetches the first page.
+ * Search matches contact name/phone or the last message preview.
+ */
+async function fetchConversationPage(
+  filter: ConversationFilter,
+  search: string,
+  before: string | null,
+): Promise<{ data: Conversation[]; error: { message: string; details?: string; hint?: string; code?: string } | null }> {
+  const supabase = createClient();
+  let query = supabase
+    .from("conversations")
+    .select("*, contact:contacts(*)")
+    .order("last_message_at", { ascending: false, nullsFirst: false })
+    .limit(CONVERSATION_PAGE_SIZE);
+
+  if (filter === "needs_attention") query = query.eq("escalated", true);
+  else if (filter !== "all") query = query.eq("status", filter);
+  if (before) query = query.lt("last_message_at", before);
+
+  const term = sanitizeSearchTerm(search);
+  if (term) {
+    const { data: contacts, error: contactError } = await supabase
+      .from("contacts")
+      .select("id")
+      .or(`name.ilike.*${term}*,phone.ilike.*${term}*`)
+      .limit(200);
+    if (contactError) return { data: [], error: contactError };
+
+    const ids = (contacts ?? []).map((c: { id: string }) => c.id);
+    const clauses = [`last_message_text.ilike.*${term}*`];
+    if (ids.length) clauses.push(`contact_id.in.(${ids.join(",")})`);
+    query = query.or(clauses.join(","));
+  }
+
+  const { data, error } = await query;
+  return { data: (data as Conversation[]) ?? [], error };
+}
+
 export function ConversationList({
   activeConversationId,
   onSelect,
@@ -66,17 +118,40 @@ export function ConversationList({
     onConversationsLoadedRef.current = onConversationsLoaded;
   });
 
+  // Latest list from the parent, read by loadMore() when appending a page.
+  const conversationsRef = useRef(conversations);
   useEffect(() => {
-    const supabase = createClient();
-    let cancelled = false;
+    conversationsRef.current = conversations;
+  });
+
+  // Search is debounced and run on the server, so it finds conversations
+  // that aren't in the pages loaded so far.
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // Incremented on every new (filter, search) query so a slow response for
+  // an old query can't overwrite the results of a newer one.
+  const queryIdRef = useRef(0);
+  // last_message_at of the oldest row in the last page fetched. Tracked
+  // separately from the displayed list, which can also hold conversations
+  // added by realtime events or a deep link.
+  const cursorRef = useRef<string | null>(null);
+
+  // First page for the current filter + search. Loading every conversation
+  // at once silently stopped at the API row limit (older chats vanished and
+  // couldn't be searched) and was slow on mobile connections.
+  useEffect(() => {
+    const queryId = ++queryIdRef.current;
 
     (async () => {
-      const { data, error } = await supabase
-        .from("conversations")
-        .select("*, contact:contacts(*)")
-        .order("last_message_at", { ascending: false });
-
-      if (cancelled) return;
+      setLoading(true);
+      const { data, error } = await fetchConversationPage(filter, debouncedSearch, null);
+      if (queryId !== queryIdRef.current) return;
 
       if (error) {
         // Supabase errors have non-enumerable properties — log fields explicitly
@@ -90,17 +165,61 @@ export function ConversationList({
         return;
       }
 
-      onConversationsLoadedRef.current(data ?? []);
+      cursorRef.current = data.at(-1)?.last_message_at ?? null;
+      setHasMore(data.length === CONVERSATION_PAGE_SIZE);
+      onConversationsLoadedRef.current(data);
       setLoading(false);
     })();
+  }, [filter, debouncedSearch]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const loadMore = useCallback(async () => {
+    if (loading || loadingMore || !hasMore) return;
+    const cursor = cursorRef.current;
+    if (!cursor) {
+      setHasMore(false);
+      return;
+    }
+
+    const queryId = queryIdRef.current;
+    setLoadingMore(true);
+    const { data, error } = await fetchConversationPage(filter, debouncedSearch, cursor);
+    setLoadingMore(false);
+    if (queryId !== queryIdRef.current) return;
+
+    if (error) {
+      console.error("Failed to fetch more conversations:", error.message);
+      return;
+    }
+
+    cursorRef.current = data.at(-1)?.last_message_at ?? cursor;
+    setHasMore(data.length === CONVERSATION_PAGE_SIZE);
+    const latest = conversationsRef.current;
+    const seen = new Set(latest.map((c) => c.id));
+    onConversationsLoadedRef.current([...latest, ...data.filter((c) => !seen.has(c.id))]);
+  }, [loading, loadingMore, hasMore, filter, debouncedSearch]);
+
+  // Infinite scroll: load the next page when the sentinel at the bottom of
+  // the list scrolls into view.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) void loadMore();
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, loadMore]);
 
   const filtered = useMemo(() => {
-    let result = conversations;
+    // Newest activity first, including conversations bumped by realtime
+    // updates after the initial load.
+    let result = [...conversations].sort((a, b) =>
+      (b.last_message_at ?? "").localeCompare(a.last_message_at ?? ""),
+    );
 
     if (filter === "needs_attention") {
       result = result.filter((c) => c.escalated);
@@ -201,6 +320,18 @@ export function ConversationList({
                 onSelect={handleSelect}
               />
             ))}
+          </div>
+        )}
+        {!loading && hasMore && (
+          <div ref={sentinelRef} className="flex justify-center py-3">
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={loadingMore}
+              className="rounded-full px-3 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60"
+            >
+              {loadingMore ? "Loading…" : "Load more conversations"}
+            </button>
           </div>
         )}
       </ScrollArea>

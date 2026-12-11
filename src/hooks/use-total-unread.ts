@@ -24,11 +24,14 @@ export function useTotalUnread(): number {
     let cancelled = false;
 
     // Initial load. RLS scopes this to the signed-in user automatically —
-    // no explicit user_id filter needed here.
+    // no explicit user_id filter needed here. Only unread conversations are
+    // fetched: read ones contribute nothing to the total, and loading every
+    // conversation hit the API row limit on busy workspaces.
     (async () => {
       const { data, error } = await supabase
         .from("conversations")
-        .select("id, unread_count");
+        .select("id, unread_count")
+        .gt("unread_count", 0);
       if (cancelled || error || !data) return;
 
       const map = new Map<string, number>();
@@ -54,9 +57,10 @@ export function useTotalUnread(): number {
             if (oldRow.id) map.delete(oldRow.id);
           } else {
             const row = payload.new as Conversation;
-            map.set(row.id, row.unread_count ?? 0);
+            if ((row.unread_count ?? 0) > 0) map.set(row.id, row.unread_count);
+            else map.delete(row.id);
           }
-          // Recompute — cheap, conversations per user stay small.
+          // Recompute — cheap, the map only holds unread conversations.
           let sum = 0;
           for (const n of map.values()) if (n > 0) sum += 1;
           setTotal(sum);

@@ -13,6 +13,20 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccess } from "@/lib/permissions";
 
+async function fetchConversationWithContact(id: string): Promise<Conversation | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("*, contact:contacts(*)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("Failed to fetch conversation:", error.message);
+    return null;
+  }
+  return (data as Conversation | null) ?? null;
+}
+
 export default function InboxPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -63,6 +77,25 @@ export default function InboxPage() {
 
     checkConnection();
   }, [user, profile?.business_id]);
+
+  // Latest conversations, readable from realtime handlers without
+  // re-subscribing on every list change.
+  const conversationsRef = useRef(conversations);
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  });
+
+  // Fetch one conversation with its contact and merge it into the list
+  // (used for realtime events about conversations outside the loaded pages).
+  const addOrRefreshConversation = useCallback(async (id: string) => {
+    const conv = await fetchConversationWithContact(id);
+    if (!conv) return;
+    setConversations((prev) =>
+      prev.some((c) => c.id === conv.id)
+        ? prev.map((c) => (c.id === conv.id ? { ...c, ...conv } : c))
+        : [conv, ...prev]
+    );
+  }, []);
 
   // Handle realtime message events
   const handleMessageEvent = useCallback(
@@ -124,10 +157,21 @@ export default function InboxPage() {
       const conv = event.new;
 
       if (event.eventType === "INSERT") {
-        setConversations((prev) => [conv, ...prev]);
+        setConversations((prev) =>
+          prev.some((c) => c.id === conv.id) ? prev : [conv, ...prev]
+        );
+        // Realtime rows don't include the joined contact; load it so the
+        // new conversation shows a name instead of "Unknown".
+        void addOrRefreshConversation(conv.id);
       }
 
       if (event.eventType === "UPDATE") {
+        // The list only holds the pages loaded so far. An older
+        // conversation that just got a new message must still jump to
+        // the top, so fetch it (with its contact) and add it.
+        if (!conversationsRef.current.some((c) => c.id === conv.id)) {
+          void addOrRefreshConversation(conv.id);
+        }
         setConversations((prev) =>
           prev.map((c) => (c.id === conv.id ? { ...c, ...conv } : c))
         );
@@ -140,7 +184,7 @@ export default function InboxPage() {
         }
       }
     },
-    [activeConversation]
+    [activeConversation, addOrRefreshConversation]
   );
 
   // Subscribe to realtime
@@ -180,6 +224,19 @@ export default function InboxPage() {
           setActiveConversation(match);
           setActiveContact(match.contact ?? null);
           setMessages([]);
+        } else {
+          // The list is paginated, so an older deep-linked conversation
+          // may not be in the first page. Fetch it directly.
+          const targetId = deepLinkConvId;
+          void fetchConversationWithContact(targetId).then((conv) => {
+            if (!conv || autoSelectedForDeepLinkRef.current !== targetId) return;
+            setConversations((prev) =>
+              prev.some((c) => c.id === conv.id) ? prev : [...prev, conv]
+            );
+            setActiveConversation(conv);
+            setActiveContact(conv.contact ?? null);
+            setMessages([]);
+          });
         }
       }
     },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,9 @@ import { MessageComposer } from "./message-composer";
 import { TemplatePicker } from "./template-picker";
 import { buildReplyPreview } from "./reply-quote";
 import { toast } from "sonner";
+
+/** Messages fetched per page; older pages load as the user scrolls up. */
+const MESSAGE_PAGE_SIZE = 50;
 
 interface ReplyDraft {
   id: string;
@@ -159,6 +162,12 @@ export function MessageThread({
     };
   }, []);
 
+  // Timestamp of the newest customer message on the server. Only the most
+  // recent page of messages is loaded, so the 24-hour window can't rely on
+  // the loaded list alone (a long run of agent/bot replies could push the
+  // last customer message out of the page).
+  const [serverLastCustomerAt, setServerLastCustomerAt] = useState<string | null>(null);
+
   // 24-hour session timer
   const sessionInfo = useMemo(() => {
     if (!messages.length) return { expired: false, remaining: "" };
@@ -168,9 +177,14 @@ export function MessageThread({
       .reverse()
       .find((m) => m.sender_type === "customer");
 
-    if (!lastCustomerMsg) return { expired: true, remaining: "No customer messages" };
+    const lastCustomerAt = [lastCustomerMsg?.created_at, serverLastCustomerAt]
+      .filter((v): v is string => Boolean(v))
+      .sort()
+      .pop();
 
-    const hoursSince = differenceInHours(new Date(), new Date(lastCustomerMsg.created_at));
+    if (!lastCustomerAt) return { expired: true, remaining: "No customer messages" };
+
+    const hoursSince = differenceInHours(new Date(), new Date(lastCustomerAt));
     const expired = hoursSince >= 24;
 
     if (expired) {
@@ -184,7 +198,7 @@ export function MessageThread({
         : `${Math.floor(hoursLeft * 60)}m remaining`;
 
     return { expired, remaining };
-  }, [messages]);
+  }, [messages, serverLastCustomerAt]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
   // depend on `onMessagesLoaded` — otherwise parent re-renders cause
@@ -201,10 +215,25 @@ export function MessageThread({
   const conversationId = conversation?.id;
   const hasUnread = (conversation?.unread_count ?? 0) > 0;
 
-  // Fetch messages whenever the selected conversation changes. Kept
-  // separate from the unread-reset effect so that incoming messages
-  // arriving while the thread is open don't trigger a full refetch —
-  // they only flip hasUnread, which only the reset effect listens to.
+  // Latest messages prop, readable from async callbacks without making
+  // them depend on (and re-run for) every message change.
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  });
+
+  const [hasOlder, setHasOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  // Set just before older messages are prepended so the scroll effect can
+  // keep the viewport anchored instead of jumping to the bottom.
+  const prependAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+
+  // Fetch the newest page of messages whenever the selected conversation
+  // changes. Loading newest-first (then reversing) matters: an ascending
+  // query is capped at the API row limit and would return the OLDEST
+  // messages of a long thread, hiding the latest ones. Older pages are
+  // fetched on demand by loadOlderMessages(). Kept separate from the
+  // unread-reset effect so incoming messages don't trigger a refetch.
   useEffect(() => {
     if (!conversationId) return;
 
@@ -213,28 +242,87 @@ export function MessageThread({
 
     (async () => {
       setLoading(true);
+      setHasOlder(false);
+      setServerLastCustomerAt(null);
 
-      const { data, error } = await supabase
-        .from("messages")
-        .select("*")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true });
+      const [pageRes, lastCustomerRes] = await Promise.all([
+        supabase
+          .from("messages")
+          .select("*")
+          .eq("conversation_id", conversationId)
+          .order("created_at", { ascending: false })
+          .limit(MESSAGE_PAGE_SIZE),
+        supabase
+          .from("messages")
+          .select("created_at")
+          .eq("conversation_id", conversationId)
+          .eq("sender_type", "customer")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
       if (cancelled) return;
 
-      if (error) {
-        console.error("Failed to fetch messages:", error);
+      if (pageRes.error) {
+        console.error("Failed to fetch messages:", pageRes.error);
       } else {
-        onMessagesLoadedRef.current(data ?? []);
+        const page = (pageRes.data ?? []) as Message[];
+        setHasOlder(page.length === MESSAGE_PAGE_SIZE);
+        onMessagesLoadedRef.current(page.reverse());
       }
+      setServerLastCustomerAt(lastCustomerRes.data?.created_at ?? null);
 
-      if (!cancelled) setLoading(false);
+      setLoading(false);
     })();
 
     return () => {
       cancelled = true;
     };
   }, [conversationId]);
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!conversationId || loadingOlder || !hasOlder) return;
+    const current = messagesRef.current;
+    const oldest = current.find((m) => !m.id.startsWith("temp-"));
+    if (!oldest) return;
+
+    setLoadingOlder(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .eq("conversation_id", conversationId)
+      .lt("created_at", oldest.created_at)
+      .order("created_at", { ascending: false })
+      .limit(MESSAGE_PAGE_SIZE);
+    setLoadingOlder(false);
+
+    // The user may have switched conversations while this was in flight.
+    if (messagesRef.current[0]?.conversation_id !== conversationId) return;
+
+    if (error) {
+      console.error("Failed to fetch older messages:", error);
+      toast.error("Couldn't load older messages. Please try again.");
+      return;
+    }
+
+    const older = ((data ?? []) as Message[]).reverse();
+    setHasOlder(older.length === MESSAGE_PAGE_SIZE);
+    if (!older.length) return;
+
+    const latest = messagesRef.current;
+    const seen = new Set(latest.map((m) => m.id));
+    const el = scrollRef.current;
+    if (el) prependAnchorRef.current = { scrollHeight: el.scrollHeight, scrollTop: el.scrollTop };
+    onMessagesLoadedRef.current([...older.filter((m) => !seen.has(m.id)), ...latest]);
+  }, [conversationId, hasOlder, loadingOlder]);
+
+  // Load the previous page automatically when the user scrolls near the top.
+  const handleThreadScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (el && el.scrollTop < 120) void loadOlderMessages();
+  }, [loadOlderMessages]);
 
   // Reactions: fetch + realtime per conversation. Subscribing here (not at
   // the page level) keeps the channel scoped to the visible conversation,
@@ -355,12 +443,18 @@ export function MessageThread({
       });
   }, [conversationId, hasUnread]);
 
-  // Auto-scroll to bottom on new messages
-  useEffect(() => {
-    if (scrollRef.current) {
-      const el = scrollRef.current;
-      el.scrollTop = el.scrollHeight;
+  // Auto-scroll to bottom on new messages. When older messages were just
+  // prepended, keep the message the user was looking at in place instead.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const anchor = prependAnchorRef.current;
+    if (anchor) {
+      prependAnchorRef.current = null;
+      el.scrollTop = el.scrollHeight - anchor.scrollHeight + anchor.scrollTop;
+      return;
     }
+    el.scrollTop = el.scrollHeight;
   }, [messages]);
 
   const handleSend = useCallback(
@@ -869,7 +963,20 @@ export function MessageThread({
       )}
 
       {/* Messages Area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} onScroll={handleThreadScroll} className="flex-1 overflow-y-auto px-4 py-4">
+        {!loading && hasOlder && (
+          <div className="mb-4 flex justify-center">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void loadOlderMessages()}
+              disabled={loadingOlder}
+              className="h-7 rounded-full text-xs text-muted-foreground"
+            >
+              {loadingOlder ? "Loading older messages…" : "Load older messages"}
+            </Button>
+          </div>
+        )}
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
