@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Conversation } from "@/types";
 
@@ -9,8 +9,10 @@ import type { Conversation } from "@/types";
  * the current user. Used by the sidebar to surface a green dot on the
  * Inbox nav entry when the user is elsewhere in the app.
  *
- * Lives on its own realtime channel (distinct from the inbox page's
- * "inbox-realtime") so both can coexist without sharing state.
+ * Each hook instance gets its own realtime channel (the sidebar and the
+ * mobile tab bar both use it). Supabase returns the existing channel for a
+ * repeated name, and adding listeners to an already-subscribed channel
+ * throws, so the name must be unique per instance.
  */
 export function useTotalUnread(): number {
   const [total, setTotal] = useState(0);
@@ -18,6 +20,7 @@ export function useTotalUnread(): number {
   // Keep a live local mirror of {id: unread_count} so INSERT/UPDATE/DELETE
   // events can adjust the total in O(1) without refetching.
   const countsRef = useRef<Map<string, number>>(new Map());
+  const channelSuffix = useId().replace(/[^a-zA-Z0-9]/g, "");
 
   useEffect(() => {
     const supabase = createClient();
@@ -46,7 +49,7 @@ export function useTotalUnread(): number {
     })();
 
     const channel = supabase
-      .channel("total-unread-realtime")
+      .channel(`total-unread-realtime-${channelSuffix}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "conversations" },
@@ -72,7 +75,7 @@ export function useTotalUnread(): number {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [channelSuffix]);
 
   return total;
 }
