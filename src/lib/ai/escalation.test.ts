@@ -295,7 +295,7 @@ function conversation(overrides: Record<string, unknown> = {}) {
 
 describe("recordEscalation", () => {
   it("newly escalates: sets flags, applies the reserved tag, bumps unread", async () => {
-    const { db, calls } = makeDb({ conversation: conversation() });
+    const { db, calls } = makeDb({ conversation: conversation(), createdTag: { id: "tag-new" } });
     const result = await recordEscalation(db as never, {
       conversationId: "conv-1",
       businessId: "biz-1",
@@ -315,7 +315,7 @@ describe("recordEscalation", () => {
     });
 
     const upsert = calls.find((c) => c.table === "contact_tags" && c.op === "upsert");
-    expect(upsert?.payload).toMatchObject({ contact_id: "contact-1" });
+    expect(upsert?.payload).toMatchObject({ contact_id: "contact-1", tag_id: "tag-new" });
   });
 
   it("is a no-op when the conversation is already escalated", async () => {
