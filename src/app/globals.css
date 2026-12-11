@@ -360,3 +360,14 @@
     }
   }
 }
+
+/* Landing page: smooth in-page navigation, with anchors clearing the
+   sticky header. Smooth scrolling is skipped for reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-light) {
+    scroll-behavior: smooth;
+  }
+}
+.landing-light section[id] {
+  scroll-margin-top: 5rem;
+}

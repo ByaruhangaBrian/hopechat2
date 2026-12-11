@@ -1,0 +1,52 @@
+// Landing-page FAQ content. Shared by the FAQ section (client) and the
+// FAQPage structured data rendered by the server page (src/app/page.tsx).
+export const FAQS: { q: string; a: string }[] = [
+  {
+    q: "What is HopeChat?",
+    a: "HopeChat is a WhatsApp CRM and automation platform that helps businesses automate customer conversations, follow up on leads instantly, run broadcast campaigns, and build no-code workflows — all powered by the official WhatsApp Business API. It includes a shared inbox, AI assistant, knowledge base, chatbot builder, and native integrations for Google Sheets and Cal.com.",
+  },
+  {
+    q: "Can I use my existing WhatsApp phone number?",
+    a: "Yes. Connect the same WhatsApp number you already use — no new SIM, no lost history. Keep using the WhatsApp Business app on your phone while HopeChat runs automations alongside it. Official Meta-approved coexistence.",
+  },
+  {
+    q: "Do I need coding skills to use HopeChat?",
+    a: "No. HopeChat is built for non-technical users. You can set up automations, train the AI on your business documents, and manage your team inbox without writing a single line of code. If you do have a developer, we also provide a full REST API.",
+  },
+  {
+    q: "How does the AI train on my business data?",
+    a: "Upload your PDFs, documents, product catalogs, and website links directly into your knowledge base. HopeChat indexes your content and feeds relevant snippets to the AI engine so answers reflect your real prices, inventory, and policies without hallucinations.",
+  },
+  {
+    q: "Can HopeChat send SMS as well as WhatsApp messages?",
+    a: "Yes. In addition to WhatsApp broadcasts, HopeChat sends bulk SMS campaigns through the same dashboard, so you can reach contacts who aren't on WhatsApp. Both channels use credit-based pricing and report delivery status.",
+  },
+  {
+    q: "Can I install HopeChat on my phone like a normal app?",
+    a: "Yes. HopeChat is a Progressive Web App. On Android and desktop Chrome or Edge you'll see an install banner the first time you sign in — tap Install App and it lands on your home screen. On iPhone or iPad, tap the Share button and choose 'Add to Home Screen'. Either way it launches full-screen with no browser address bar, supports home-screen shortcuts to your inbox, broadcasts, and contacts, and updates the moment we deploy — no app store in the loop.",
+  },
+  {
+    q: "What happens if I don't finish my signup or setup right away?",
+    a: "No pressure — you can pause and pick up where you left off anytime. If you start creating an account or setting up your workspace and stop before finishing, our team will follow up with a friendly reminder (by email, easily opt-outable) and offer a free guided setup session so you can get live without the guesswork.",
+  },
+  {
+    q: "How do notifications work in HopeChat?",
+    a: "HopeChat features a live notification bell right next to your account icon. For business workspaces, it instantly surfaces urgent action items: new customer messages, AI handoffs waiting for human takeover, WhatsApp channel disconnections, low credit balances, and subscription renewal reminders. For super admins, it provides system-wide health alerts across all tenants.",
+  },
+  {
+    q: "Can I automatically send a practice drill or timed test when a customer texts me?",
+    a: "Yes. Create practice drills and timed tests, then attach any test to your automation triggers. When a customer sends a keyword or matches a rule, HopeChat dispatches the test instantly — questions are delivered one at a time via WhatsApp buttons, with answers and scoring handled automatically. Each completed attempt uses one credit, which you can top up any time from the Billing section.",
+  },
+  {
+    q: "Can HopeChat route a customer to the right test based on their answers?",
+    a: "Yes. Create an entry screening test that asks two intro questions (for example: which class? → which subject?). Each regular test then declares routing rules, so the moment a student answers the last question they are routed straight into the matching test automatically. Idle sessions close automatically after your configured timeout so they never block the next student, and every completed test attempt uses one credit from your plan.",
+  },
+  {
+    q: "Can my AI assistant offer a test mid-conversation?",
+    a: "Yes. When a customer mentions they want to take a test or quiz, the AI assistant recognizes the intent and offers the right test with a confirmation question — Start / Not Now buttons. Nothing starts until the customer confirms, so a passing mention of 'test' never triggers an exam by accident. You control it with a single switch in Test Settings, and the confirmation reply costs one AI credit while the finished attempt costs one test credit.",
+  },
+  {
+    q: "What activity does HopeChat track, and how long is data kept?",
+    a: "We keep a privacy-first activity trail of events inside your workspace — logins, contact and pipeline changes, broadcasts, automation runs, and settings updates — so you can audit what happened and who did it. Workspaces also include configurable automatic inactivity logout timeouts to prevent unauthorized access on unattended office computers. Your team never sees visitor IP addresses or location; IPs are captured only for security and automatically truncated to their network prefix after 90 days. New tenants are asked to accept the Terms of Service and Privacy Policy before using the platform, and your consent records are kept intact for audit purposes. Full details are in the Privacy Policy.",
+  },
+];

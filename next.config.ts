@@ -124,15 +124,22 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
-      {
-        source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
+      // Production only: dev-server chunk names are NOT content-hashed, so
+      // an immutable header there makes the browser keep stale CSS/JS
+      // across edits (Next.js warns about this at startup).
+      ...(process.env.NODE_ENV === "production"
+        ? [
+            {
+              source: "/_next/static/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=31536000, immutable",
+                },
+              ],
+            },
+          ]
+        : []),
       {
         // The service worker must never be served from a cache. A stale
         // sw.js is an old worker that never un-installs itself, and the
