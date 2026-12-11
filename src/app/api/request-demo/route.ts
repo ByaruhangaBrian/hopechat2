@@ -1,3 +1,5 @@
+import { checkRateLimitShared, clientIp } from "@/lib/rate-limit-shared";
+import { RATE_LIMITS, rateLimitResponse } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { logHttpEvent } from "@/lib/logs/http-logs";
 import {
@@ -19,6 +21,9 @@ const MAX_LEN = 500;
 
 export async function POST(req: Request) {
   try {
+    const limit = await checkRateLimitShared(`demo:${clientIp(req)}`, RATE_LIMITS.demoRequest);
+    if (!limit.success) return rateLimitResponse(limit);
+
     const body = await req.json().catch(() => null);
 
     const clean = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, MAX_LEN) : "");

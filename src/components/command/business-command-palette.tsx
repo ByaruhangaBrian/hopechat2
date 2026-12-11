@@ -74,7 +74,7 @@ export function BusinessCommandPalette() {
 
     const settings: CommandItem[] = canSettings
       ? [
-          { id: "set:profile", label: "Profile", icon: User, keywords: "name password avatar account" },
+          { id: "set:profile", label: "Profile & notifications", icon: User, keywords: "name password avatar account push alerts notifications phone" },
           { id: "set:whatsapp", label: "WhatsApp connection", icon: Smartphone, keywords: "number api connect meta" },
           { id: "set:templates", label: "Message templates", icon: FileText, keywords: "meta approved template" },
           { id: "set:tags", label: "Tags", icon: Tags, keywords: "labels" },

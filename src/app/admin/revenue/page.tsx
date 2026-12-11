@@ -55,6 +55,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
+import { RevenueInsights } from "@/components/admin/revenue-insights";
 
 interface Transaction {
   id: string;
@@ -275,6 +276,8 @@ export default function RevenueDashboardPage() {
           </Button>
         </div>
       </div>
+
+      <RevenueInsights />
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

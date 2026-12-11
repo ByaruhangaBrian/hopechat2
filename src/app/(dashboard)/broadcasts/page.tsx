@@ -25,6 +25,7 @@ import { Radio, Plus, Loader2, Coins, Copy, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
+import { PageHeader, EmptyPanel } from '@/components/layout/page-header';
 
 /**
  * Poll cadence while any broadcast is sending. Kept modest so we don't
@@ -300,18 +301,16 @@ export default function BroadcastsPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Broadcasts</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Send bulk messages to your contacts using approved templates.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Broadcasts"
+        description="Send one approved template message to many contacts at once."
+        actions={
+        <>
           {profile?.business?.credits_remaining !== undefined && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-500 self-start sm:self-center">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
               <Coins className="h-3.5 w-3.5" />
-              <span>{profile.business.credits_remaining.toLocaleString()} Credits Remaining</span>
+              <span className="tabular-nums">{profile.business.credits_remaining.toLocaleString()}</span>
+              <span className="font-medium text-muted-foreground">credits</span>
             </div>
           )}
           <Button
@@ -322,25 +321,27 @@ export default function BroadcastsPage() {
             <Plus className="h-3.5 w-3.5 mr-1" />
             New Broadcast
           </Button>
-        </div>
-      </div>
+        </>
+        }
+      />
 
       {rows.length === 0 ? (
-        <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-border bg-card">
-          <Radio className="mb-2 h-8 w-8 text-muted-foreground" />
-          <p className="text-sm font-medium text-foreground">No broadcasts yet</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Create your first broadcast to reach your contacts at scale.
-          </p>
-          <Button
-            size="sm"
-            onClick={() => router.push('/broadcasts/new')}
-            className="mt-3 h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
-          >
-            <Plus className="h-3.5 w-3.5 mr-1" />
-            New Broadcast
-          </Button>
-        </div>
+        <EmptyPanel
+          icon={Radio}
+          title="No broadcasts yet"
+          description="Announce a sale, a new product or opening hours to everyone, or just one tag, in a single send. Each message uses one credit."
+          steps={['Get a template approved by Meta', 'Pick contacts or a tag', 'Send now or schedule it']}
+          action={
+            <Button
+              size="sm"
+              onClick={() => router.push('/broadcasts/new')}
+              className="h-8 px-3 text-xs font-semibold"
+            >
+              <Plus className="h-3.5 w-3.5 mr-1" />
+              New Broadcast
+            </Button>
+          }
+        />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <Table>

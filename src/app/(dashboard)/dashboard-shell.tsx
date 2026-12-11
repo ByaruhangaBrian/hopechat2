@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { SubscriptionBanner } from "@/components/billing/subscription-banner";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { PushPrompt } from "@/components/pwa/push-prompt";
 import { ConsentNotice } from "@/components/consent/consent-notice";
 import { IdleTimeoutManager } from "@/components/auth/idle-timeout-manager";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
@@ -132,6 +133,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
         <SubscriptionBanner />
         <InstallPrompt />
+        <PushPrompt />
         <ConsentNotice />
         {/* Compact padding across pages; full-bleed for Inbox */}
         <main

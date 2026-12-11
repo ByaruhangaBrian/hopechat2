@@ -46,6 +46,7 @@ import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { track } from '@/lib/activity/track';
+import { PageHeader, EmptyPanel } from '@/components/layout/page-header';
 
 const PAGE_SIZE = 25;
 
@@ -241,14 +242,15 @@ export default function ContactsPage() {
   return (
     <div className="space-y-3">
       {/* Header & Actions Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Contacts</h1>
-          <p className="text-xs text-muted-foreground">
-            Manage your contact list. {totalCount > 0 && `${totalCount} total contacts.`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="Contacts"
+        description={
+          totalCount > 0
+            ? `${totalCount.toLocaleString()} people who have messaged you or been added by your team.`
+            : 'Everyone who messages your WhatsApp number lands here automatically.'
+        }
+        actions={
+        <>
           <div className="relative w-44 sm:w-60">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
@@ -278,8 +280,9 @@ export default function ContactsPage() {
             <Plus className="size-3.5 mr-1" />
             Add Contact
           </Button>
-        </div>
-      </div>
+        </>
+        }
+      />
 
       {/* Table */}
       <div className="rounded-lg border border-border overflow-hidden">
@@ -306,25 +309,31 @@ export default function ContactsPage() {
                 </TableCell>
               </TableRow>
             ) : contacts.length === 0 ? (
-              <TableRow className="border-border">
-                <TableCell colSpan={7} className="text-center py-8">
-                  <div className="flex flex-col items-center gap-2">
-                    <Users className="size-7 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground">
-                      {search ? 'No contacts match your search.' : 'No contacts yet.'}
-                    </p>
-                    {!search && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={openAddForm}
-                        className="mt-1 h-7 px-2.5 text-xs border-border text-muted-foreground hover:bg-muted"
-                      >
-                        <Plus className="size-3 mr-1" />
-                        Add your first contact
-                      </Button>
-                    )}
-                  </div>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableCell colSpan={7} className="p-3">
+                  {search ? (
+                    <p className="py-6 text-center text-xs text-muted-foreground">No contacts match &ldquo;{search}&rdquo;.</p>
+                  ) : (
+                    <EmptyPanel
+                      icon={Users}
+                      className="border-0 bg-transparent"
+                      title="No contacts yet"
+                      description="Contacts are created automatically when customers message your WhatsApp number. You can also bring in an existing list."
+                      steps={['Connect WhatsApp in Settings', 'Import a CSV of customers', 'Or add someone by hand']}
+                      action={
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm" onClick={() => setImportOpen(true)} className="h-8 px-3 text-xs">
+                            <Upload className="size-3.5 mr-1" />
+                            Import CSV
+                          </Button>
+                          <Button size="sm" onClick={openAddForm} className="h-8 px-3 text-xs font-semibold">
+                            <Plus className="size-3.5 mr-1" />
+                            Add contact
+                          </Button>
+                        </div>
+                      }
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

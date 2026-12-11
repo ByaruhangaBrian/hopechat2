@@ -3,10 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { dispatchSmsBroadcast, SMS_MAX_RECIPIENTS } from '@/lib/sms/dispatch'
 import {
-  checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit'
+import { checkRateLimitShared } from '@/lib/rate-limit-shared'
 
 /**
  * POST /api/sms/retry
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const limit = checkRateLimit(`sms-retry:${user.id}`, RATE_LIMITS.broadcast)
+    const limit = await checkRateLimitShared(`sms-retry:${user.id}`, RATE_LIMITS.broadcast)
     if (!limit.success) {
       return rateLimitResponse(limit)
     }

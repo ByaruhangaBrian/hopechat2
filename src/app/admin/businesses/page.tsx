@@ -63,6 +63,15 @@ import {
 } from "@/components/ui/select";
 import { BusinessForm } from "@/components/admin/business-form";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
+import { BulkActionsBar } from "@/components/admin/bulk-actions-bar";
+import { healthScore, type HealthResult } from "@/lib/admin/health-score";
+
+interface Activity {
+  business_id: string;
+  active_conversations_14d: number;
+  last_activity_at: string | null;
+  whatsapp_connected: boolean;
+}
 
 interface SubscriptionTier {
   id: string;
@@ -90,6 +99,8 @@ interface Business {
 
 export default function BusinessesPage() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [activity, setActivity] = useState<Map<string, Activity>>(new Map());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [tiers, setTiers] = useState<SubscriptionTier[]>([]);
   const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -143,6 +154,31 @@ export default function BusinessesPage() {
       setBusinesses(data || []);
     }
     setLoading(false);
+
+    // Health score inputs. Needs migration 071; without it the column shows "—".
+    const { data: act } = await supabase.rpc("admin_business_activity");
+    setActivity(new Map(((act ?? []) as Activity[]).map((a) => [a.business_id, a])));
+  }
+
+  function getHealth(biz: Business): HealthResult | null {
+    const a = activity.get(biz.id);
+    if (!a) return null;
+    return healthScore({
+      status: biz.status,
+      credits_remaining: biz.credits_remaining,
+      whatsapp_connected: a.whatsapp_connected,
+      active_conversations_14d: Number(a.active_conversations_14d),
+      last_activity_at: a.last_activity_at,
+    });
+  }
+
+  function toggleSelected(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   async function fetchTiers() {
@@ -530,8 +566,20 @@ export default function BusinessesPage() {
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow className="hover:bg-transparent border-border">
+              <TableHead className="w-10">
+                <input
+                  type="checkbox"
+                  aria-label="Select all shown businesses"
+                  className="size-4 accent-primary"
+                  checked={filteredBusinesses.length > 0 && filteredBusinesses.every((b) => selected.has(b.id))}
+                  onChange={(e) =>
+                    setSelected(e.target.checked ? new Set(filteredBusinesses.map((b) => b.id)) : new Set())
+                  }
+                />
+              </TableHead>
               <TableHead className="text-muted-foreground">Business Name</TableHead>
               <TableHead className="text-muted-foreground">Status</TableHead>
+              <TableHead className="text-muted-foreground">Health</TableHead>
               <TableHead className="text-muted-foreground">Tier</TableHead>
               <TableHead className="text-muted-foreground">Credits</TableHead>
               <TableHead className="text-muted-foreground">Balance (UGX)</TableHead>
@@ -542,22 +590,32 @@ export default function BusinessesPage() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
                   <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2" />
                   Loading businesses...
                 </TableCell>
               </TableRow>
             ) : filteredBusinesses.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
                   {search || statusFilter !== "all" || tierFilter !== "all" ? "No businesses match your filters." : "No businesses found."}
                 </TableCell>
               </TableRow>
             ) : (
               filteredBusinesses.map((biz) => {
                 const tier = getTierForBusiness(biz);
+                const health = getHealth(biz);
                 return (
-                  <TableRow key={biz.id} className="border-border hover:bg-muted/30">
+                  <TableRow key={biz.id} className={cn("border-border hover:bg-muted/30", selected.has(biz.id) && "bg-primary/5")}>
+                    <TableCell>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${biz.name}`}
+                        className="size-4 accent-primary"
+                        checked={selected.has(biz.id)}
+                        onChange={() => toggleSelected(biz.id)}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className={cn(
@@ -573,6 +631,24 @@ export default function BusinessesPage() {
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(biz.status)}</TableCell>
+                    <TableCell>
+                      {health ? (
+                        <span
+                          title={health.reasons.join(" · ") || "No issues"}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                            health.label === "Healthy" && "border-primary/25 bg-primary/10 text-primary",
+                            health.label === "Watch" && "border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                            health.label === "At risk" && "border-destructive/25 bg-destructive/10 text-destructive",
+                          )}
+                        >
+                          {health.score}
+                          <span className="font-medium opacity-80">{health.label}</span>
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/60">—</span>
+                      )}
+                    </TableCell>
                     <TableCell>
                       <button
                         onClick={() => { setTierChangeData({ business: biz, newTierId: biz.tier_id || "bronze" }); setIsTierModalOpen(true); }}
@@ -709,6 +785,15 @@ export default function BusinessesPage() {
           </TableBody>
         </Table>
       </div>
+
+      <BulkActionsBar
+        selectedIds={Array.from(selected)}
+        onClear={() => setSelected(new Set())}
+        onDone={() => {
+          setSelected(new Set());
+          fetchBusinesses();
+        }}
+      />
 
       {/* Business Form */}
       <BusinessForm

@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { dispatchSmsBroadcast } from '@/lib/sms/dispatch'
 import {
-  checkRateLimit,
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit'
+import { checkRateLimitShared } from '@/lib/rate-limit-shared'
 
 interface SmsRecipientInput {
   contactId?: string | null
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const limit = checkRateLimit(`sms:${user.id}`, RATE_LIMITS.broadcast)
+    const limit = await checkRateLimitShared(`sms:${user.id}`, RATE_LIMITS.broadcast)
     if (!limit.success) {
       return rateLimitResponse(limit)
     }

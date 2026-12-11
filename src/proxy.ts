@@ -19,7 +19,7 @@ const ROOT_METADATA_PATHS = new Set(['/robots.txt', '/sitemap.xml'])
 const APP_PATHS = [
   '/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts',
   '/automations', '/settings', '/onboarding', '/menus', '/ai',
-  '/login', '/signup', '/forgot-password', '/consent',
+  '/login', '/signup', '/forgot-password', '/consent', '/receipt', '/mfa',
 ]
 
 function withHost(pathname: string, search: string, host: string): NextResponse {
@@ -96,6 +96,31 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
+  // Two-factor gate. Once an account has an authenticator app, every page
+  // and API call needs a session that passed the code check (aal2). Super
+  // admins can also be forced to set one up with ADMIN_MFA_REQUIRED=true.
+  // Webhooks and crons carry no user session, so they never hit this.
+  if (user && needsMfaCheck(request.nextUrl.pathname)) {
+    const path = request.nextUrl.pathname
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    const isAdminArea = path.startsWith('/admin') || path.startsWith('/api/admin')
+    const mustVerify = aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2'
+    const mustEnroll =
+      isAdminArea &&
+      user.app_metadata?.is_superadmin === true &&
+      process.env.ADMIN_MFA_REQUIRED === 'true' &&
+      aal?.nextLevel !== 'aal2'
+    if (mustVerify || mustEnroll) {
+      if (path.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Two-factor verification required' }, { status: 401 })
+      }
+      const url = request.nextUrl.clone()
+      url.pathname = '/mfa'
+      url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`
+      return NextResponse.redirect(url)
+    }
+  }
+
   // Admin pages - redirect to dashboard if not superadmin
   if (request.nextUrl.pathname.startsWith('/admin')) {
     const isSuperadmin = user?.app_metadata?.is_superadmin === true;
@@ -118,7 +143,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   }
 
   // Protected pages - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/settings', '/onboarding', '/consent']
+  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/settings', '/onboarding', '/consent', '/receipt', '/mfa']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
@@ -153,6 +178,14 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   }
 
   return supabaseResponse
+}
+
+// Pages a half-signed-in (password only) session may still open.
+const MFA_EXEMPT_PREFIXES = ['/mfa', '/auth/', '/login', '/signup', '/forgot-password', '/privacy', '/terms', '/request-demo', '/docs', '/manifest', '/icon', '/opengraph-image', '/sw.js', '/robots.txt', '/sitemap.xml']
+
+function needsMfaCheck(path: string): boolean {
+  if (path === '/') return false
+  return !MFA_EXEMPT_PREFIXES.some((p) => path === p || path.startsWith(p))
 }
 
 export const config = {

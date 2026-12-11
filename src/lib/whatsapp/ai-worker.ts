@@ -13,6 +13,7 @@ import { isWithinAiSchedule } from '@/lib/ai/schedule';
 import { detectEscalation, normalizeEscalationPolicy, recordEscalation, stripEscalationMarker } from '@/lib/ai/escalation';
 import { decrypt } from './encryption';
 import { consumeCredits, checkCredits } from '@/lib/credits';
+import { notifyHandoff, notifyInboundMessage } from '@/lib/push/send';
 // @google/genai used via gemini-client.ts
 
 export const DEBOUNCE_DELAY_MS = 5000; // 5 seconds
@@ -133,6 +134,18 @@ export async function enqueueWhatsAppAiJobs(body: { entry?: WhatsAppWebhookEntry
         }
 
         const { conversationId, handledByTest, aiReplied } = saveResult;
+
+        // Phone/desktop alert for the team. Skipped for duplicates and
+        // messages consumed by a running test session. No-op until VAPID
+        // keys are configured, and capped at a few seconds.
+        if (!handledByTest) {
+          await notifyInboundMessage({
+            businessId: config.business_id,
+            conversationId,
+            contactName,
+            text: message.text?.body,
+          });
+        }
 
         // If the interaction was already handled by the workflow node manager,
         // do not schedule an AI chat response to talk over it.
@@ -597,6 +610,7 @@ async function executeAiJob(job: any): Promise<void> {
         policy: escalationPolicy,
       });
       if (newlyEscalated) {
+        await notifyHandoff({ businessId: job.business_id, conversationId: job.conversation_id });
         void logHttpEvent({ 
           userId: job.user_id, 
           businessId: job.business_id,

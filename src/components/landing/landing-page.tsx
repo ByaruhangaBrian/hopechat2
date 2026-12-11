@@ -615,14 +615,16 @@ export function LandingPage() {
     {
       category: "automation",
       icon: BarChart3,
-      title: "Activity Trail & Privacy",
-      desc: "See every login, settings change, and automation run across your workspace — so nothing happens invisibly. Visitor IP addresses never appear in your team view.",
+      title: "Activity Trail, Security & Reports",
+      desc: "See every login, settings change, and automation run across your workspace — so nothing happens invisibly. Protect accounts with two-factor sign-in, and export your numbers whenever you need them.",
       points: [
         "Full audit of logins, contacts, pipelines, broadcasts, and automations",
         "Tenant teams see activity events — never visitor IP addresses or location",
         "Configurable inactivity auto-logout timeouts to safeguard unattended desks and live chats",
         "IPs are kept for security only and automatically truncated to their network prefix after 90 days",
-        "Consent first: every new tenant accepts the Terms & Privacy Policy before using the app"
+        "Consent first: every new tenant accepts the Terms & Privacy Policy before using the app",
+        "Two-factor sign-in with any authenticator app, plus rate limits that block login and API abuse",
+        "Export daily conversations, messages, AI replies and new contacts for any date range as CSV"
       ],
       color: "text-emerald-500 dark:text-emerald-400",
       bg: "bg-emerald-500/10 border-emerald-500/25",
@@ -658,6 +660,7 @@ export function LandingPage() {
         "One-tap install from Chrome, Edge, or the iOS share sheet",
         "Launches full-screen from your home screen or desktop",
         "Thumb-friendly bottom tabs with a live unread count on phones",
+        "Push alerts on your phone when a customer needs you",
         "Updates ship instantly — no app store review, no waiting"
       ],
       color: "text-purple-500 dark:text-purple-400",
@@ -1504,7 +1507,7 @@ export function LandingPage() {
                 Simple plans that grow with you
               </motion.h2>
               <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                Every plan includes a 14-day free trial. Connect your WhatsApp Business number, test credits, and pay securely via Mobile Money (MTN, Airtel) or Card.
+                Every plan includes a 14-day free trial. Connect your WhatsApp Business number, test credits, and pay securely via Mobile Money (MTN, Airtel) or Card, and download a PDF receipt for every payment.
               </motion.p>
 
               {/* Monthly vs. Annual Billing Switcher Toggle */}

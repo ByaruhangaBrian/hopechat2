@@ -35,7 +35,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How do notifications work in HopeChat?",
-    a: "HopeChat features a live notification bell right next to your account icon. For business workspaces, it instantly surfaces urgent action items: new customer messages, AI handoffs waiting for human takeover, WhatsApp channel disconnections, low credit balances, and subscription renewal reminders. For super admins, it provides system-wide health alerts across all tenants.",
+    a: "HopeChat features a live notification bell right next to your account icon. For business workspaces, it instantly surfaces urgent action items: new customer messages, AI handoffs waiting for human takeover, WhatsApp channel disconnections, low credit balances, and subscription renewal reminders. For super admins, it provides system-wide health alerts across all tenants. You can also turn on phone and desktop push notifications (Settings → Profile) so your team gets an alert when a customer needs a person, even when HopeChat is closed. Choose between only chats that need you or every new message, and hide message text on your lock screen if you prefer. On iPhone, add HopeChat to your home screen first.",
   },
   {
     q: "Can I automatically send a practice drill or timed test when a customer texts me?",
@@ -48,6 +48,18 @@ export const FAQS: { q: string; a: string }[] = [
   {
     q: "Can my AI assistant offer a test mid-conversation?",
     a: "Yes. When a customer mentions they want to take a test or quiz, the AI assistant recognizes the intent and offers the right test with a confirmation question — Start / Not Now buttons. Nothing starts until the customer confirms, so a passing mention of 'test' never triggers an exam by accident. You control it with a single switch in Test Settings, and the confirmation reply costs one AI credit while the finished attempt costs one test credit.",
+  },
+  {
+    q: "Do I get receipts for my payments?",
+    a: "Yes. Every successful Mobile Money or card payment has a receipt under Settings → Plan & Billing → Transaction history. Open it and choose Download PDF to save or print it for your accounts. Each receipt shows your business name, the date, the payment method and reference, and what you paid for.",
+  },
+  {
+    q: "Can I export reports from my dashboard?",
+    a: "Yes. Choose Export on the dashboard, pick the last 7, 30 or 90 days or any custom date range up to a year, and download a CSV that opens in Excel or Google Sheets. It lists, for each day, new conversations, messages received and sent, AI replies and new contacts, with totals at the bottom.",
+  },
+  {
+    q: "How do you keep my account secure?",
+    a: "Turn on two-factor sign-in under Settings → Profile. After your password, HopeChat asks for a 6-digit code from an authenticator app such as Google Authenticator, Microsoft Authenticator or Authy, so a stolen password alone can't open your account. HopeChat also limits repeated attempts on sign-in and on sending, payment and other sensitive actions to stop abuse.",
   },
   {
     q: "What activity does HopeChat track, and how long is data kept?",

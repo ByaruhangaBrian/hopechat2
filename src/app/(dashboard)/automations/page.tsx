@@ -21,6 +21,7 @@ import {
 import { createClient } from "@/lib/supabase/client"
 import type { Automation } from "@/types"
 import { Button } from "@/components/ui/button"
+import { PageHeader, EmptyPanel } from "@/components/layout/page-header"
 import { Switch } from "@/components/ui/switch"
 import {
   DropdownMenu,
@@ -156,13 +157,10 @@ export default function AutomationsPage() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Automations</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Build workflows that react to WhatsApp® events automatically.
-          </p>
-        </div>
+      <PageHeader
+        title="Automations"
+        description="Reply, tag and assign automatically when something happens on WhatsApp®."
+        actions={
         <Button
           size="sm"
           onClick={() => router.push("/automations/new")}
@@ -171,7 +169,8 @@ export default function AutomationsPage() {
           <Plus className="h-3.5 w-3.5 mr-1" />
           Create Automation
         </Button>
-      </div>
+        }
+      />
 
       {showTemplates && (
         <section>
@@ -199,15 +198,11 @@ export default function AutomationsPage() {
       )}
 
       {automations.length === 0 ? (
-        <div className="flex h-44 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-            <Zap className="h-5 w-5 text-primary" />
-          </div>
-          <p className="mt-2 text-sm font-medium text-foreground">No automations yet</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Pick a template above or create one from scratch.
-          </p>
-        </div>
+        <EmptyPanel
+          icon={Zap}
+          title="No automations yet"
+          description="Automations do the repetitive work: greet new customers, tag leads by keyword, or hand chats to the right teammate. Start from a template above or build your own."
+        />
       ) : (
         <ul className="space-y-2">
           {automations.map((a) => (

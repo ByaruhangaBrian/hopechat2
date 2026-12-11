@@ -125,6 +125,13 @@ export const RATE_LIMITS = {
    *  fidget with reactions and a single "swap" is actually two calls
    *  (remove + add) under the hood. */
   react: { limit: 120, windowMs: 60_000 },
+  /** Public demo-request form, per IP. Stops form spam. */
+  demoRequest: { limit: 5, windowMs: 60 * 60_000 },
+  /** Starting a payment, per user. Stops checkout loops hitting the
+   *  payment provider. */
+  checkout: { limit: 10, windowMs: 10 * 60_000 },
+  /** Push subscribe / test, per user. */
+  push: { limit: 20, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

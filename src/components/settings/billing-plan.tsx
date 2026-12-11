@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { Coins, CreditCard, Landmark, Loader2, ArrowRight, ShieldCheck, Check, Clock, History, Activity, Users } from 'lucide-react';
+import { Coins, CreditCard, Landmark, Loader2, ArrowRight, ShieldCheck, Check, Clock, History, Activity, Users, FileText } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { SubscriptionPurchase } from '@/components/settings/subscription-purchase';
 import { createClient } from '@/lib/supabase/client';
@@ -294,7 +294,7 @@ export function BillingPlan() {
         {/* Left Side: Current Plan & Balances */}
         <div className="space-y-6">
           {/* Credits Balance Card */}
-          <Card className="relative overflow-hidden border-border bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-card text-foreground shadow-sm">
+          <Card className="relative overflow-hidden border-border bg-gradient-to-br from-primary/10 via-primary/5 to-card text-foreground shadow-sm">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Account Credits
@@ -506,12 +506,13 @@ export function BillingPlan() {
                   <TableHead className="text-muted-foreground text-right">Credits</TableHead>
                   <TableHead className="text-muted-foreground">Status</TableHead>
                   <TableHead className="text-muted-foreground">Reference</TableHead>
+                  <TableHead className="text-muted-foreground text-right">Receipt</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {historyLoading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="h-16 text-center text-muted-foreground">
                       <div className="flex items-center justify-center gap-2">
                         <Clock className="h-4 w-4 animate-spin" />
                         Loading payment history...
@@ -520,7 +521,7 @@ export function BillingPlan() {
                   </TableRow>
                 ) : transactions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="h-16 text-center text-muted-foreground">
                       No payment transactions yet.
                     </TableCell>
                   </TableRow>
@@ -557,6 +558,19 @@ export function BillingPlan() {
                       </TableCell>
                       <TableCell className="text-[10px] font-mono text-muted-foreground/40 max-w-[120px] truncate">
                         {tx.payment_reference || '—'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {tx.status === 'successful' || tx.status === 'success' ? (
+                          <Link
+                            href={`/receipt/${tx.id}`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <FileText className="h-3.5 w-3.5" /> View
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/50">—</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

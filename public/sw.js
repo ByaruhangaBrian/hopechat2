@@ -86,3 +86,66 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+// ── Push notifications ────────────────────────────────────────────────
+// Payloads come from src/lib/push/send.ts: { title, body, url, tag }.
+// Browsers require every push to show a notification, so a malformed
+// payload still gets a generic one.
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+
+  const title = data.title || "HopeChat";
+  const options = {
+    body: data.body || "You have a new message.",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    // Same tag = one notification per chat, updated in place.
+    tag: data.tag || "hopechat",
+    renotify: Boolean(data.tag),
+    data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/inbox" },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/inbox", self.location.origin).href;
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // Reuse an open HopeChat window instead of stacking new ones.
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          await client.focus();
+          if ("navigate" in client) await client.navigate(target).catch(() => {});
+          return;
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});
+
+// The browser rotated or revoked the subscription: drop it server-side so
+// the settings page shows notifications as off. Re-subscribing needs a
+// user gesture, so we don't try to do it here.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const old = event.oldSubscription;
+  if (!old) return;
+  event.waitUntil(
+    fetch("/api/push/subscriptions", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ endpoint: old.endpoint }),
+    }).catch(() => {}),
+  );
+});

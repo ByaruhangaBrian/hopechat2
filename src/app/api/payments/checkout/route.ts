@@ -1,3 +1,5 @@
+import { checkRateLimitShared } from "@/lib/rate-limit-shared";
+import { RATE_LIMITS, rateLimitResponse } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
@@ -23,6 +25,9 @@ export async function POST(req: Request) {
     if (authError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const limit = await checkRateLimitShared(`checkout:${user.id}`, RATE_LIMITS.checkout);
+    if (!limit.success) return rateLimitResponse(limit);
 
     // 2. Parse request payload
     const body = await req.json();

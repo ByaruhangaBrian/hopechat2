@@ -7,6 +7,9 @@ import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { TagManager } from '@/components/settings/tag-manager';
 import { ProfileForm } from '@/components/settings/profile-form';
+import { PushNotificationsCard } from '@/components/settings/push-notifications-card';
+import { TwoFactorCard } from '@/components/settings/two-factor-card';
+import { PageHeader } from '@/components/layout/page-header';
 import { PasswordForm } from '@/components/settings/password-form';
 import { IdleTimeoutCard } from '@/components/settings/idle-timeout-card';
 import { SessionsCard } from '@/components/settings/sessions-card';
@@ -51,13 +54,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Manage your profile, WhatsApp® integration, message templates, and
-          tags.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Your profile and security, WhatsApp® connection, templates, tags, billing and team."
+      />
 
       <Tabs value={tab} onValueChange={(v) => onChange(v as TabValue)}>
         <TabsList className="bg-muted/40 border border-border/60 p-1.5 rounded-xl gap-1 overflow-x-auto scrollbar-hide max-w-full">
@@ -65,7 +65,7 @@ export default function SettingsPage() {
             value="profile"
             className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
           >
-            <User className="size-4 text-sky-500 transition-transform duration-200 group-hover:scale-110" />
+            <User className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
             Profile
           </TabsTrigger>
           {settingsEnabled && (
@@ -74,42 +74,42 @@ export default function SettingsPage() {
                 value="whatsapp"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <Settings className="size-4 text-emerald-500 transition-transform duration-200 group-hover:scale-110" />
+                <Settings className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 WhatsApp Config
               </TabsTrigger>
               <TabsTrigger
                 value="templates"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <MessageSquare className="size-4 text-indigo-500 transition-transform duration-200 group-hover:scale-110" />
+                <MessageSquare className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 Templates
               </TabsTrigger>
               <TabsTrigger
                 value="tags"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <Tag className="size-4 text-amber-500 transition-transform duration-200 group-hover:scale-110" />
+                <Tag className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 Tags
               </TabsTrigger>
               <TabsTrigger
                 value="integrations"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <Blocks className="size-4 text-purple-500 transition-transform duration-200 group-hover:scale-110" />
+                <Blocks className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 Integrations
               </TabsTrigger>
               <TabsTrigger
                 value="billing"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <Coins className="size-4 text-amber-500 transition-transform duration-200 group-hover:scale-110" />
+                <Coins className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 Plan & Billing
               </TabsTrigger>
               <TabsTrigger
                 value="tests"
                 className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
               >
-                <ClipboardList className="size-4 text-orange-500 transition-transform duration-200 group-hover:scale-110" />
+                <ClipboardList className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
                 Tests
               </TabsTrigger>
             </>
@@ -119,7 +119,7 @@ export default function SettingsPage() {
               value="users"
               className="group data-active:bg-card data-active:text-foreground data-active:shadow-sm data-active:border-border/60 text-muted-foreground hover:text-foreground hover:bg-card/50 transition-all rounded-lg px-3 py-1.5"
             >
-              <Users className="size-4 text-blue-500 transition-transform duration-200 group-hover:scale-110" />
+              <Users className="size-4 text-muted-foreground transition-colors group-hover:text-foreground group-data-active:text-primary" />
               Users
             </TabsTrigger>
           )}
@@ -127,7 +127,9 @@ export default function SettingsPage() {
 
         <TabsContent value="profile" className="space-y-6">
           <ProfileForm />
+          <PushNotificationsCard />
           <PasswordForm />
+          <TwoFactorCard />
           <IdleTimeoutCard />
           <SessionsCard />
         </TabsContent>
