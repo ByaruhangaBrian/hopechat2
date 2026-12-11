@@ -55,7 +55,11 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   typescript: {
-    // Typechecking is already enforced as a separate step in CI (`npm run typecheck`).
+    // `next build`'s own type-check step runs out of memory at Node's
+    // default heap on low-memory build hosts, so it is skipped here.
+    // Types are still enforced: CI runs `npm run typecheck` (plain tsc,
+    // which fits in memory) on every push and PR to develop and main, so
+    // only merge when CI is green.
     ignoreBuildErrors: true,
   },
   experimental: {
@@ -141,6 +145,18 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
           { key: "Service-Worker-Allowed", value: "/" },
         ],
+      },
+      {
+        // Keep every non-public host out of search results: the app
+        // (app.hopechat.net), staging (dev.*), Vercel previews and
+        // localhost. Only the landing and docs hosts are indexable; their
+        // per-page robots metadata decides the rest. Mirrors
+        // isIndexableHost() in src/lib/site.ts.
+        source: "/:path*",
+        missing: [
+          { type: "host", value: "^(?:www\\.|docs\\.)?hopechat\\.net$" },
+        ],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
         // Security headers on every response, including /_next/static

@@ -5,21 +5,43 @@ import "./globals.css";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
+import { LANDING_ORIGIN } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
+const SITE_DESCRIPTION =
+  "WhatsApp CRM for African businesses: shared team inbox, AI assistant, broadcasts, bulk SMS, sales pipelines and no-code automations on the official WhatsApp Business API. Pay with Mobile Money or card.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(LANDING_ORIGIN),
   title: {
-    default: "HopeChat",
+    default: "HopeChat — WhatsApp CRM, AI Assistant & Broadcasts for Africa",
     template: "%s — HopeChat",
   },
-  description: "Modern self-hosted SaaS messaging CRM for WhatsApp.",
+  description: SITE_DESCRIPTION,
+  // Public pages are indexable by default. The authed app, auth pages and
+  // admin opt out in their own layouts, and every non-public host (app.*,
+  // dev.*, previews) is covered by robots.txt plus an X-Robots-Tag header
+  // set in next.config.ts.
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    siteName: "HopeChat",
+    title: "HopeChat — WhatsApp CRM, AI Assistant & Broadcasts for Africa",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HopeChat — WhatsApp CRM for African businesses",
+    description: SITE_DESCRIPTION,
   },
   icons: {
     icon: [{ url: "/icon" }],

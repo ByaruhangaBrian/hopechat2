@@ -2,15 +2,17 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest, type NextFetchEvent } from 'next/server'
 import { captureSessionIfDue } from '@/lib/analytics/session'
 import { getConsentGateDecision } from '@/lib/consent/check'
+import { APP_HOST, DOCS_HOST, DOCS_LEGACY_HOST, LANDING_HOSTS } from '@/lib/site'
 
 // Subdomain zones. All three share one deployment; the proxy splits them:
 // - apex (hopechat.net, www.hopechat.net) → marketing landing page
 // - app.hopechat.net                      → the business app (dashboard + auth)
 // - docs.hopechat.net                     → the documentation site
-const APP_HOST = 'app.hopechat.net'
-const DOCS_HOST = 'docs.hopechat.net'
-const DOCS_LEGACY_HOST = 'docs.hopechat2.vercel.app'
-const LANDING_HOSTS = new Set(['hopechat.net', 'www.hopechat.net'])
+// Host constants live in src/lib/site.ts (shared with robots/sitemap).
+
+// Per-host metadata routes (src/app/robots.ts, sitemap.ts) must be served
+// as-is on the docs host rather than rewritten under /docs.
+const ROOT_METADATA_PATHS = new Set(['/robots.txt', '/sitemap.xml'])
 
 // Paths that belong to the app zone. Requests for these coming in on the
 // landing domain are redirected to app.hopechat.net.
@@ -33,7 +35,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // Vercel routes the docs subdomain to this deployment.
   // ──────────────────────────────────────────────────────────────
   if (hostname === DOCS_HOST || hostname === DOCS_LEGACY_HOST) {
-    if (!pathname.startsWith('/docs')) {
+    if (!pathname.startsWith('/docs') && !ROOT_METADATA_PATHS.has(pathname)) {
       const rewritten = request.nextUrl.clone()
       rewritten.pathname = `/docs${pathname === '/' ? '' : pathname}`
       return NextResponse.rewrite(rewritten)
