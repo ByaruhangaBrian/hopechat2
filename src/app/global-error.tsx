@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import * as Sentry from "@sentry/nextjs";
 
 // Last-resort boundary for errors in the root layout itself. It replaces
 // the root layout, so it can't rely on globals.css, fonts or providers:
@@ -14,6 +15,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    Sentry.captureException(error, { tags: { boundary: "global" } });
   }, [error]);
 
   return (

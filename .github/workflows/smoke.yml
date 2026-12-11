@@ -1,0 +1,101 @@
+name: Smoke test
+
+# Signs in to a live deployment as a test user and checks the dashboard,
+# inbox, contacts, settings, Ctrl+K and (optionally) the admin portal load
+# without crashing. Runs:
+#   - after every successful Vercel production deploy of either project
+#       hopechat2          -> https://app.hopechat.net
+#       hopechat2-staging  -> https://dev.hopechat.net
+#   - every 30 minutes against production, as uptime monitoring
+#   - on demand (Actions tab -> Smoke test -> Run workflow)
+#
+# Needs repository secrets SMOKE_EMAIL / SMOKE_PASSWORD (a dedicated test
+# business account) and optionally SMOKE_ADMIN_EMAIL / SMOKE_ADMIN_PASSWORD.
+# Without them only the public login-page check runs.
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to run"
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: smoke-${{ github.event_name }}-${{ github.event.deployment.environment || inputs.target || 'scheduled' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Signed-in smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only Vercel *production* deploys of the two projects map to our
+    # domains; preview deploys of every branch are skipped.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       startsWith(github.event.deployment.environment, 'Production'))
+    steps:
+      - name: Pick target URL
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+          INPUT_TARGET: ${{ inputs.target }}
+        run: |
+          if [ "$EVENT" = "deployment_status" ]; then
+            case "$DEPLOY_ENV" in
+              *hopechat2-staging) url=https://dev.hopechat.net ;;
+              *hopechat2)         url=https://app.hopechat.net ;;
+              *) echo "Unknown environment: $DEPLOY_ENV"; exit 1 ;;
+            esac
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "$INPUT_TARGET" = "staging" ]; then
+            url=https://dev.hopechat.net
+          else
+            url=https://app.hopechat.net
+          fi
+          echo "Smoke testing $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          # Test the commit that was deployed, not whatever is on the default branch.
+          ref: ${{ github.event.deployment.sha || github.sha }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke test
+        env:
+          SMOKE_BASE_URL: ${{ steps.target.outputs.url }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_ADMIN_EMAIL: ${{ secrets.SMOKE_ADMIN_EMAIL }}
+          SMOKE_ADMIN_PASSWORD: ${{ secrets.SMOKE_ADMIN_PASSWORD }}
+        run: npm run smoke
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import {
   createContext,
   useContext,
@@ -293,6 +294,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user?.id, fetchProfile]);
 
   const impersonating = !!getImpersonationCookie();
+
+  // Tag error reports with opaque ids only (no names, emails or phone
+  // numbers) so a crash can be traced to the affected account.
+  useEffect(() => {
+    Sentry.setUser(user ? { id: user.id } : null);
+    Sentry.setTag("business_id", profile?.business_id ?? undefined);
+    Sentry.setTag("role", profile?.role ?? undefined);
+  }, [user, profile?.business_id, profile?.role]);
 
   return (
     <AuthContext.Provider

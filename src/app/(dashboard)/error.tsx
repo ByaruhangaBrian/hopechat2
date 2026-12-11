@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StatusScreen } from "@/components/system/status-screen";
@@ -18,6 +19,7 @@ export default function DashboardError({
 }) {
   useEffect(() => {
     console.error(error);
+    Sentry.captureException(error, { tags: { boundary: "dashboard" } });
   }, [error]);
 
   return (
