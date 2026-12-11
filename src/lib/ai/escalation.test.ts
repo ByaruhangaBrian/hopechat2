@@ -265,8 +265,13 @@ function makeDb(handlers: {
         }
         return Promise.resolve({ data: null, error: null });
       },
-      then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
-        Promise.resolve({ data: null, error: handlers.updateError ?? null }).then(resolve, reject),
+      // Queries the code awaits directly (update().eq(), upsert(), …) resolve
+      // here rather than via single()/maybeSingle(), so they must be recorded
+      // too — otherwise tests looking for the update/upsert call find nothing.
+      then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) => {
+        calls.push(call);
+        return Promise.resolve({ data: null, error: handlers.updateError ?? null }).then(resolve, reject);
+      },
     };
     return b;
   }
