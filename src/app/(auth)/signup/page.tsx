@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ import {
   ArrowRight,
   ChevronLeft
 } from "lucide-react";
-import { GoogleIcon } from "@/components/ui/google-icon";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { logHttpEvent } from "@/lib/logs/http-logs";
 import { trackFunnelEvent } from "@/lib/onboarding-funnel-client";
 
@@ -38,6 +39,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
+  const router = useRouter();
 
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,19 +137,6 @@ export default function SignupPage() {
     setLoading(false);
   };
 
-  const handleGoogleSignup = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      setError(error.message);
-    }
-  };
-
   if (success) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -243,15 +232,11 @@ export default function SignupPage() {
           <div className="grid gap-4">
             {step === 1 && (
               <>
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="h-11 border-border bg-card hover:bg-muted/50 transition-colors"
-                  onClick={handleGoogleSignup}
-                >
-                  <GoogleIcon className="mr-2 h-4 w-4" />
-                  Sign up with Google
-                </Button>
+                <GoogleSignIn
+                  mode="signup"
+                  onSignedIn={() => router.push("/dashboard")}
+                  onError={setError}
+                />
 
                 <div className="relative my-4">
                   <div className="absolute inset-0 flex items-center">

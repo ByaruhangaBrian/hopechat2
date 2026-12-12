@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MessageSquare, ShieldCheck, Zap, BarChart3, Globe, Clock } from "lucide-react";
-import { GoogleIcon } from "@/components/ui/google-icon";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { logHttpEvent } from "@/lib/logs/http-logs";
 import { track } from "@/lib/activity/track";
 
@@ -86,22 +86,19 @@ export default function LoginPage() {
     router.push("/dashboard");
   };
 
-  const handleGoogleLogin = async () => {
+  // Google sign-in finished on our domain and Supabase has a session.
+  const handleGoogleSignedIn = () => {
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem("hopechat_last_active_ts", String(Date.now()));
       } catch {}
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+    void track({
+      category: 'auth',
+      action: 'login',
+      summary: 'Signed in with Google',
     });
-
-    if (error) {
-      setError(error.message);
-    }
+    router.push("/dashboard");
   };
 
   return (
@@ -168,15 +165,7 @@ export default function LoginPage() {
           </div>
 
           <div className="grid gap-4">
-            <Button
-              variant="outline"
-              type="button"
-              className="h-11 border-border bg-card hover:bg-muted/50 transition-colors"
-              onClick={handleGoogleLogin}
-            >
-              <GoogleIcon className="mr-2 h-4 w-4" />
-              Continue with Google
-            </Button>
+            <GoogleSignIn mode="signin" onSignedIn={handleGoogleSignedIn} onError={setError} />
 
             <div className="relative my-4">
               <div className="absolute inset-0 flex items-center">
