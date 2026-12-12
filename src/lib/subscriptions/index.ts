@@ -311,6 +311,7 @@ export async function applySuccessfulPayment(tx: SuccessfulPaymentTx): Promise<v
       months: tx.period_months,
       amountUgx: Number(tx.amount_ugx),
       expiresOn: sub?.expires_on || "",
+      transactionId: tx.id,
       businessId: tx.business_id,
     });
     return;
@@ -322,6 +323,7 @@ export async function applySuccessfulPayment(tx: SuccessfulPaymentTx): Promise<v
       businessName,
       amountUgx: Number(tx.amount_ugx),
       creditsAdded: tx.credits_added,
+      transactionId: tx.id,
       businessId: tx.business_id,
     });
   }
