@@ -24,10 +24,21 @@ async function signIn(page: Page, email: string, password: string) {
   await page.locator('input[type="password"]').fill(password);
   await page.getByRole("button", { name: "Sign in to account" }).click();
   await page.waitForURL(/\/dashboard/, { timeout: 30_000 });
+  // Trial businesses get the welcome guide on every new browser session
+  // (it is remembered in sessionStorage), and it covers the page.
+  const skipGuide = page.getByRole("button", { name: "Skip guide" });
+  const shown = await skipGuide.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false);
+  if (shown) {
+    await skipGuide.click();
+    await expect(skipGuide).toBeHidden();
+  }
 }
 
 async function expectHealthyPage(page: Page, errors: string[]) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  // Not "networkidle": the app keeps a realtime connection open, so the
+  // network never goes quiet. Give client-side errors a moment to surface.
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1_000);
   await expect(page.getByText(ERROR_SCREENS)).toHaveCount(0);
   expect(errors, `Uncaught errors on ${page.url()}`).toEqual([]);
 }
