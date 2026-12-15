@@ -249,12 +249,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           isCollapsed && "items-center px-0"
         )}>
           <div className="flex items-center gap-2.5">
-            <Link href="/dashboard" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar">
+            <Link href="/dashboard" className="flex size-8 shrink-0 items-center justify-center rounded-[10px] rounded-bl-[3px] bg-sidebar-primary text-sidebar-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar">
               <MessageSquare className="size-4" strokeWidth={2.4} />
             </Link>
             {!isCollapsed && (
               <div className="min-w-0 flex-1">
-                <span className="app-title block truncate text-[15px] leading-none text-sidebar-accent-foreground">
+                <span className="hc-display block truncate text-xl leading-none text-white">
                   HopeChat
                 </span>
                 <span className="mt-0.5 block truncate text-[11px] font-medium text-sidebar-foreground/60 leading-tight">
@@ -266,7 +266,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+                className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white lg:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -413,7 +413,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 </Avatar>
                 {!isCollapsed && (
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-sidebar-accent-foreground leading-tight">
+                    <p className="truncate text-xs font-semibold text-white leading-tight">
                       {profile?.full_name ?? "User"}
                     </p>
                     <p className="truncate text-[11px] capitalize text-sidebar-foreground/55 leading-tight">
@@ -473,7 +473,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           {/* Collapse toggle (Desktop only) */}
           <button
             onClick={toggleCollapse}
-            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
+            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}
@@ -503,8 +503,8 @@ function NavLink({ href, label, icon: Icon, isActive, isCollapsed, badge }: NavL
       className={cn(
         "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive
-          ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-          : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+          ? "bg-sidebar-accent font-semibold text-white"
+          : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-white",
         isCollapsed && "justify-center px-0",
       )}
     >
@@ -514,7 +514,7 @@ function NavLink({ href, label, icon: Icon, isActive, isCollapsed, badge }: NavL
       <Icon
         className={cn(
           "size-4 shrink-0 transition-colors",
-          isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-sidebar-accent-foreground",
+          isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-white",
         )}
       />
       {!isCollapsed && <span className="flex-1 truncate leading-none tracking-tight">{label}</span>}

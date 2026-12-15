@@ -191,7 +191,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white dark:bg-slate-700">
+            <span className="flex items-center gap-1.5 rounded-md bg-[var(--sun)] px-2 py-0.5 text-xs font-bold text-[#0f2a22]">
               <ShieldCheck className="size-3" />
               Root Control Plane
             </span>
@@ -200,7 +200,7 @@ export default function AdminDashboard() {
               Live Telemetry
             </span>
           </div>
-          <h2 className="app-title mt-2 text-2xl text-foreground sm:text-[1.75rem]">
+          <h2 className="hc-display mt-2 text-[2.2rem] text-foreground sm:text-[2.8rem]">
             Platform at a glance
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -231,14 +231,14 @@ export default function AdminDashboard() {
         {cards.map((card) => (
           <div
             key={card.title}
-            className="relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-xs transition-shadow duration-200 hover:shadow-md"
+            className="relative overflow-hidden rounded-xl border border-border bg-card p-5"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-[13px] font-medium text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {card.title}
                 </p>
-                <div className="app-title mt-2 text-[1.875rem] tabular-nums text-foreground">
+                <div className="hc-numeral text-[2.4rem] text-foreground mt-3">
                   {loading ? (
                     <div className="h-8 w-20 animate-pulse rounded bg-muted/60" />
                   ) : (
@@ -246,7 +246,7 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </div>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex size-8 items-center justify-center text-muted-foreground/70">
                 <card.icon className="size-4" />
               </div>
             </div>

@@ -8,14 +8,14 @@ import { cn } from '@/lib/utils';
 
 export type MetricTone = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose' | 'primary';
 
-/** Icon tile per tone: a soft tint with the tone's ink. */
-const TONE_TILE: Record<MetricTone, string> = {
-  primary: "bg-primary/10 text-primary",
-  emerald: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  sky: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-  amber: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  violet: "bg-violet-500/10 text-violet-700 dark:text-violet-400",
-  rose: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
+/** Marker colour per tone: a small square beside the label, nothing louder. */
+const TONE_MARK: Record<MetricTone, string> = {
+  primary: "bg-primary",
+  emerald: "bg-[var(--chart-1)]",
+  sky: "bg-[var(--chart-2)]",
+  amber: "bg-[var(--chart-3)]",
+  violet: "bg-violet-500",
+  rose: "bg-[var(--chart-4)]",
 };
 
 interface MetricCardProps {
@@ -47,15 +47,16 @@ export function MetricCard({
   subtitle,
   tone = 'primary',
 }: MetricCardProps) {
-  const tile = TONE_TILE[tone] ?? TONE_TILE.primary;
+  const mark = TONE_MARK[tone] ?? TONE_MARK.primary;
 
   return (
-    <div className="relative rounded-xl border border-border bg-card p-4 shadow-xs transition-shadow duration-200 hover:shadow-md sm:p-5">
+    <div className="relative rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate pt-1 text-[13px] font-medium text-muted-foreground">{title}</p>
-        <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", tile)}>
-          <Icon className="size-4" />
-        </span>
+        <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-muted-foreground">
+          <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", mark)} />
+          <span className="truncate">{title}</span>
+        </p>
+        <Icon className="size-4 shrink-0 text-muted-foreground/70" />
       </div>
       <AnimatedNumber value={value} />
       <div className="mt-2 min-h-5">
@@ -104,7 +105,7 @@ function AnimatedNumber({ value }: { value: string }) {
   return (
     <span
       ref={ref}
-      className="app-title mt-2 block text-[1.625rem] tabular-nums text-foreground sm:text-[1.875rem]"
+      className="hc-numeral text-foreground mt-3 block text-[2.1rem] sm:text-[2.5rem]"
     >
       {display}
     </span>

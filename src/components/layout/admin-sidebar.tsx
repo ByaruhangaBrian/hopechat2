@@ -249,12 +249,12 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
         {/* Header Branding */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
           <Link href="/admin" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+            <div className="flex size-8 items-center justify-center rounded-[10px] rounded-bl-[3px] bg-sidebar-primary text-sidebar-primary-foreground">
               <ShieldCheck className="size-4" strokeWidth={2.4} />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="app-title text-[15px] leading-none text-sidebar-accent-foreground">
+                <span className="hc-display text-xl leading-none text-white">
                   HopeChat
                 </span>
                 <span className="rounded-md bg-sidebar-primary px-1.5 py-px text-[11px] font-bold text-sidebar-primary-foreground">
@@ -270,7 +270,7 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="flex size-7 items-center justify-center rounded-lg text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+            className="flex size-7 items-center justify-center rounded-lg text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white lg:hidden"
           >
             <X className="size-4" />
           </button>
@@ -325,8 +325,8 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
                         className={cn(
                           "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                           isActive
-                            ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-                            : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                            ? "bg-sidebar-accent font-semibold text-white"
+                            : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-white"
                         )}
                       >
                         {isActive && (
@@ -335,7 +335,7 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
                         <item.icon
                           className={cn(
                             "size-4 shrink-0 transition-colors",
-                            isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-sidebar-accent-foreground"
+                            isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-white"
                           )}
                         />
                         <span className="flex-1 truncate tracking-tight">
@@ -353,13 +353,13 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
           <div className="pt-2 border-t border-sidebar-border/60">
             <Link
               href="/dashboard"
-              className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-sidebar-foreground/70 transition-transform duration-200 group-hover:-translate-x-0.5">
                 <ArrowLeft className="size-3.5" />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-sidebar-accent-foreground leading-tight">
+                <span className="font-semibold text-white leading-tight">
                   Back to App
                 </span>
                 <span className="text-[11px] text-sidebar-foreground/55">
@@ -393,7 +393,7 @@ export function AdminSidebar({ open = false, onClose }: AdminSidebarProps) {
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-sidebar-accent-foreground">
+                <p className="truncate text-xs font-semibold text-white">
                   {profile?.full_name ?? "Super Admin"}
                 </p>
                 <div className="flex items-center gap-1">

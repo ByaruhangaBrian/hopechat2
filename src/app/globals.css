@@ -48,106 +48,91 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ─── App theme: "clear workspace" (UI UX Pro Max: App Shell, Friendly SaaS) ───
-   Cool slate neutrals, white surfaces and crisp 1px borders so data reads
-   first; HopeChat emerald is kept for actions, focus and the active page.
-   The sidebar is a light rail, not a painted block. White on --primary is
-   5.5:1, and --muted-foreground on white is 7:1. */
+/* ─── App theme: "painted shopfront", shared with the landing page ───
+   Calm sage canvas, white cards and fine borders for the work surface; the
+   sidebar is the painted wall (deep forest green) with sunflower yellow as
+   the active marker. Hex values match the landing tokens (--color-hc-*). */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f5f7f4;
+  --foreground: #0f2a22;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0f2a22;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #047857;
+  --popover-foreground: #0f2a22;
+  --primary: #13724b;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #ecfdf5;
-  --accent-foreground: #065f46;
-  --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #059669;
-  --radius: 0.625rem;
-  --sun: #f59e0b;
+  --secondary: #e8efe7;
+  --secondary-foreground: #0f2a22;
+  --muted: #edf2ec;
+  --muted-foreground: #52685e;
+  --accent: #e8efe7;
+  --accent-foreground: #0f2a22;
+  --destructive: #c8372d;
+  --border: #dbe4da;
+  --input: #cfdacd;
+  --ring: #13724b;
+  --radius: 0.75rem;
+  --sun: #f4c430;
 
-  --chart-1: #059669;
-  --chart-2: #2563eb;
-  --chart-3: #d97706;
-  --chart-4: #7c3aed;
-  --chart-5: #64748b;
+  --chart-1: #13724b;
+  --chart-2: #2f6fd6;
+  --chart-3: #d9a514;
+  --chart-4: #b4532a;
+  --chart-5: #6b7f75;
 
-  /* Light rail */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #334155;
-  --sidebar-primary: #047857;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ecfdf5;
-  --sidebar-accent-foreground: #064e3b;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #059669;
+  /* The painted wall */
+  --sidebar: #0f4d3a;
+  --sidebar-foreground: #eef5f0;
+  --sidebar-primary: #f4c430;
+  --sidebar-primary-foreground: #0f2a22;
+  --sidebar-accent: #185a46;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1d5c48;
+  --sidebar-ring: #f4c430;
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #e2e8f0;
-  --card: #111827;
-  --card-foreground: #e2e8f0;
-  --popover: #111827;
-  --popover-foreground: #e2e8f0;
-  --primary: #10b981;
-  --primary-foreground: #022c22;
-  --secondary: #1e293b;
-  --secondary-foreground: #e2e8f0;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #0f2e26;
-  --accent-foreground: #a7f3d0;
-  --destructive: #f87171;
-  --border: #1f2937;
-  --input: #334155;
-  --ring: #10b981;
+  --background: #0b1612;
+  --foreground: #e6efe9;
+  --card: #11201a;
+  --card-foreground: #e6efe9;
+  --popover: #11201a;
+  --popover-foreground: #e6efe9;
+  --primary: #3fbf85;
+  --primary-foreground: #06150e;
+  --secondary: #172b23;
+  --secondary-foreground: #e6efe9;
+  --muted: #152821;
+  --muted-foreground: #93a99d;
+  --accent: #1a2f26;
+  --accent-foreground: #e6efe9;
+  --destructive: #e5534b;
+  --border: #1f352c;
+  --input: #264035;
+  --ring: #3fbf85;
 
-  --chart-1: #10b981;
-  --chart-2: #60a5fa;
-  --chart-3: #fbbf24;
-  --chart-4: #a78bfa;
-  --chart-5: #94a3b8;
+  --chart-1: #3fbf85;
+  --chart-2: #6ea0f0;
+  --chart-3: #f4c430;
+  --chart-4: #e0855a;
+  --chart-5: #8fa59a;
 
-  --sidebar: #0f172a;
-  --sidebar-foreground: #cbd5e1;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #022c22;
-  --sidebar-accent: #0f2e26;
-  --sidebar-accent-foreground: #d1fae5;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #10b981;
-}
-
-/* The super-admin control plane uses a dark slate rail in both themes, so
-   it is never mistaken for a tenant workspace. */
-.admin-plane {
-  --sidebar: #0f172a;
-  --sidebar-foreground: #cbd5e1;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #022c22;
-  --sidebar-accent: #1e293b;
+  --sidebar: #0d3328;
+  --sidebar-foreground: #e9f2ec;
+  --sidebar-primary: #f4c430;
+  --sidebar-primary-foreground: #0f2a22;
+  --sidebar-accent: #154536;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #10b981;
+  --sidebar-border: #1a4537;
+  --sidebar-ring: #f4c430;
 }
 
-/* Product headings: Plus Jakarta Sans, tight and calm. */
-.app-title {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-wrap: balance;
+/* The super-admin control plane paints its wall in ink instead of green,
+   so it is never mistaken for a tenant workspace. */
+.admin-plane {
+  --sidebar: #13201b;
+  --sidebar-accent: #22322b;
+  --sidebar-border: #2a3a33;
 }
 
 /* Landing page: light-only, with its own (original) token values. */
@@ -430,12 +415,8 @@
   --color-hc-line: #d5e0d6;
 }
 
-.landing-light {
-  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-}
-
 .hc-display {
-  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-stretch: 64%;
   font-variation-settings: "wdth" 64;
   font-weight: 800;
@@ -445,7 +426,7 @@
 }
 
 .hc-numeral {
-  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-stretch: 62%;
   font-variation-settings: "wdth" 62;
   font-weight: 800;

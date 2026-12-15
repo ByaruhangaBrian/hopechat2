@@ -173,7 +173,7 @@ export default function DashboardPage() {
           className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <h2 className="app-title text-foreground text-2xl sm:text-[1.75rem]">
+            <h2 className="hc-display text-foreground text-[2.1rem] sm:text-[2.6rem]">
               {greeting()}
               {profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
             </h2>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
             {profile?.business?.credits_remaining !== undefined && (
-              <div className="flex h-8.5 items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+              <div className="flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--sun)] px-3 text-xs font-bold text-[#0f2a22]">
                 <Coins className="h-3.5 w-3.5" />
                 <span>
                   {profile.business.credits_remaining.toLocaleString()} Credits

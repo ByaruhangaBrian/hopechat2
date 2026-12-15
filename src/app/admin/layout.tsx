@@ -23,17 +23,17 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#0f172a] text-white">
+      <div className="flex h-screen items-center justify-center bg-[#13201b] text-white">
         <div className="flex flex-col items-center gap-4 p-8">
-          <div className="flex size-12 items-center justify-center rounded-xl bg-emerald-500 text-[#022c22]">
+          <div className="flex size-12 items-center justify-center rounded-[14px] rounded-bl-[4px] bg-[var(--sun)] text-[#0f2a22]">
             <ShieldCheck className="size-6" />
           </div>
           <div className="text-center">
-            <h2 className="app-title text-2xl">Super Admin Portal</h2>
+            <h2 className="hc-display text-3xl">Super Admin Portal</h2>
             <p className="text-sm text-white/65 mt-1">Authenticating security credentials...</p>
           </div>
           <div className="h-1 w-32 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-1/2 animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
+            <div className="h-full w-1/2 animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-[var(--sun)] to-transparent" />
           </div>
         </div>
       </div>

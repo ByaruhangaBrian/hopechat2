@@ -57,7 +57,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { cn } from "@/lib/utils";
-import { archivo } from "@/components/landing/fonts";
 
 const DOCS_URL = "https://docs.hopechat.net";
 
@@ -715,7 +714,7 @@ export function LandingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={`${archivo.variable} landing-light flex min-h-screen flex-col bg-white text-hc-ink antialiased selection:bg-hc-sun/40`}>
+    <div className="landing-light flex min-h-screen flex-col bg-white text-hc-ink antialiased selection:bg-hc-sun/40">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-hc-sun focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-hc-ink"
@@ -759,7 +758,7 @@ export function LandingPage() {
                   <span>Resources</span>
                   <ChevronDown className="size-3.5 opacity-70" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" sideOffset={10} className={`${archivo.variable} landing-light w-72 p-2 bg-white border border-hc-line rounded-2xl shadow-[0_18px_40px_-18px_rgba(15,77,58,0.35)] z-50`}>
+                <DropdownMenuContent align="start" sideOffset={10} className="landing-light w-72 p-2 bg-white border border-hc-line rounded-2xl shadow-[0_18px_40px_-18px_rgba(15,77,58,0.35)] z-50">
                   <div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground">
                     Interactive Tools
                   </div>
