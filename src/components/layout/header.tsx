@@ -41,7 +41,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 backdrop-blur-md px-3.5 lg:px-6 sticky top-0 z-30">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 backdrop-blur px-3.5 lg:px-6 sticky top-0 z-30">
       <div className="flex min-w-0 items-center gap-3">
         {/* Hamburger — mobile only */}
         <button
@@ -69,7 +69,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               ))}
             </nav>
           )}
-          <h1 className="hc-display truncate text-[1.45rem] sm:text-[1.7rem] leading-none text-foreground">
+          <h1 className="app-title truncate text-base sm:text-lg leading-tight text-foreground">
             {title}
           </h1>
         </div>
