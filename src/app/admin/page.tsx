@@ -191,16 +191,16 @@ export default function AdminDashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="flex items-center gap-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+            <span className="flex items-center gap-1.5 rounded-md bg-[var(--sun)] px-2 py-0.5 text-xs font-bold text-[#0f2a22]">
               <ShieldCheck className="size-3" />
               Root Control Plane
             </span>
-            <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary">
+              <span className="size-1.5 rounded-full bg-primary" />
               Live Telemetry
             </span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="hc-display mt-2 text-[2.2rem] text-foreground sm:text-[2.8rem]">
             Platform at a glance
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -211,14 +211,14 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/health"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card/80 px-3.5 py-2 text-xs font-semibold text-foreground shadow-sm transition-all hover:bg-accent hover:border-border"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-accent"
           >
-            <Server className="size-3.5 text-emerald-500" />
+            <Server className="size-3.5 text-primary" />
             Infrastructure Status
           </Link>
           <Link
             href="/admin/businesses"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Building2 className="size-3.5" />
             Manage Tenants
@@ -231,14 +231,14 @@ export default function AdminDashboard() {
         {cards.map((card) => (
           <div
             key={card.title}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-md"
+            className="relative overflow-hidden rounded-xl border border-border bg-card p-5"
           >
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {card.title}
                 </p>
-                <div className="text-2xl font-bold tracking-tight text-foreground mt-2">
+                <div className="hc-numeral text-[2.4rem] text-foreground mt-3">
                   {loading ? (
                     <div className="h-8 w-20 animate-pulse rounded bg-muted/60" />
                   ) : (
@@ -246,8 +246,8 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </div>
-              <div className="flex size-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                <card.icon className="size-5" />
+              <div className="flex size-8 items-center justify-center text-muted-foreground/70">
+                <card.icon className="size-4" />
               </div>
             </div>
 
@@ -262,7 +262,7 @@ export default function AdminDashboard() {
       {/* 2-Column Section: Recent Businesses + Quick Actions & Health */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Left Column: Recent Businesses Table (3 cols) */}
-        <Card className="lg:col-span-3 bg-card border-border shadow-sm overflow-hidden rounded-2xl">
+        <Card className="lg:col-span-3 bg-card overflow-hidden">
           <CardHeader className="border-b border-border/50 pb-4">
             <div className="flex items-center justify-between">
               <div>
@@ -286,13 +286,13 @@ export default function AdminDashboard() {
             <Table>
               <TableHeader>
                 <TableRow className="border-b border-border/50 hover:bg-transparent bg-muted/30">
-                  <TableHead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground py-3 pl-5">
+                  <TableHead className="text-xs font-semibold text-muted-foreground py-3 pl-5">
                     Tenant
                   </TableHead>
-                  <TableHead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground py-3">
+                  <TableHead className="text-xs font-semibold text-muted-foreground py-3">
                     Created
                   </TableHead>
-                  <TableHead className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground text-right py-3 pr-5">
+                  <TableHead className="text-[11px] font-bold text-muted-foreground text-right py-3 pr-5">
                     Status
                   </TableHead>
                 </TableRow>

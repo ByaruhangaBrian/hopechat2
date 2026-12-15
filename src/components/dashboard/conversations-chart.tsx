@@ -49,10 +49,10 @@ export function ConversationsChart({
   }, [data]);
 
   return (
-    <section className="border-border bg-card hover:border-primary/40 hover:shadow-primary/5 hairline-top relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 hover:shadow-lg">
+    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
       <header className="border-border/70 bg-muted/20 flex items-center justify-between border-b px-4 py-2.5">
         <div>
-          <h2 className="text-foreground text-sm font-semibold">
+          <h2 className="text-foreground text-[15px] font-semibold">
             Conversations Over Time
           </h2>
           <p className="text-muted-foreground/60 mt-0.5 text-xs">
@@ -93,8 +93,8 @@ export function ConversationsChart({
       </div>
 
       <footer className="border-border text-muted-foreground/60 mt-auto flex items-center gap-4 border-t px-4 py-2 text-xs">
-        <LegendDot color="#3b82f6" label="Incoming" />
-        <LegendDot color="#10b8a2" label="Outgoing" />
+        <LegendDot color="var(--chart-2)" label="Incoming" />
+        <LegendDot color="var(--chart-1)" label="Outgoing" />
       </footer>
     </section>
   );
@@ -224,12 +224,12 @@ function LineSvg({
       >
         <defs>
           <linearGradient id="outgoingAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b8a2" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#10b8a2" stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: "var(--chart-1)" }} stopOpacity="0.28" />
+            <stop offset="100%" style={{ stopColor: "var(--chart-1)" }} stopOpacity="0" />
           </linearGradient>
           <linearGradient id="incomingAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: "var(--chart-2)" }} stopOpacity="0.22" />
+            <stop offset="100%" style={{ stopColor: "var(--chart-2)" }} stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -282,7 +282,7 @@ function LineSvg({
         <path
           d={incomingPath}
           fill="none"
-          stroke="#3b82f6"
+          style={{ stroke: "var(--chart-2)" }}
           strokeWidth={5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -291,7 +291,7 @@ function LineSvg({
         <path
           d={outgoingPath}
           fill="none"
-          stroke="#10b8a2"
+          style={{ stroke: "var(--chart-1)" }}
           strokeWidth={5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -302,7 +302,7 @@ function LineSvg({
         <path
           d={incomingPath}
           fill="none"
-          stroke="#3b82f6"
+          style={{ stroke: "var(--chart-2)" }}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -311,7 +311,7 @@ function LineSvg({
         <path
           d={outgoingPath}
           fill="none"
-          stroke="#10b8a2"
+          style={{ stroke: "var(--chart-1)" }}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -332,7 +332,7 @@ function LineSvg({
               cx={hoverX}
               cy={yFor(data[hover.idx].incoming)}
               r={4}
-              fill="#3b82f6"
+              style={{ fill: "var(--chart-2)" }}
               className="stroke-card"
               strokeWidth={2}
             />
@@ -340,7 +340,7 @@ function LineSvg({
               cx={hoverX}
               cy={yFor(data[hover.idx].outgoing)}
               r={4}
-              fill="#10b8a2"
+              style={{ fill: "var(--chart-1)" }}
               className="stroke-card"
               strokeWidth={2}
             />

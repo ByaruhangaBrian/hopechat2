@@ -173,7 +173,7 @@ export default function AdminPaymentsPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             Total Transactions
           </p>
           <p className="text-2xl font-bold text-foreground mt-1">
@@ -181,7 +181,7 @@ export default function AdminPaymentsPage() {
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             Successful Revenue
           </p>
           <p className="text-2xl font-bold text-foreground mt-1">
@@ -189,7 +189,7 @@ export default function AdminPaymentsPage() {
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             Credits Issued
           </p>
           <p className="text-2xl font-bold text-emerald-500 mt-1">

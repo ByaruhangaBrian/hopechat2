@@ -18,10 +18,10 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between", className)}>
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">{title}</h1>
-        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+        <h1 className="hc-display text-[2rem] sm:text-[2.4rem] text-foreground">{title}</h1>
+        {description && <p className="mt-1.5 max-w-[70ch] text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -51,20 +51,20 @@ export function EmptyPanel({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+      <div className="flex size-12 items-center justify-center rounded-[14px] rounded-bl-[4px] bg-primary text-primary-foreground">
         <Icon className="size-5" />
       </div>
-      <p className="mt-3 text-sm font-semibold text-foreground">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
+      <p className="hc-display mt-4 text-2xl text-foreground">{title}</p>
+      {description && <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {steps && steps.length > 0 && (
         <ol className="mt-4 grid w-full max-w-md gap-2 text-left sm:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s} className="flex items-start gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-[11px] text-muted-foreground">
-              <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+            <li key={s} className="flex items-start gap-2 rounded-lg bg-muted px-2.5 py-2 text-xs text-foreground/80">
+              <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                 {i + 1}
               </span>
               {s}

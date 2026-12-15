@@ -285,7 +285,7 @@ export function NotificationsPopover() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[340px] sm:w-[420px] p-0 rounded-2xl glass border border-border shadow-2xl overflow-hidden text-foreground"
+        className="w-[340px] sm:w-[420px] p-0 rounded-xl bg-popover border border-border shadow-xl overflow-hidden text-foreground"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/60 bg-muted/30 px-4 py-3">

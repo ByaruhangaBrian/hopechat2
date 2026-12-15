@@ -3,16 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { buttonVariants } from "@/components/ui/button";
 import { RoiCalculator } from "@/components/landing/roi-calculator";
 import { InteractivePlayground } from "@/components/landing/interactive-playground";
 import { FAQS } from "@/components/landing/faq-data";
 import {
   Bell,
   MessageSquare,
-  ArrowRight,
   Zap,
-  ChevronRight,
   Menu,
   X,
   Bot,
@@ -42,13 +39,13 @@ import {
   CheckCircle2,
   TrendingUp,
   ShieldCheck,
-  Flame,
   GraduationCap,
   Calculator,
   ChevronDown,
   HelpCircle,
   Lock,
   Headphones,
+  Plus,
 } from "lucide-react";
 
 import {
@@ -74,20 +71,6 @@ const NAV_SECTIONS = ["features", "demo-playground", "pricing", "faq"];
 // Public sales line, also listed in the footer and on /request-demo.
 const WHATSAPP_NUMBER = "256763149276";
 const WHATSAPP_CHAT_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi HopeChat, I'd like to learn more.")}`;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" as const, delay },
-  }),
-};
-
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
-};
 
 interface FeatureCategory {
   id: string;
@@ -188,8 +171,9 @@ export function LandingPage() {
 
   const navLinkClass = (id: string) =>
     cn(
-      "relative transition-colors duration-200 hover:text-primary",
-      activeSection === id && "text-emerald-700 after:absolute after:-bottom-[21px] after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600",
+      "relative rounded transition-colors duration-200 hover:text-hc-ink",
+      focusRing,
+      activeSection === id && "text-hc-ink after:absolute after:-bottom-[22px] after:left-0 after:right-0 after:h-[3px] after:rounded-full after:bg-hc-sun",
     );
 
   const features = [
@@ -730,10 +714,10 @@ export function LandingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="landing-light flex min-h-screen flex-col bg-white text-foreground antialiased font-sans selection:bg-emerald-500/20">
+    <div className="landing-light flex min-h-screen flex-col bg-white text-hc-ink antialiased selection:bg-hc-sun/40">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-hc-sun focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-hc-ink"
       >
         Skip to content
       </a>
@@ -741,25 +725,23 @@ export function LandingPage() {
       {/* ─── HEADER ─── */}
       <header
         className={cn(
-          "sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-all duration-300",
-          scrolled ? "border-border/80 bg-white/90 shadow-sm shadow-emerald-950/5" : "border-transparent bg-white/70",
+          "sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-300",
+          scrolled ? "border-hc-line bg-white/95 backdrop-blur-md" : "border-transparent bg-white",
         )}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/25 transition-transform duration-200 group-hover:scale-105">
-                <MessageSquare className="size-4.5" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-extrabold tracking-tight text-foreground">HopeChat</span>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="flex items-center gap-10">
+            <Link href="/" className={cn("flex items-center gap-2.5 rounded-lg", focusRing)}>
+              <LogoMark />
+              <span className="flex items-center gap-2">
+                <span className="hc-display text-[1.6rem] leading-none text-hc-ink">HopeChat</span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-hc-sage px-2 py-0.5 text-[11px] font-semibold text-hc-leaf">
+                  <span className="size-1.5 rounded-full bg-hc-leaf" />
                   v2.0 AI Hub
                 </span>
-              </div>
+              </span>
             </Link>
-            <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-muted-foreground">
+            <nav aria-label="Main" className="hidden md:flex items-center gap-7 text-[15px] font-medium text-hc-ink/75">
               <Link href="#features" className={navLinkClass("features")} aria-current={activeSection === "features" ? "true" : undefined}>
                 Features
               </Link>
@@ -772,127 +754,127 @@ export function LandingPage() {
 
               {/* Grouped Resources Dropdown */}
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1 hover:text-primary transition-colors duration-200 cursor-pointer outline-none">
+                <DropdownMenuTrigger className={cn("flex items-center gap-1 rounded hover:text-hc-ink cursor-pointer", focusRing)}>
                   <span>Resources</span>
                   <ChevronDown className="size-3.5 opacity-70" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" sideOffset={8} className="w-64 p-2 bg-white/95 backdrop-blur-xl border border-border/80 rounded-2xl shadow-xl z-50">
-                  <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                <DropdownMenuContent align="start" sideOffset={10} className="landing-light w-72 p-2 bg-white border border-hc-line rounded-2xl shadow-[0_18px_40px_-18px_rgba(15,77,58,0.35)] z-50">
+                  <div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground">
                     Interactive Tools
                   </div>
                   <DropdownMenuItem
-                    render={<Link href="#roi-calculator" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer" />}
+                    render={<Link href="#roi-calculator" className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold hover:bg-hc-sage cursor-pointer" />}
                   >
-                    <Calculator className="size-4 text-emerald-600" />
+                    <Calculator className="size-4 text-hc-leaf" />
                     <div>
-                      <div className="text-foreground">ROI Calculator</div>
-                      <div className="text-[10px] text-muted-foreground font-normal">Live hours & revenue model</div>
+                      <div className="text-hc-ink">ROI Calculator</div>
+                      <div className="text-xs text-muted-foreground font-normal">Live hours & revenue model</div>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    render={<Link href="#integrations" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer" />}
+                    render={<Link href="#integrations" className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold hover:bg-hc-sage cursor-pointer" />}
                   >
-                    <Layers className="size-4 text-sky-600" />
+                    <Layers className="size-4 text-hc-leaf" />
                     <div>
-                      <div className="text-foreground">Integrations</div>
-                      <div className="text-[10px] text-muted-foreground font-normal">Sheets, Cal.com & APIs</div>
+                      <div className="text-hc-ink">Integrations</div>
+                      <div className="text-xs text-muted-foreground font-normal">Sheets, Cal.com & APIs</div>
                     </div>
                   </DropdownMenuItem>
 
-                  <DropdownMenuSeparator className="my-1.5 bg-border/60" />
+                  <DropdownMenuSeparator className="my-1.5 bg-hc-line" />
 
-                  <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                  <div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground">
                     Solutions & Help
                   </div>
                   <DropdownMenuItem
-                    render={<Link href="#how-it-works" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer" />}
+                    render={<Link href="#how-it-works" className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold hover:bg-hc-sage cursor-pointer" />}
                   >
-                    <Workflow className="size-4 text-violet-600" />
+                    <Workflow className="size-4 text-hc-leaf" />
                     <div>
-                      <div className="text-foreground">How It Works</div>
-                      <div className="text-[10px] text-muted-foreground font-normal">3-step setup walkthrough</div>
+                      <div className="text-hc-ink">How It Works</div>
+                      <div className="text-xs text-muted-foreground font-normal">3-step setup walkthrough</div>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    render={<Link href="#setup-service" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer" />}
+                    render={<Link href="#setup-service" className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold hover:bg-hc-sage cursor-pointer" />}
                   >
-                    <Sparkles className="size-4 text-amber-600" />
+                    <Sparkles className="size-4 text-hc-leaf" />
                     <div>
-                      <div className="text-foreground">Setup Service</div>
-                      <div className="text-[10px] text-muted-foreground font-normal">White-glove team migration</div>
+                      <div className="text-hc-ink">Setup Service</div>
+                      <div className="text-xs text-muted-foreground font-normal">White-glove team migration</div>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    render={<Link href="#faq" className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 cursor-pointer" />}
+                    render={<Link href="#faq" className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold hover:bg-hc-sage cursor-pointer" />}
                   >
-                    <HelpCircle className="size-4 text-emerald-600" />
+                    <HelpCircle className="size-4 text-hc-leaf" />
                     <div>
-                      <div className="text-foreground">FAQ</div>
-                      <div className="text-[10px] text-muted-foreground font-normal">Common questions & answers</div>
+                      <div className="text-hc-ink">FAQ</div>
+                      <div className="text-xs text-muted-foreground font-normal">Common questions & answers</div>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors duration-200">
+              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={cn("rounded hover:text-hc-ink", focusRing)}>
                 Docs
               </a>
             </nav>
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "text-sm font-bold text-muted-foreground hover:text-foreground h-9 px-4 hidden sm:inline-flex")}>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/login" className={cn("hidden sm:inline-flex h-10 items-center rounded-full px-4 text-[15px] font-semibold text-hc-ink/80 hover:text-hc-ink hover:bg-hc-sage", focusRing)}>
               Log In
             </Link>
-            <Link href="/signup" className={cn(buttonVariants(), "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-5 h-9 text-xs sm:text-sm shadow-lg shadow-emerald-600/20 hover:shadow-emerald-600/30 transition-all duration-300 rounded-xl border-0")}>
+            <Link href="/signup" className={cn(btnLeaf, "h-10 px-5 text-sm")}>
               Start Free Trial
             </Link>
-            <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} aria-controls="mobile-menu">
+            <button onClick={() => setMobileOpen(!mobileOpen)} className={cn("md:hidden flex size-10 items-center justify-center rounded-full border border-hc-line text-hc-ink", focusRing)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} aria-controls="mobile-menu">
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
         {mobileOpen && (
-          <motion.div id="mobile-menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="md:hidden border-b border-border bg-white/95 backdrop-blur-md px-4 py-4 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="space-y-1">
-              <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">Product</div>
-              <Link href="#features" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-foreground rounded-lg hover:bg-slate-100">
+          <motion.div id="mobile-menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="md:hidden border-b border-hc-line bg-white px-4 py-5 space-y-5 max-h-[85vh] overflow-y-auto">
+            <div className="space-y-0.5">
+              <div className="px-3 pb-1 text-xs font-semibold text-muted-foreground">Product</div>
+              <Link href="#features" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 text-base font-semibold text-hc-ink rounded-xl hover:bg-hc-sage">
                 Features
               </Link>
-              <Link href="#demo-playground" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#demo-playground" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 text-base font-semibold text-hc-ink rounded-xl hover:bg-hc-sage">
                 Demo
               </Link>
-              <Link href="#pricing" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#pricing" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 text-base font-semibold text-hc-ink rounded-xl hover:bg-hc-sage">
                 Pricing
               </Link>
             </div>
 
-            <div className="pt-2 border-t border-border/60 space-y-1">
-              <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">Tools & Solutions</div>
-              <Link href="#roi-calculator" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+            <div className="pt-3 border-t border-hc-line space-y-0.5">
+              <div className="px-3 pb-1 text-xs font-semibold text-muted-foreground">Tools & Solutions</div>
+              <Link href="#roi-calculator" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 ROI Calculator
               </Link>
-              <Link href="#integrations" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#integrations" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 Integrations
               </Link>
-              <Link href="#how-it-works" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#how-it-works" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 How It Works
               </Link>
-              <Link href="#setup-service" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#setup-service" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 Setup Service
               </Link>
-              <Link href="#faq" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+              <Link href="#faq" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 FAQ
               </Link>
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100">
+              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-[15px] font-medium text-hc-ink/80 rounded-xl hover:bg-hc-sage">
                 Documentation
               </a>
             </div>
 
-            <div className="pt-3 border-t border-border flex flex-col gap-2">
-              <Link href="/login" onClick={() => setMobileOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "w-full justify-center")}>
+            <div className="pt-4 border-t border-hc-line flex flex-col gap-2">
+              <Link href="/login" onClick={() => setMobileOpen(false)} className={cn(btnOutline, "h-11 w-full")}>
                 Log In
               </Link>
-              <Link href="/signup" onClick={() => setMobileOpen(false)} className={cn(buttonVariants(), "w-full justify-center bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold")}>
+              <Link href="/signup" onClick={() => setMobileOpen(false)} className={cn(btnLeaf, "h-11 w-full")}>
                 Start Free Trial
               </Link>
             </div>
@@ -902,133 +884,109 @@ export function LandingPage() {
 
       <main id="main" className="flex-1">
 
-        {/* ─── HERO ─── */}
-        <section className="relative pt-12 pb-20 md:pt-20 md:pb-32 lg:pt-24 lg:pb-36 overflow-hidden bg-white">
-          {/* Ambient Multi-Mesh Glow */}
-          <div className="absolute inset-0 -z-10 pointer-events-none">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[550px] bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),rgba(14,165,233,0.06),transparent_70%)]" />
-            <div className="absolute top-1/4 -left-20 w-[450px] h-[450px] bg-emerald-500/[0.05] rounded-full blur-[120px]" />
-            <div className="absolute top-1/3 -right-20 w-[450px] h-[450px] bg-teal-500/[0.06] rounded-full blur-[140px]" />
-          </div>
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+        {/* ─── HERO: the painted wall ─── */}
+        <section className="relative bg-hc-wall text-white">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 lg:pt-20 lg:pb-24">
+            <div className="grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-14 items-center">
 
               {/* Left Column */}
-              <motion.div className="flex-1 text-center lg:text-left space-y-6 max-w-xl" initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }}>
-                <motion.div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-emerald-800 shadow-sm" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1, duration: 0.4 }}>
-                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+              <div className="space-y-7">
+                <motion.p
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-sm font-medium text-white/90"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <ShieldCheck className="h-4 w-4 text-hc-sun shrink-0" />
                   <span>Official Meta WhatsApp Business Solution</span>
-                </motion.div>
+                </motion.p>
 
-                <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-[1.08] text-foreground">
-                  More Leads. Faster Follow-Up.{" "}
-                  <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
-                    More Revenue.
-                  </span>
+                <h1 className="hc-display text-[3.25rem] leading-[0.92] sm:text-7xl lg:text-[5.6rem] xl:text-[6.25rem]">
+                  {["More Leads.", "Faster Follow-Up.", "More Revenue."].map((line, i) => (
+                    <motion.span
+                      key={line}
+                      className="block"
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.55, ease: "easeOut", delay: 0.1 + i * 0.12 }}
+                    >
+                      {line}
+                      {i < 2 ? " " : ""}
+                    </motion.span>
+                  ))}
                 </h1>
 
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
+                <p className="max-w-[34rem] text-lg sm:text-xl leading-relaxed text-white/80">
                   HopeChat replies instantly, follows up automatically, and closes sales right inside WhatsApp — so no lead ever goes cold.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-center lg:justify-start gap-3 pt-1">
-                  <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-12 px-8 text-base bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold shadow-xl shadow-emerald-600/25 hover:shadow-emerald-600/35 hover:scale-[1.02] active:scale-[0.98] transition-all rounded-xl border-0 group")}>
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                  <Link href="/signup" className={cn(btnSun, "h-13 px-8 text-base w-full sm:w-auto")}>
                     Start Free Trial
-                    <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
                   </Link>
-                  <Link href="/request-demo" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto h-12 px-8 text-base border-border/80 bg-white/80 hover:bg-muted/50 text-foreground font-bold hover:scale-[1.02] active:scale-[0.98] transition-all rounded-xl shadow-sm")}>
+                  <Link href="/request-demo" className={cn(btnOnWall, "h-13 px-8 text-base w-full sm:w-auto")}>
                     Book a Demo
                   </Link>
                 </div>
 
-                <p className="text-xs text-muted-foreground font-medium flex items-center justify-center lg:justify-start gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                <p className="flex items-center gap-2 text-sm text-white/70">
+                  <CheckCircle2 className="size-4 text-hc-sun shrink-0" />
                   No credit card required · 14-day trial · Setup in minutes
                 </p>
+              </div>
 
-                {/* 3 Metric Glass Micro-Cards */}
-                <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-3">
-                  {[
-                    { value: "98%", label: "Open Rate", sub: "vs 20% on email", color: "text-emerald-600", bg: "bg-emerald-500/10 border-emerald-500/20", icon: Flame },
-                    { value: "5x", label: "Faster Replies", sub: "Instant AI speed", color: "text-sky-600", bg: "bg-sky-500/10 border-sky-500/20", icon: Zap },
-                    { value: "24/7", label: "Always On", sub: "Never miss a deal", color: "text-violet-600", bg: "bg-violet-500/10 border-violet-500/20", icon: TrendingUp },
-                  ].map((s, i) => (
-                    <motion.div
-                      key={i}
-                      className="rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm p-3 sm:p-4 shadow-sm hover:shadow-md hover:border-emerald-500/30 transition-all text-center lg:text-left group"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + i * 0.1 }}
-                    >
-                      <div className="flex items-center justify-center lg:justify-between mb-1.5">
-                        <span className={cn("text-2xl sm:text-3xl font-extrabold tracking-tight", s.color)}>{s.value}</span>
-                        <div className={cn("hidden sm:flex size-7 items-center justify-center rounded-lg border", s.bg)}>
-                          <s.icon className={cn("size-3.5", s.color)} />
-                        </div>
-                      </div>
-                      <div className="text-xs sm:text-sm font-bold text-foreground leading-tight">{s.label}</div>
-                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium mt-0.5">{s.sub}</div>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Right Column - Elevated WhatsApp Mockup */}
-              <motion.div className="flex-1 w-full relative" initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.2 }}>
-                {/* Floating Badge Top-Left */}
+              {/* Right Column — the shop counter: a live chat */}
+              <div className="relative w-full">
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.5 }}
-                  className="hidden sm:flex absolute -top-4 -left-4 z-20 items-center gap-2 rounded-2xl border border-emerald-500/30 bg-white/95 px-3.5 py-2 shadow-xl shadow-emerald-500/10 backdrop-blur-md"
+                  transition={{ delay: 2.4, duration: 0.4 }}
+                  className="hidden sm:flex absolute -top-5 left-6 z-20 items-center gap-2 rounded-full bg-hc-sun px-4 py-2 text-hc-ink shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)]"
                 >
-                  <span className="flex size-2 rounded-full bg-emerald-500 animate-ping" />
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-sm font-bold">
                     ⚡ Replies in seconds, 24/7
                   </span>
                 </motion.div>
 
-                {/* Floating Badge Bottom-Right */}
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7, duration: 0.5 }}
-                  className="hidden sm:flex absolute -bottom-4 -right-4 z-20 items-center gap-2 rounded-2xl border border-sky-500/30 bg-white/95 px-3.5 py-2 shadow-xl shadow-sky-500/10 backdrop-blur-md"
+                  transition={{ delay: 2.6, duration: 0.4 }}
+                  className="hidden sm:flex absolute -bottom-5 right-6 z-20 items-center gap-2 rounded-full bg-white px-4 py-2 text-hc-ink shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)]"
                 >
-                  <TrendingUp className="size-4 text-sky-500" />
-                  <span className="text-xs font-bold text-foreground">
+                  <TrendingUp className="size-4 text-hc-leaf" />
+                  <span className="text-sm font-bold">
                     Every lead followed up automatically
                   </span>
                 </motion.div>
 
                 {/* Main WhatsApp Window Container */}
-                <div className="rounded-3xl border border-border/80 bg-white shadow-2xl shadow-emerald-950/5 overflow-hidden">
+                <div className="rounded-[28px] bg-white text-hc-ink overflow-hidden ring-1 ring-black/5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55)]">
                   <div className="flex">
                     {/* Conversation Sidebar */}
-                    <div className="hidden sm:flex w-48 border-r border-border bg-slate-50/70 flex-col">
-                      <div className="p-3 border-b border-border flex items-center justify-between">
-                        <span className="font-bold text-xs text-foreground">Live Chats</span>
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
-                          <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="hidden sm:flex w-48 border-r border-hc-line bg-hc-sage/70 flex-col">
+                      <div className="p-3 border-b border-hc-line flex items-center justify-between">
+                        <span className="font-bold text-xs">Live Chats</span>
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-hc-leaf bg-white px-1.5 py-0.5 rounded-full">
+                          <span className="size-1.5 rounded-full bg-hc-leaf" />
                           3 Active
                         </div>
                       </div>
                       <div className="flex-1 p-2 space-y-1">
                         {[
-                          ["NK", "Nalukenge Kate", "Active", "bg-emerald-500"],
-                          ["OK", "Ochieng Kevin", "Bot", "bg-sky-500"],
-                          ["JM", "Jean Mugisha", "", "bg-violet-500"],
+                          ["NK", "Nalukenge Kate", "Active", "bg-hc-leaf"],
+                          ["OK", "Ochieng Kevin", "Bot", "bg-sky-600"],
+                          ["JM", "Jean Mugisha", "", "bg-violet-600"],
                         ].map(([initials, name, tag, colorClass], i) => (
-                          <div key={i} className={cn("p-2 rounded-xl flex items-center gap-2 cursor-pointer transition-colors", i === 0 ? "bg-white border border-emerald-500/30 shadow-xs" : "hover:bg-white/80")}>
-                            <div className={cn("size-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-xs", colorClass)}>{initials}</div>
+                          <div key={i} className={cn("p-2 rounded-xl flex items-center gap-2", i === 0 ? "bg-white ring-1 ring-hc-leaf/25" : "")}>
+                            <div className={cn("size-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0", colorClass)}>{initials}</div>
                             <div className="overflow-hidden flex-1 min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-bold truncate text-foreground">{name}</span>
-                                {tag === "Active" && <span className="text-[8px] text-emerald-700 font-extrabold bg-emerald-500/15 border border-emerald-500/20 px-1 rounded-sm shrink-0">LIVE</span>}
-                                {tag === "Bot" && <span className="text-[8px] text-sky-700 font-extrabold bg-sky-500/15 border border-sky-500/20 px-1 rounded-sm shrink-0">AI</span>}
+                                <span className="text-xs font-bold truncate">{name}</span>
+                                {tag === "Active" && <span className="text-[8px] text-hc-ink font-extrabold bg-hc-sun px-1 rounded-sm shrink-0">LIVE</span>}
+                                {tag === "Bot" && <span className="text-[8px] text-sky-800 font-extrabold bg-sky-100 px-1 rounded-sm shrink-0">AI</span>}
                               </div>
-                              <p className="text-[10px] text-muted-foreground truncate font-medium">WhatsApp Business</p>
+                              <p className="text-[10px] text-muted-foreground truncate">WhatsApp Business</p>
                             </div>
                           </div>
                         ))}
@@ -1036,87 +994,77 @@ export function LandingPage() {
                     </div>
 
                     {/* Chat Area */}
-                    <div className="flex-1 flex flex-col min-h-[340px] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]">
+                    <div className="flex-1 flex flex-col min-h-[360px] bg-[#f3f1ea]">
                       {/* Chat Header */}
-                      <div className="p-3 border-b border-border bg-white/90 backdrop-blur-sm flex items-center gap-2.5">
+                      <div className="p-3 border-b border-hc-line bg-white flex items-center gap-2.5">
                         <div className="relative">
-                          <div className="size-8 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xs font-bold">NK</div>
+                          <div className="size-8 rounded-full bg-hc-leaf text-white flex items-center justify-center text-xs font-bold">NK</div>
                           <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1">
-                            <span className="text-xs font-bold text-foreground">Nalukenge Kate</span>
-                            <CheckCircle2 className="size-3 text-emerald-600" />
+                            <span className="text-xs font-bold">Nalukenge Kate</span>
+                            <CheckCircle2 className="size-3 text-hc-leaf" />
                           </div>
-                          <p className="text-[10px] text-emerald-600 font-semibold">Online · WhatsApp Verified</p>
+                          <p className="text-[10px] text-hc-leaf font-semibold">Online · WhatsApp Verified</p>
                         </div>
-                        <span className="text-[10px] font-semibold text-muted-foreground ml-auto bg-muted/60 px-2 py-0.5 rounded-full">AI Agent Engaged</span>
+                        <span className="text-[10px] font-semibold text-muted-foreground ml-auto bg-hc-sage px-2 py-0.5 rounded-full">AI Agent Engaged</span>
                       </div>
 
-                      {/* Chat Messages */}
+                      {/* Chat Messages — the page's one orchestrated moment */}
                       <div className="flex-1 p-4 space-y-3">
-                        <div className="flex gap-2 max-w-[85%]">
-                          <div className="size-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold shrink-0">U</div>
-                          <div className="bg-white text-foreground px-3.5 py-2 rounded-2xl rounded-bl-none border border-border/80 text-xs shadow-xs font-medium">
-                            Hi! Do you offer bulk delivery in Kampala?
+                        <ChatIn delay={0.7}>Hi! Do you offer bulk delivery in Kampala?</ChatIn>
+                        <ChatOut delay={1.2}>
+                          <p className="leading-snug">Yes! Orders over 500,000 UGX qualify for free delivery today. What items are you interested in?</p>
+                          <div className="mt-2 flex gap-1.5 flex-wrap">
+                            <span className="rounded-md bg-white/15 ring-1 ring-white/30 px-2 py-0.5 text-[10px] font-bold">Bulk Catalog</span>
+                            <span className="rounded-md bg-white/15 ring-1 ring-white/30 px-2 py-0.5 text-[10px] font-bold">Talk to Human</span>
                           </div>
-                        </div>
-
-                        <div className="flex gap-2 max-w-[88%] ml-auto flex-row-reverse">
-                          <div className="size-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-xs">AI</div>
-                          <div className="bg-gradient-to-tr from-emerald-600 to-teal-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-none text-xs shadow-md shadow-emerald-700/15">
-                            <p className="leading-snug">Yes! Orders over 500,000 UGX qualify for free delivery today. What items are you interested in?</p>
-                            <div className="mt-2 flex gap-1.5 flex-wrap">
-                              <span className="rounded-md bg-white/20 border border-white/30 px-2 py-0.5 text-[10px] font-bold cursor-pointer hover:bg-white/30">Bulk Catalog</span>
-                              <span className="rounded-md bg-white/20 border border-white/30 px-2 py-0.5 text-[10px] font-bold cursor-pointer hover:bg-white/30">Talk to Human</span>
-                            </div>
-                            <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-emerald-100">
-                              <span>Just now</span>
-                              <span className="text-emerald-200 font-bold">✓✓</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 max-w-[85%]">
-                          <div className="size-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold shrink-0">U</div>
-                          <div className="bg-white text-foreground px-3.5 py-2 rounded-2xl rounded-bl-none border border-border/80 text-xs shadow-xs font-medium">
-                            Yes please. Connect me with Sarah in sales!
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 max-w-[88%] ml-auto flex-row-reverse">
-                          <div className="size-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-xs">AI</div>
-                          <div className="bg-gradient-to-tr from-emerald-600 to-teal-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-none text-xs shadow-md shadow-emerald-700/15">
-                            Transferred to Sarah! She has your pricing ready.
-                            <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-emerald-100">
-                              <span>Just now</span>
-                              <span className="text-emerald-200 font-bold">✓✓</span>
-                            </div>
-                          </div>
-                        </div>
+                        </ChatOut>
+                        <ChatIn delay={1.7}>Yes please. Connect me with Sarah in sales!</ChatIn>
+                        <ChatOut delay={2.1}>Transferred to Sarah! She has your pricing ready.</ChatOut>
                       </div>
 
                       {/* Input Footer */}
-                      <div className="p-3 border-t border-border bg-white">
-                        <div className="bg-slate-50 border border-border/80 rounded-xl px-4 py-2 text-muted-foreground text-[11px] flex items-center justify-between">
+                      <div className="p-3 border-t border-hc-line bg-white">
+                        <div className="bg-hc-sage rounded-full px-4 py-2 text-muted-foreground text-[11px] flex items-center justify-between">
                           <span className="flex items-center gap-1.5">
-                            <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="size-1.5 rounded-full bg-hc-leaf animate-pulse" />
                             HopeChat AI is actively listening...
                           </span>
-                          <span className="text-[10px] font-bold text-emerald-600">Encrypted</span>
+                          <span className="text-[10px] font-bold text-hc-leaf">Encrypted</span>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
+          </div>
+
+          {/* Signage strip: the three numbers */}
+          <div className="border-t border-white/15 bg-hc-wall-deep">
+            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/15 px-4 sm:px-6 lg:px-8">
+              {[
+                { value: "98%", label: "Open Rate", sub: "vs 20% on email" },
+                { value: "5x", label: "Faster Replies", sub: "Instant AI speed" },
+                { value: "24/7", label: "Always On", sub: "Never miss a deal" },
+              ].map((s) => (
+                <div key={s.label} className="flex flex-col gap-1 py-5 pl-3 first:pl-0 sm:flex-row sm:items-center sm:gap-4 sm:py-7 sm:pl-6 lg:pl-10">
+                  <dt className="min-w-0">
+                    <span className="block text-sm sm:text-base font-bold text-white">{s.label}</span>
+                    <span className="block text-xs sm:text-sm text-white/65">{s.sub}</span>
+                  </dt>
+                  <dd className="hc-numeral order-first text-[2.6rem] sm:text-6xl text-hc-sun">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
         {/* ─── TRUST STRIP ─── */}
-        <section aria-label="Why businesses trust HopeChat" className="border-y border-border bg-slate-50/70">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-5 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <section aria-label="Why businesses trust HopeChat" className="border-b border-hc-line bg-white">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-8 gap-y-5 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
             {[
               { icon: ShieldCheck, title: "Official WhatsApp API", sub: "Meta Cloud API, no ban-risk workarounds" },
               { icon: Smartphone, title: "Mobile Money & Card", sub: "MTN MoMo, Airtel Money, Visa, Mastercard" },
@@ -1124,12 +1072,10 @@ export function LandingPage() {
               { icon: Headphones, title: "Local support", sub: "Kampala-based team, setup help included" },
             ].map((item) => (
               <div key={item.title} className="flex items-start gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600">
-                  <item.icon className="size-4.5" />
-                </div>
+                <item.icon className="mt-0.5 size-5 shrink-0 text-hc-leaf" />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-foreground">{item.title}</p>
-                  <p className="text-xs font-medium leading-snug text-muted-foreground">{item.sub}</p>
+                  <p className="text-[15px] font-bold text-hc-ink">{item.title}</p>
+                  <p className="text-sm leading-snug text-muted-foreground">{item.sub}</p>
                 </div>
               </div>
             ))}
@@ -1137,159 +1083,105 @@ export function LandingPage() {
         </section>
 
         {/* ─── HOW IT WORKS ─── */}
-        <section id="how-it-works" className="py-20 lg:py-28 bg-white overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                Quick Setup
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Live in minutes, not months
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                No developers or complex migration needed. Connect and automate in three simple steps.
-              </motion.p>
-            </motion.div>
+        <section id="how-it-works" className="py-20 lg:py-28 bg-white">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              label="Quick Setup"
+              title="Live in minutes, not months"
+              intro="No developers or complex migration needed. Connect and automate in three simple steps."
+            />
 
-            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <ol className="mt-14 grid md:grid-cols-3 gap-10 md:gap-8">
               {[
                 { step: "01", title: "Connect Your Number", desc: "Link HopeChat in minutes via the official Meta API. No developer required — your existing WhatsApp Business app stays connected.", highlight: "Instant Coexistence" },
                 { step: "02", title: "Upload Data & Flows", desc: "Upload your PDFs, price lists, and catalogs. Configure simple trigger rules or let the AI assist your incoming chats.", highlight: "Zero Code Needed" },
                 { step: "03", title: "Automate & Scale", desc: "Your inquiries, lead follow-ups, and appointment bookings run 24/7 on autopilot while you close more deals.", highlight: "Runs 24/7" },
-              ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  className="rounded-3xl border border-border bg-white p-6 sm:p-8 text-center space-y-4 shadow-xs hover:shadow-xl hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300"
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.15 }}
-                >
-                  <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-black text-xl shadow-md shadow-emerald-600/20">
-                    {item.step}
-                  </div>
-                  <h3 className="text-lg font-bold text-foreground">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed font-medium">{item.desc}</p>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">
-                    <Zap className="size-3" />
+              ].map((item) => (
+                <li key={item.step} className="relative border-t-2 border-hc-ink pt-6">
+                  <span className="hc-numeral block text-7xl text-hc-leaf" aria-hidden="true">{item.step}</span>
+                  <h3 className="mt-4 hc-display text-3xl text-hc-ink">{item.title}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground max-w-[34ch]">{item.desc}</p>
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-hc-leaf">
+                    <Zap className="size-3.5" />
                     {item.highlight}
-                  </div>
-                </motion.div>
+                  </p>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         {/* ─── AI ASSISTANT ─── */}
-        <section className="py-20 lg:py-28 bg-slate-50/60 border-t border-border overflow-hidden relative">
+        <section className="py-20 lg:py-28 bg-hc-sage">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-              <motion.div className="flex-1 space-y-8" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-                <motion.div variants={fadeUp} custom={0}>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                    <Bot className="h-3.5 w-3.5" /> AI-Powered WhatsApp Agents
-                  </span>
-                </motion.div>
-                <motion.h2 variants={fadeUp} custom={0.1} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
+            <div className="grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-20 items-center">
+              <div>
+                <SectionLabel icon={Bot}>AI-Powered WhatsApp Agents</SectionLabel>
+                <h2 className="mt-4 hc-display text-[2.6rem] sm:text-6xl lg:text-[4.25rem] text-hc-ink">
                   Doesn&apos;t just chat. <br className="hidden sm:block" />
-                  <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 bg-clip-text text-transparent">
-                    It qualifies and closes.
-                  </span>
-                </motion.h2>
-                <motion.p variants={fadeUp} custom={0.2} className="text-base text-muted-foreground leading-relaxed font-medium">
+                  It qualifies and closes.
+                </h2>
+                <p className="mt-5 text-lg leading-relaxed text-muted-foreground max-w-[60ch]">
                   Train HopeChat on your own business documents, catalogs, and URLs. It recognizes buying intent, answers accurately 24/7 without hallucinations, and triggers real actions inside your CRM.
-                </motion.p>
-                
-                {/* 4 Multi-Color Feature Cards */}
-                <motion.div variants={fadeUp} custom={0.3} className="grid sm:grid-cols-2 gap-4">
-                  {[
-                    {
-                      icon: Target,
-                      title: "Intent Detection",
-                      desc: "Spot high-value leads instantly and prioritize conversations that drive revenue.",
-                      color: "text-rose-500 dark:text-rose-400",
-                      bg: "bg-rose-500/10 border-rose-500/20",
-                    },
-                    {
-                      icon: Brain,
-                      title: "Data-Driven Memory",
-                      desc: "Train AI in minutes using PDFs, web links, and Google Sheets for accurate replies.",
-                      color: "text-indigo-500 dark:text-indigo-400",
-                      bg: "bg-indigo-500/10 border-indigo-500/20",
-                    },
-                    {
-                      icon: Cpu,
-                      title: "Real Actions, Not Replies",
-                      desc: "Auto-trigger workflows, update pipeline stages, and assign to reps seamlessly.",
-                      color: "text-amber-500 dark:text-amber-400",
-                      bg: "bg-amber-500/10 border-amber-500/20",
-                    },
-                    {
-                      icon: Layers,
-                      title: "WhatsApp Flow Buttons",
-                      desc: "Interactive buttons, list menus, and forms to guide buyers straight to payment.",
-                      color: "text-emerald-500 dark:text-emerald-400",
-                      bg: "bg-emerald-500/10 border-emerald-500/20",
-                    },
-                  ].map((item, i) => (
-                    <motion.div
-                      key={i}
-                      className="p-5 rounded-2xl bg-white border border-border shadow-xs hover:shadow-lg hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300 group"
-                      whileHover={{ y: -4 }}
-                    >
-                      <div className={cn("size-10 rounded-xl border flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110", item.bg, item.color)}>
-                        <item.icon className="size-5" />
-                      </div>
-                      <h3 className="text-sm font-bold text-foreground mb-1.5">{item.title}</h3>
-                      <p className="text-xs text-muted-foreground leading-relaxed font-medium">{item.desc}</p>
-                    </motion.div>
-                  ))}
-                </motion.div>
+                </p>
 
-                <motion.div variants={fadeUp} custom={0.4}>
-                  <Link href="/signup" className={cn(buttonVariants(), "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 h-11 rounded-xl border-0 shadow-md shadow-emerald-600/20 group")}>
-                    Start Free Trial <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </motion.div>
-              </motion.div>
+                <div className="mt-10 grid sm:grid-cols-2 gap-x-10 border-t border-hc-ink/15">
+                  {[
+                    { icon: Target, title: "Intent Detection", desc: "Spot high-value leads instantly and prioritize conversations that drive revenue." },
+                    { icon: Brain, title: "Data-Driven Memory", desc: "Train AI in minutes using PDFs, web links, and Google Sheets for accurate replies." },
+                    { icon: Cpu, title: "Real Actions, Not Replies", desc: "Auto-trigger workflows, update pipeline stages, and assign to reps seamlessly." },
+                    { icon: Layers, title: "WhatsApp Flow Buttons", desc: "Interactive buttons, list menus, and forms to guide buyers straight to payment." },
+                  ].map((item) => (
+                    <div key={item.title} className="border-b border-hc-ink/15 py-5">
+                      <h3 className="flex items-center gap-2.5 text-base font-bold text-hc-ink">
+                        <item.icon className="size-5 text-hc-leaf" />
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <Link href="/signup" className={cn(btnLeaf, "mt-9 h-12 px-7")}>
+                  Start Free Trial
+                </Link>
+              </div>
 
               {/* Chat Widget */}
-              <motion.div className="flex-1 w-full max-w-md mx-auto" initial={{ opacity: 0, x: 32 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-                <div className="rounded-3xl border border-border bg-white shadow-xl overflow-hidden">
-                  <div className="p-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-emerald-300 animate-pulse" />
-                      <span className="text-xs font-bold text-white">HopeChat Assistant</span>
-                    </div>
-                    <span className="text-[10px] text-emerald-100 ml-auto font-bold bg-white/20 px-2 py-0.5 rounded-full">Online 24/7</span>
+              <div className="w-full max-w-md mx-auto lg:mx-0 lg:justify-self-end">
+                <div className="rounded-[28px] bg-white overflow-hidden ring-1 ring-hc-line shadow-[0_30px_60px_-35px_rgba(15,77,58,0.45)]">
+                  <div className="px-4 py-3.5 bg-hc-wall text-white flex items-center gap-2">
+                    <span className="size-2 rounded-full bg-hc-sun" />
+                    <span className="text-sm font-bold">HopeChat Assistant</span>
+                    <span className="text-[11px] text-white/80 ml-auto font-semibold bg-white/10 px-2 py-0.5 rounded-full">Online 24/7</span>
                   </div>
-                  <div className="p-4 space-y-3 min-h-[240px] bg-slate-50/50">
+                  <div className="p-4 space-y-3 min-h-[260px] bg-[#f3f1ea]">
                     <div className="flex gap-2 items-start">
-                      <div className="size-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">H</div>
-                      <div className="bg-white px-3.5 py-2.5 rounded-2xl rounded-bl-none border border-border text-xs max-w-[85%] shadow-xs">
+                      <div className="size-7 rounded-full bg-hc-wall text-white flex items-center justify-center text-[10px] font-bold shrink-0">H</div>
+                      <div className="bg-white px-3.5 py-2.5 rounded-2xl rounded-tl-md text-[13px] leading-snug max-w-[85%] text-hc-ink">
                         👋 Hi! I&apos;m your HopeChat virtual agent. Looking for our wholesale price list or retail catalog?
                       </div>
                     </div>
                     <div className="flex gap-2 items-start ml-auto flex-row-reverse max-w-[85%]">
-                      <div className="size-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] font-bold shrink-0">U</div>
-                      <div className="bg-emerald-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-none text-xs shadow-xs font-medium">
+                      <div className="size-7 rounded-full bg-hc-line text-hc-ink flex items-center justify-center text-[10px] font-bold shrink-0">U</div>
+                      <div className="bg-[#d9f5d0] text-hc-ink px-3.5 py-2.5 rounded-2xl rounded-tr-md text-[13px] leading-snug">
                         Do you ship to Mombasa and Nairobi?
                       </div>
                     </div>
                     <div className="flex gap-2 items-start">
-                      <div className="size-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">H</div>
-                      <div className="bg-white px-3.5 py-2.5 rounded-2xl rounded-bl-none border border-border text-xs max-w-[85%] shadow-xs">
+                      <div className="size-7 rounded-full bg-hc-wall text-white flex items-center justify-center text-[10px] font-bold shrink-0">H</div>
+                      <div className="bg-white px-3.5 py-2.5 rounded-2xl rounded-tl-md text-[13px] leading-snug max-w-[85%] text-hc-ink">
                         Yes! We deliver across Kenya in 2–3 days. Orders over KSh 15,000 qualify for free express shipping. Ready to place an order?
                       </div>
                     </div>
                   </div>
-                  <div className="p-3 border-t border-border bg-white">
-                    <div className="bg-slate-100 border border-border/80 rounded-xl px-4 py-2 text-muted-foreground text-[11px]">
+                  <div className="p-3 border-t border-hc-line bg-white">
+                    <div className="bg-hc-sage rounded-full px-4 py-2 text-muted-foreground text-[12px]">
                       Type your message or tap an option...
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -1298,145 +1190,121 @@ export function LandingPage() {
         <InteractivePlayground />
 
         {/* ─── FEATURES ─── */}
-        <section id="features" className="py-20 lg:py-28 bg-white border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-extrabold text-emerald-800">
-                <Sparkles className="size-3.5 text-emerald-600" />
-                Comprehensive Feature Suite
-              </motion.div>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Everything you need to grow on WhatsApp
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
-                Speed up your entire sales funnel with automation that captures leads, replies instantly, and closes more — all on WhatsApp.
-              </motion.p>
+        <section id="features" className="py-20 lg:py-28 bg-white border-t border-hc-line">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              label="Comprehensive Feature Suite"
+              labelIcon={Sparkles}
+              title="Everything you need to grow on WhatsApp"
+              intro="Speed up your entire sales funnel with automation that captures leads, replies instantly, and closes more — all on WhatsApp."
+            />
 
-              {/* Feature Category Tabs - Fixed, No Scrollbar */}
-              <div className="flex justify-center pt-4">
-                <div role="tablist" aria-label="Feature categories" className="inline-flex flex-wrap items-center justify-center p-1.5 rounded-2xl bg-slate-100/90 border border-border/80 shadow-inner backdrop-blur-md gap-1">
-                  {FEATURE_CATEGORIES.map((cat) => {
-                    const isSelected = selectedFeatureCategory === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        role="tab"
-                        id={`feature-tab-${cat.id}`}
-                        aria-selected={isSelected}
-                        aria-controls="feature-panel"
-                        onClick={() => setSelectedFeatureCategory(cat.id)}
+            {/* Feature Category Tabs */}
+            <div className="mt-12 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+              <div role="tablist" aria-label="Feature categories" className="inline-flex min-w-max items-center gap-1 rounded-full bg-hc-sage p-1.5">
+                {FEATURE_CATEGORIES.map((cat) => {
+                  const isSelected = selectedFeatureCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="tab"
+                      id={`feature-tab-${cat.id}`}
+                      aria-selected={isSelected}
+                      aria-controls="feature-panel"
+                      onClick={() => setSelectedFeatureCategory(cat.id)}
+                      className={cn(
+                        "relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer select-none",
+                        focusRing,
+                        isSelected ? "text-white" : "text-hc-ink/70 hover:text-hc-ink",
+                      )}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="activeFeatureCategoryTab"
+                          className="absolute inset-0 -z-0 rounded-full bg-hc-wall"
+                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                        />
+                      )}
+                      <cat.icon className="relative size-4 shrink-0" />
+                      <span className="relative">{cat.label}</span>
+                      <span
                         className={cn(
-                          "relative flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer select-none",
-                          isSelected
-                            ? "text-foreground font-extrabold"
-                            : "text-muted-foreground hover:text-foreground hover:bg-white/60"
+                          "relative rounded-full px-1.5 py-px text-[11px] font-bold tabular-nums",
+                          isSelected ? "bg-hc-sun text-hc-ink" : "bg-white text-hc-ink/60",
                         )}
                       >
-                        {isSelected && (
-                          <motion.div
-                            layoutId="activeFeatureCategoryTab"
-                            className="absolute inset-0 bg-white rounded-xl shadow-xs border border-border -z-10"
-                            transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                          />
-                        )}
-                        <cat.icon className={cn("size-4 shrink-0", isSelected ? "text-emerald-600" : "text-muted-foreground")} />
-                        <span>{cat.label}</span>
-                        <span
-                          className={cn(
-                            "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border",
-                            isSelected
-                              ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/20"
-                              : "bg-slate-200/80 text-muted-foreground border-transparent"
-                          )}
-                        >
-                          {cat.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            </motion.div>
+            </div>
 
-            {/* Feature Content: Compact Non-Scrolling Bento Grid */}
-            <div className="pt-2">
+            {/* Feature Content */}
+            <div className="mt-8">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selectedFeatureCategory}
                   id="feature-panel"
                   role="tabpanel"
                   aria-labelledby={`feature-tab-${selectedFeatureCategory}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
                   className={cn(
-                    "grid gap-6",
+                    "grid gap-5",
                     selectedFeatureCategory === "broadcasts"
                       ? "grid-cols-1 md:grid-cols-3"
                       : selectedFeatureCategory === "education"
-                      ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
+                      ? "grid-cols-1 md:grid-cols-2 max-w-5xl"
                       : "grid-cols-1 md:grid-cols-2"
                   )}
                 >
-                  {displayedFeatures.map((feature, idx) => (
-                    <motion.div
+                  {displayedFeatures.map((feature) => (
+                    <article
                       key={feature.title}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: idx * 0.05 }}
-                      className="rounded-3xl border border-border/80 bg-white p-6 sm:p-7 shadow-xs hover:shadow-xl hover:border-emerald-500/35 transition-all duration-300 flex flex-col justify-between group"
+                      className="flex flex-col rounded-[22px] border border-hc-line bg-white p-6 sm:p-7"
                     >
-                      <div className="space-y-4">
-                        {/* Header */}
-                        <div className="flex items-center justify-between gap-3">
-                          <div className={cn("size-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105", feature.bg, feature.color)}>
-                            <feature.icon className="size-5" />
-                          </div>
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-muted-foreground border border-border/60">
-                            {FEATURE_CATEGORIES.find((c) => c.id === feature.category)?.tag}
-                          </span>
-                        </div>
-
-                        <div>
-                          <h3 className="text-xl font-extrabold text-foreground tracking-tight group-hover:text-emerald-700 transition-colors">
-                            {feature.title}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-1.5 font-medium">
-                            {feature.desc}
-                          </p>
-                        </div>
-
-                        {/* Embedded High-Fidelity Visual Mockup */}
-                        <div className="rounded-2xl border border-border/70 bg-slate-50/70 p-3 sm:p-4 shadow-2xs">
-                          {feature.mock}
-                        </div>
-
-                        {/* Bullet Points */}
-                        <ul className="space-y-2 pt-2 border-t border-border/60">
-                          {feature.points.map((pt, i) => (
-                            <li key={i} className="flex items-start gap-2 text-xs font-semibold text-foreground">
-                              <div className="size-4 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
-                                <Check className="size-2.5" />
-                              </div>
-                              <span className="leading-snug">{pt}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      <div className="flex items-center justify-between gap-3">
+                        <feature.icon className={cn("size-6", feature.color)} />
+                        <span className="text-xs font-semibold text-muted-foreground">
+                          {FEATURE_CATEGORIES.find((c) => c.id === feature.category)?.tag}
+                        </span>
                       </div>
 
-                      {/* Footer CTA */}
-                      <div className="pt-4 mt-5 border-t border-border/60 flex items-center justify-between text-xs">
-                        <Link
-                          href="/signup"
-                          className="font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition-all"
-                        >
-                          Start Free Trial <ArrowRight className="size-3" />
-                        </Link>
-                        <span className="text-[11px] text-muted-foreground font-medium">Included in plan</span>
+                      <h3 className="mt-4 hc-display text-[1.75rem] text-hc-ink">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+                        {feature.desc}
+                      </p>
+
+                      {/* Product illustration */}
+                      <div className="mt-5 rounded-2xl bg-hc-sage p-3 sm:p-4">
+                        {feature.mock}
                       </div>
-                    </motion.div>
+
+                      <ul className="mt-5 space-y-2">
+                        {feature.points.map((pt, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-sm text-hc-ink">
+                            <Check className="mt-0.5 size-4 shrink-0 text-hc-leaf" strokeWidth={2.5} />
+                            <span className="leading-snug">{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-auto pt-6">
+                        <div className="flex items-center justify-between border-t border-hc-line pt-4 text-sm">
+                          <Link href="/signup" className={cn("rounded font-bold text-hc-leaf underline decoration-hc-sun decoration-2 underline-offset-4 hover:text-hc-wall", focusRing)}>
+                            Start Free Trial
+                          </Link>
+                          <span className="text-xs text-muted-foreground">Included in plan</span>
+                        </div>
+                      </div>
+                    </article>
                   ))}
                 </motion.div>
               </AnimatePresence>
@@ -1448,160 +1316,132 @@ export function LandingPage() {
         <RoiCalculator />
 
         {/* ─── INTEGRATIONS ─── */}
-        <section id="integrations" className="py-20 lg:py-28 bg-slate-50/60 border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                Ecosystem
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Connects to the tools you already run
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                HopeChat plugs straight into WhatsApp, spreadsheets, calendars, and your external databases — no complex code required.
-              </motion.p>
-            </motion.div>
+        <section id="integrations" className="py-20 lg:py-28 bg-white border-t border-hc-line">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              label="Ecosystem"
+              title="Connects to the tools you already run"
+              intro="HopeChat plugs straight into WhatsApp, spreadsheets, calendars, and your external databases — no complex code required."
+            />
 
-            <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 max-w-4xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+            <ul className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-l border-t border-hc-line">
               {[
-                { name: "WhatsApp Cloud", icon: MessageSquare, color: "text-emerald-600", bg: "bg-emerald-500/10 border-emerald-500/25", status: "Official API" },
-                { name: "Google Sheets", icon: Database, color: "text-green-600", bg: "bg-green-500/10 border-green-500/25", status: "Real-time Sync" },
-                { name: "Cal.com", icon: CalendarCheck, color: "text-sky-600", bg: "bg-sky-500/10 border-sky-500/25", status: "Live Booking" },
-                { name: "REST APIs", icon: Webhook, color: "text-violet-600", bg: "bg-violet-500/10 border-violet-500/25", status: "Webhooks" },
-                { name: "Shopify", icon: ShoppingCart, color: "text-amber-600", bg: "bg-amber-500/10 border-amber-500/25", status: "Coming Soon" },
-              ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  variants={fadeUp}
-                  custom={i * 0.05}
-                  className="flex flex-col items-center text-center p-4 rounded-2xl bg-white border border-border shadow-xs hover:shadow-lg hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300 group"
-                >
-                  <div className={cn("size-12 rounded-xl border flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110", item.bg, item.color)}>
-                    <item.icon className="size-6" />
+                { name: "WhatsApp Cloud", icon: MessageSquare, status: "Official API" },
+                { name: "Google Sheets", icon: Database, status: "Real-time Sync" },
+                { name: "Cal.com", icon: CalendarCheck, status: "Live Booking" },
+                { name: "REST APIs", icon: Webhook, status: "Webhooks" },
+                { name: "Shopify", icon: ShoppingCart, status: "Coming Soon" },
+              ].map((item) => (
+                <li key={item.name} className="flex flex-col gap-6 border-b border-r border-hc-line p-5 sm:p-6">
+                  <item.icon className={cn("size-7", item.status === "Coming Soon" ? "text-hc-ink/35" : "text-hc-leaf")} />
+                  <div>
+                    <span className="block text-base font-bold text-hc-ink">{item.name}</span>
+                    <span className={cn("mt-0.5 block text-sm", item.status === "Coming Soon" ? "text-muted-foreground" : "text-hc-leaf")}>
+                      {item.status}
+                    </span>
                   </div>
-                  <span className="text-sm font-bold text-foreground mb-1">{item.name}</span>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-muted-foreground border border-border/60">
-                    {item.status}
-                  </span>
-                </motion.div>
+                </li>
               ))}
-            </motion.div>
+            </ul>
 
-            <motion.div className="text-center" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-900 shadow-xs">
-                <Zap className="size-4 text-emerald-600 shrink-0" />
-                Need custom webhooks or enterprise ERP connectors? We provide full REST API documentation out of the box.
-              </div>
-            </motion.div>
+            <p className="mt-8 flex items-start gap-2.5 text-[15px] text-hc-ink/80 max-w-3xl">
+              <Zap className="mt-0.5 size-4 text-hc-leaf shrink-0" />
+              Need custom webhooks or enterprise ERP connectors? We provide full REST API documentation out of the box.
+            </p>
           </div>
         </section>
 
         {/* ─── PRICING ─── */}
-        <section id="pricing" className="py-20 lg:py-28 bg-white border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                Transparent Pricing
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Simple plans that grow with you
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                Every plan includes a 14-day free trial. Connect your WhatsApp Business number, test credits, and pay securely via Mobile Money (MTN, Airtel) or Card, and download a PDF receipt for every payment.
-              </motion.p>
+        <section id="pricing" className="py-20 lg:py-28 bg-hc-sage">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              label="Transparent Pricing"
+              title="Simple plans that grow with you"
+              intro="Every plan includes a 14-day free trial. Connect your WhatsApp Business number, test credits, and pay securely via Mobile Money (MTN, Airtel) or Card, and download a PDF receipt for every payment."
+            />
 
-              {/* Monthly vs. Annual Billing Switcher Toggle */}
-              <div className="flex items-center justify-center gap-3 pt-4">
-                <div className="inline-flex items-center p-1 rounded-2xl bg-slate-100 border border-border/80 shadow-inner">
-                  <button
-                    onClick={() => setBillingCycle("monthly")}
-                    className={cn(
-                      "px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer",
-                      billingCycle === "monthly"
-                        ? "bg-white text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Monthly Billing
-                  </button>
-                  <button
-                    onClick={() => setBillingCycle("annual")}
-                    className={cn(
-                      "px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-2",
-                      billingCycle === "annual"
-                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <span>Annual Billing</span>
-                    <span className={cn(
-                      "text-[10px] font-black uppercase px-2 py-0.5 rounded-full transition-colors",
-                      billingCycle === "annual" ? "bg-white text-emerald-800" : "bg-emerald-500/15 text-emerald-700"
-                    )}>
-                      Save 10%
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
+            {/* Monthly vs. Annual Billing Switcher */}
+            <div className="mt-10 inline-flex items-center gap-1 rounded-full bg-white p-1.5 ring-1 ring-hc-line" role="group" aria-label="Billing cycle">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("monthly")}
+                aria-pressed={billingCycle === "monthly"}
+                className={cn(
+                  "whitespace-nowrap rounded-full px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer",
+                  focusRing,
+                  billingCycle === "monthly" ? "bg-hc-wall text-white" : "text-hc-ink/70 hover:text-hc-ink",
+                )}
+              >
+                Monthly Billing
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("annual")}
+                aria-pressed={billingCycle === "annual"}
+                className={cn(
+                  "flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full px-3.5 sm:px-5 py-2 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer",
+                  focusRing,
+                  billingCycle === "annual" ? "bg-hc-wall text-white" : "text-hc-ink/70 hover:text-hc-ink",
+                )}
+              >
+                <span>Annual Billing</span>
+                <span className="whitespace-nowrap rounded-full bg-hc-sun px-2 py-0.5 text-[11px] font-bold text-hc-ink">
+                  Save 10%
+                </span>
+              </button>
+            </div>
 
-            {/* Pricing Cards Grid */}
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {plans.map((plan, i) => {
+            {/* Pricing Columns */}
+            <div className="mt-8 grid md:grid-cols-3 gap-5 items-stretch">
+              {plans.map((plan) => {
                 const currentPrice = billingCycle === "annual" ? plan.priceAnnual : plan.priceMonthly;
+                const dark = plan.popular;
                 return (
-                  <motion.div
+                  <div
                     key={plan.name}
                     className={cn(
-                      "relative flex flex-col rounded-3xl border p-6 lg:p-8 transition-all duration-300",
-                      plan.popular
-                        ? "border-emerald-500/50 bg-white shadow-2xl shadow-emerald-900/10 lg:scale-[1.03] ring-1 ring-emerald-500/30"
-                        : "border-border bg-white shadow-sm hover:shadow-lg hover:border-emerald-500/30",
+                      "relative flex flex-col rounded-[24px] p-7 lg:p-8",
+                      dark ? "bg-hc-wall text-white shadow-[0_30px_60px_-30px_rgba(10,58,43,0.6)]" : "bg-white text-hc-ink ring-1 ring-hc-line",
                     )}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
                   >
-                    {plan.popular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-md shadow-emerald-600/30">
-                        Most Popular
-                      </span>
-                    )}
-                    <h3 className="text-xl font-extrabold text-foreground">{plan.name}</h3>
-                    <p className="text-xs text-muted-foreground font-medium mt-1">{plan.tagline}</p>
-                    
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-3xl sm:text-4xl font-black tracking-tight text-foreground transition-all">
-                        UGX {currentPrice}
-                      </span>
-                      <span className="text-xs font-bold text-muted-foreground">/ month</span>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="hc-display text-4xl">{plan.name}</h3>
+                      {plan.popular && (
+                        <span className="rounded-full bg-hc-sun px-3 py-1 text-xs font-bold text-hc-ink">
+                          Most Popular
+                        </span>
+                      )}
                     </div>
-                    <p className="mt-1 text-xs font-semibold text-foreground/70">
+                    <p className={cn("mt-1 text-sm", dark ? "text-white/75" : "text-muted-foreground")}>{plan.tagline}</p>
+
+                    <div className="mt-7 flex items-baseline gap-2">
+                      <span className={cn("text-sm font-semibold", dark ? "text-white/80" : "text-hc-ink/70")}>UGX</span>
+                      <span className="hc-numeral text-6xl">{currentPrice}</span>
+                    </div>
+                    <p className={cn("mt-1 text-sm font-semibold", dark ? "text-white/80" : "text-hc-ink/70")}>/ month</p>
+                    <p className={cn("mt-3 text-sm", dark ? "text-white" : "text-hc-ink")}>
                       About UGX {perDay(currentPrice)} a day
                     </p>
 
                     {billingCycle === "annual" ? (
-                      <p className="text-[11px] font-semibold text-emerald-600 mt-1">
+                      <p className={cn("mt-1 text-[13px] font-semibold", dark ? "text-hc-sun" : "text-hc-leaf")}>
                         Billed UGX {plan.annualTotal} / year (Save UGX {plan.annualSavings})
                       </p>
                     ) : (
-                      <p className="text-[11px] font-semibold text-muted-foreground mt-1">
+                      <p className={cn("mt-1 text-[13px]", dark ? "text-white/70" : "text-muted-foreground")}>
                         Billed monthly · Cancel anytime
                       </p>
                     )}
 
-                    <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 w-fit">
-                      <Zap className="size-3" />
+                    <p className={cn("mt-5 inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-semibold", dark ? "bg-white/10 text-white" : "bg-hc-sage text-hc-leaf")}>
+                      <Zap className={cn("size-3.5", dark ? "text-hc-sun" : "text-hc-leaf")} />
                       {plan.credits}
-                    </div>
+                    </p>
 
-                    <ul className="mt-6 space-y-3 flex-1">
+                    <ul className={cn("mt-6 flex-1 space-y-3 border-t pt-6", dark ? "border-white/15" : "border-hc-line")}>
                       {plan.features.map((f, j) => (
-                        <li key={j} className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-foreground">
-                          <div className="size-4.5 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center mt-0.5 shrink-0">
-                            <Check className="size-3" />
-                          </div>
+                        <li key={j} className="flex items-start gap-2.5 text-[15px]">
+                          <Check className={cn("mt-0.5 size-4 shrink-0", dark ? "text-hc-sun" : "text-hc-leaf")} strokeWidth={2.5} />
                           {f}
                         </li>
                       ))}
@@ -1609,46 +1449,32 @@ export function LandingPage() {
 
                     <Link
                       href="/signup"
-                      className={cn(
-                        buttonVariants(),
-                        "w-full mt-8 font-bold rounded-xl h-11 transition-all",
-                        plan.popular
-                          ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/25 border-0"
-                          : "bg-white border border-border text-foreground hover:bg-slate-50",
-                      )}
+                      className={cn("mt-8 h-12 w-full", dark ? btnSun : btnOutline)}
                     >
                       Start Free Trial
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
 
-            <motion.div className="text-center" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-900 shadow-xs">
-                <Zap className="size-4 text-emerald-600 shrink-0" />
-                Prepay and save: 3 months at standard rate, 6 months get 5% discount, 12 months get 10% discount. Powered by Pesapal.
-              </div>
-            </motion.div>
+            <p className="mt-8 flex items-start gap-2.5 text-[15px] text-hc-ink/80 max-w-3xl">
+              <Zap className="mt-0.5 size-4 text-hc-leaf shrink-0" />
+              Prepay and save: 3 months at standard rate, 6 months get 5% discount, 12 months get 10% discount. Powered by Pesapal.
+            </p>
           </div>
         </section>
 
         {/* ─── SETUP SERVICE ─── */}
-        <section id="setup-service" className="py-20 lg:py-28 bg-slate-50/60 border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <motion.div className="text-center space-y-4 max-w-3xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                White-Glove Onboarding
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
-                Don&apos;t have time? We&apos;ll set it up for you.
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground leading-relaxed font-medium">
-                Our concierge engineering team handles your Meta verification, WhatsApp API credentials, custom flows, and AI assistant training — so you can focus 100% on sales.
-              </motion.p>
-            </motion.div>
+        <section id="setup-service" className="py-20 lg:py-28 bg-white">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              label="White-Glove Onboarding"
+              title="Don't have time? We'll set it up for you."
+              intro="Our concierge engineering team handles your Meta verification, WhatsApp API credentials, custom flows, and AI assistant training — so you can focus 100% on sales."
+            />
 
-            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="mt-12 grid md:grid-cols-3 border-t-2 border-hc-ink">
               {[
                 {
                   size: "1–5 staff",
@@ -1669,91 +1495,89 @@ export function LandingPage() {
                   price: "1,500,000",
                   features: ["Everything in Growing", "Full Meta Business configuration", "Custom integrations (CRM, Sheets, webhooks)", "Dedicated onboarding engineer"],
                 },
-              ].map((tier, i) => (
-                <motion.div
-                  key={i}
+              ].map((tier) => (
+                <div
+                  key={tier.tag}
                   className={cn(
-                    "relative flex flex-col rounded-3xl border p-6 lg:p-8 transition-all duration-300",
-                    tier.popular
-                      ? "border-emerald-500/50 bg-white shadow-2xl shadow-emerald-900/10 lg:scale-[1.03] ring-1 ring-emerald-500/30"
-                      : "border-border bg-white shadow-sm hover:shadow-lg hover:border-emerald-500/30",
+                    "flex flex-col border-b border-hc-line py-8 md:border-b-0 md:px-8 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l",
                   )}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
                 >
-                  {tier.popular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-md shadow-emerald-600/30">
-                      Most Popular
-                    </span>
-                  )}
-                  <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25 w-fit">
-                    {tier.tag}
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-bold text-hc-ink">{tier.tag}</h3>
+                    {tier.popular && (
+                      <span className="rounded-full bg-hc-sun px-3 py-1 text-xs font-bold text-hc-ink">
+                        Most Popular
+                      </span>
+                    )}
                   </div>
-                  <div className="mt-4 flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">UGX {tier.price}</span>
-                    <span className="text-xs font-bold text-muted-foreground">/ one-time</span>
+                  <p className="text-sm text-muted-foreground">{tier.size}</p>
+                  <div className="mt-6 flex items-baseline gap-2">
+                    <span className="text-sm font-semibold text-hc-ink/70">UGX</span>
+                    <span className="hc-numeral text-5xl text-hc-ink">{tier.price}</span>
                   </div>
-                  <p className="mt-1 text-xs font-bold text-muted-foreground">{tier.size}</p>
-                  <ul className="mt-6 space-y-3 flex-1">
+                  <p className="mt-1 text-sm font-semibold text-hc-ink/70">/ one-time</p>
+                  <ul className="mt-6 flex-1 space-y-3">
                     {tier.features.map((f, j) => (
-                      <li key={j} className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-foreground">
-                        <div className="size-4.5 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center mt-0.5 shrink-0">
-                          <Check className="size-3" />
-                        </div>
+                      <li key={j} className="flex items-start gap-2.5 text-[15px] text-hc-ink">
+                        <Check className="mt-0.5 size-4 shrink-0 text-hc-leaf" strokeWidth={2.5} />
                         {f}
                       </li>
                     ))}
                   </ul>
                   <Link
                     href="/request-demo"
-                    className={cn(
-                      buttonVariants(),
-                      "w-full mt-8 font-bold rounded-xl h-11 transition-all",
-                      tier.popular
-                        ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/25 border-0"
-                        : "bg-white border border-border text-foreground hover:bg-slate-50",
-                    )}
+                    className={cn("mt-8 h-12 w-full", tier.popular ? btnLeaf : btnOutline)}
                   >
                     Request Setup & Demo
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </div>
 
-            <motion.div className="text-center" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-900 shadow-xs">
-                <Sparkles className="size-4 text-emerald-600 shrink-0" />
-                Not sure which package fits? Book a free demo call and we will evaluate your tech stack.
-              </div>
-            </motion.div>
+            <p className="mt-8 flex items-start gap-2.5 text-[15px] text-hc-ink/80 max-w-3xl">
+              <Sparkles className="mt-0.5 size-4 text-hc-leaf shrink-0" />
+              Not sure which package fits? Book a free demo call and we will evaluate your tech stack.
+            </p>
           </div>
         </section>
 
         {/* ─── FAQ ─── */}
-        <section id="faq" className="py-20 lg:py-28 bg-white border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-3xl px-4 text-center space-y-12">
-            <motion.div className="space-y-3" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
-                Help & Answers
-              </span>
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
+        <section id="faq" className="py-20 lg:py-28 bg-hc-sage">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 lg:gap-16">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionLabel>Help & Answers</SectionLabel>
+              <h2 className="mt-4 hc-display text-[2.6rem] sm:text-6xl text-hc-ink">
                 Frequently asked questions
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={0.1} className="text-base text-muted-foreground font-medium">
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground max-w-[44ch]">
                 Everything you need to know about setup, official Meta APIs, and billing.
-              </motion.p>
-            </motion.div>
+              </p>
 
-            <motion.div className="text-left space-y-3" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+              <div className="mt-10 rounded-[22px] bg-white p-6 ring-1 ring-hc-line">
+                <p className="text-lg font-bold text-hc-ink">Still have questions?</p>
+                <p className="mt-1 text-[15px] text-muted-foreground">Talk to our team on WhatsApp or by email.</p>
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                  <a
+                    href={WHATSAPP_CHAT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(btnLeaf, "h-11 px-5")}
+                  >
+                    <MessageSquare className="size-4" /> Chat on WhatsApp
+                  </a>
+                  <a
+                    href="mailto:info@hopechat.net"
+                    className={cn(btnOutline, "h-11 px-5")}
+                  >
+                    <Mail className="size-4" /> Email us
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t-2 border-hc-ink">
               {faqs.map((faq, i) => (
-                <motion.div
-                  key={i}
-                  variants={fadeUp}
-                  custom={i * 0.04}
-                  className="rounded-2xl border border-border bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-500/30 transition-all duration-200"
-                >
+                <div key={i} className="border-b border-hc-ink/15">
                   <h3>
                     <button
                       type="button"
@@ -1761,10 +1585,18 @@ export function LandingPage() {
                       aria-expanded={activeFaq === i}
                       aria-controls={`faq-answer-${i}`}
                       onClick={() => setActiveFaq(activeFaq === i ? null : i)}
-                      className="w-full px-6 py-4.5 flex justify-between items-center text-left font-bold text-foreground text-sm sm:text-base hover:bg-slate-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60 transition-colors"
+                      className="group flex w-full items-start justify-between gap-6 py-5 text-left text-base sm:text-lg font-semibold text-hc-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hc-leaf rounded-sm"
                     >
-                      <span className="pr-4">{faq.q}</span>
-                      <ChevronRight aria-hidden="true" className={cn("size-5 shrink-0 transition-transform duration-300 text-muted-foreground", activeFaq === i && "rotate-90 text-emerald-600")} />
+                      <span className="group-hover:underline decoration-hc-sun decoration-2 underline-offset-4">{faq.q}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full transition-[transform,background-color] duration-300",
+                          activeFaq === i ? "rotate-45 bg-hc-wall text-white" : "bg-white text-hc-ink ring-1 ring-hc-line",
+                        )}
+                      >
+                        <Plus className="size-4" />
+                      </span>
                     </button>
                   </h3>
                   <AnimatePresence initial={false}>
@@ -1779,158 +1611,112 @@ export function LandingPage() {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="overflow-hidden"
                       >
-                        <div className="px-6 pb-5 pt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/60 font-medium bg-slate-50/40">
+                        <p className="pb-6 pr-12 text-[15px] leading-relaxed text-hc-ink/75 max-w-[68ch]">
                           {faq.a}
-                        </div>
+                        </p>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
-
-            <div className="flex flex-col items-center gap-4 rounded-3xl border border-emerald-500/20 bg-emerald-500/5 px-6 py-6 sm:flex-row sm:justify-between sm:text-left">
-              <div>
-                <p className="text-base font-bold text-foreground">Still have questions?</p>
-                <p className="text-sm font-medium text-muted-foreground">Talk to our team on WhatsApp or by email.</p>
-              </div>
-              <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                <a
-                  href={WHATSAPP_CHAT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(buttonVariants(), "h-10 rounded-xl border-0 bg-emerald-600 px-5 font-bold text-white hover:bg-emerald-700")}
-                >
-                  <MessageSquare className="mr-2 size-4" /> Chat on WhatsApp
-                </a>
-                <a
-                  href="mailto:info@hopechat.net"
-                  className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-xl px-5 font-bold")}
-                >
-                  <Mail className="mr-2 size-4" /> Email us
-                </a>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* ─── CTA BANNER ─── */}
-        <section className="py-16 md:py-24 bg-slate-50/60 border-t border-border overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4">
-            <motion.div
-              className="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 border border-emerald-500/30 p-8 md:p-16 lg:p-20 text-center overflow-hidden relative shadow-2xl text-white"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_60%)] pointer-events-none" />
-              <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-white/30 px-3.5 py-1 text-xs font-bold text-white shadow-xs backdrop-blur-md">
-                  <Sparkles className="size-3.5" /> Start within 5 minutes
-                </span>
-                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-                  Turn WhatsApp into your highest-converting sales channel.
-                </h2>
-                <p className="text-sm sm:text-base text-emerald-100 leading-relaxed font-medium">
-                  Automate customer chats, broadcasts, and lead follow-ups, all from one WhatsApp number, with HopeChat.
-                </p>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                  <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto bg-white hover:bg-slate-100 text-emerald-900 h-12 px-8 text-base font-extrabold rounded-xl shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all border-0 group")}>
-                    Start 14-Day Free Trial
-                    <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                  <Link href="/request-demo" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto h-12 px-8 text-base border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-sm transition-all")}>
-                    Schedule a Demo
-                  </Link>
-                </div>
+        {/* ─── CTA BANNER: back to the painted wall ─── */}
+        <section className="bg-hc-wall text-white">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3.5 py-1.5 text-sm font-medium text-white/90">
+              <Sparkles className="size-4 text-hc-sun" /> Start within 5 minutes
+            </p>
+            <h2 className="mt-6 hc-display text-[2.75rem] sm:text-7xl lg:text-[5.5rem] max-w-5xl">
+              Turn WhatsApp into your highest-converting sales channel.
+            </h2>
+            <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-end">
+              <p className="text-lg leading-relaxed text-white/80 max-w-[52ch]">
+                Automate customer chats, broadcasts, and lead follow-ups, all from one WhatsApp number, with HopeChat.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 lg:justify-end">
+                <Link href="/signup" className={cn(btnSun, "h-13 px-8 text-base w-full sm:w-auto")}>
+                  Start 14-Day Free Trial
+                </Link>
+                <Link href="/request-demo" className={cn(btnOnWall, "h-13 px-8 text-base w-full sm:w-auto")}>
+                  Schedule a Demo
+                </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
       </main>
 
       {/* ─── FOOTER ─── */}
-      <footer className="bg-white border-t border-border pt-16 pb-24 md:pb-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+      <footer className="bg-hc-wall-deep text-white pt-16 pb-28 md:pb-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-10">
             <div className="col-span-2 md:col-span-2 space-y-4">
-              <Link href="/" className="flex items-center gap-2 group">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-                  <MessageSquare className="size-4" />
-                </div>
-                <span className="font-extrabold tracking-tight text-foreground text-lg">HopeChat</span>
+              <Link href="/" className={cn("inline-flex items-center gap-2.5 rounded-lg", focusRingDark)}>
+                <LogoMark onDark />
+                <span className="hc-display text-3xl leading-none">HopeChat</span>
               </Link>
-              <p className="text-xs text-muted-foreground leading-relaxed font-medium max-w-xs">
+              <p className="text-sm text-white/70 leading-relaxed max-w-sm">
                 The WhatsApp CRM and automation platform built for East African businesses. Automate conversations, run broadcast campaigns, build no-code chatbots, and connect your existing tools — all on the official WhatsApp Business API.
               </p>
-              <p className="text-xs font-bold text-muted-foreground">Built by HopeTech Solutions Ltd · Kampala, Uganda</p>
+              <p className="text-sm font-semibold text-white/85">Built by HopeTech Solutions Ltd · Kampala, Uganda</p>
               <div className="space-y-2 pt-1">
-                <a href="tel:+256763149276" className="flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-emerald-600 transition-colors">
-                  <Phone className="size-3.5 text-emerald-600" /> +256 763 149 276
+                <a href="tel:+256763149276" className={cn("flex w-fit items-center gap-2 rounded text-sm text-white/80 hover:text-hc-sun", focusRingDark)}>
+                  <Phone className="size-4 text-hc-sun" /> +256 763 149 276
                 </a>
-                <a href="mailto:info@hopechat.net" className="flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-emerald-600 transition-colors">
-                  <Mail className="size-3.5 text-emerald-600" /> info@hopechat.net
+                <a href="mailto:info@hopechat.net" className={cn("flex w-fit items-center gap-2 rounded text-sm text-white/80 hover:text-hc-sun", focusRingDark)}>
+                  <Mail className="size-4 text-hc-sun" /> info@hopechat.net
                 </a>
               </div>
             </div>
 
-            <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-4">Product</h4>
-              <ul className="space-y-2.5 text-xs text-muted-foreground font-semibold">
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Shared Inbox</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">AI Assistant</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Broadcasts</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">SMS</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Mobile App</Link></li>
-                <li><Link href="#pricing" className="hover:text-emerald-600 transition-colors">Pricing</Link></li>
-              </ul>
-            </div>
+            <FooterColumn title="Product" links={[
+              ["Shared Inbox", "#features"],
+              ["AI Assistant", "#features"],
+              ["Broadcasts", "#features"],
+              ["SMS", "#features"],
+              ["Mobile App", "#features"],
+              ["Pricing", "#pricing"],
+            ]} />
 
-            <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-4">Features</h4>
-              <ul className="space-y-2.5 text-xs text-muted-foreground font-semibold">
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Coexistence</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Drip Campaigns</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">WhatsApp Ads</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Flow Builder</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Tests & Practice</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Smart Screening</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Team Inbox</Link></li>
-                <li><Link href="#features" className="hover:text-emerald-600 transition-colors">Mobile App</Link></li>
-              </ul>
-            </div>
+            <FooterColumn title="Features" links={[
+              ["Coexistence", "#features"],
+              ["Drip Campaigns", "#features"],
+              ["WhatsApp Ads", "#features"],
+              ["Flow Builder", "#features"],
+              ["Tests & Practice", "#features"],
+              ["Smart Screening", "#features"],
+              ["Team Inbox", "#features"],
+              ["Mobile App", "#features"],
+            ]} />
 
-            <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-4">Integrations</h4>
-              <ul className="space-y-2.5 text-xs text-muted-foreground font-semibold">
-                <li><Link href="#integrations" className="hover:text-emerald-600 transition-colors">WhatsApp</Link></li>
-                <li><Link href="#integrations" className="hover:text-emerald-600 transition-colors">Google Sheets</Link></li>
-                <li><Link href="#integrations" className="hover:text-emerald-600 transition-colors">Cal.com</Link></li>
-                <li><Link href="#integrations" className="hover:text-emerald-600 transition-colors">REST API</Link></li>
-              </ul>
-            </div>
+            <FooterColumn title="Integrations" links={[
+              ["WhatsApp", "#integrations"],
+              ["Google Sheets", "#integrations"],
+              ["Cal.com", "#integrations"],
+              ["REST API", "#integrations"],
+            ]} />
 
-            <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-4">Company</h4>
-              <ul className="space-y-2.5 text-xs text-muted-foreground font-semibold">
-                <li><Link href="/request-demo" className="hover:text-emerald-600 transition-colors">Request a Demo</Link></li>
-                <li><a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-600 transition-colors">Docs & Guides</a></li>
-                <li><Link href="#setup-service" className="hover:text-emerald-600 transition-colors">Setup Service</Link></li>
-                <li><a href="tel:+256763149276" className="hover:text-emerald-600 transition-colors">+256 763 149 276</a></li>
-                <li><a href="mailto:info@hopechat.net" className="hover:text-emerald-600 transition-colors">Email Us</a></li>
-                <li><Link href="/privacy" className="hover:text-emerald-600 transition-colors">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="hover:text-emerald-600 transition-colors">Terms of Service</Link></li>
-                <li><Link href="/terms#refunds" className="hover:text-emerald-600 transition-colors">Refund Policy</Link></li>
-              </ul>
-            </div>
+            <FooterColumn title="Company" links={[
+              ["Request a Demo", "/request-demo"],
+              ["Docs & Guides", DOCS_URL],
+              ["Setup Service", "#setup-service"],
+              ["+256 763 149 276", "tel:+256763149276"],
+              ["Email Us", "mailto:info@hopechat.net"],
+              ["Privacy Policy", "/privacy"],
+              ["Terms of Service", "/terms"],
+              ["Refund Policy", "/terms#refunds"],
+            ]} />
           </div>
 
-          <div className="pt-6 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">
+          <div className="mt-14 pt-6 border-t border-white/15 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-white/60">
             <p>© {new Date().getFullYear()} HopeChat by HopeTech Solutions Ltd. All rights reserved.</p>
             <div className="flex gap-6">
-              <Link href="/privacy" className="hover:text-emerald-600 transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-emerald-600 transition-colors">Terms of Service</Link>
+              <Link href="/privacy" className={cn("rounded hover:text-hc-sun", focusRingDark)}>Privacy Policy</Link>
+              <Link href="/terms" className={cn("rounded hover:text-hc-sun", focusRingDark)}>Terms of Service</Link>
             </div>
           </div>
         </div>
@@ -1942,7 +1728,7 @@ export function LandingPage() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with HopeChat on WhatsApp"
-        className="group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-emerald-600 py-3 pl-3 pr-3 text-white shadow-xl shadow-emerald-700/30 transition-all duration-300 hover:bg-emerald-700 hover:pr-5 md:flex"
+        className="group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-hc-sun py-3 pl-3 pr-3 text-hc-ink shadow-[0_14px_30px_-12px_rgba(10,58,43,0.6)] ring-1 ring-black/5 transition-[padding] duration-300 hover:pr-5 focus-visible:pr-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hc-wall md:flex"
       >
         <MessageSquare className="size-5" />
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold transition-all duration-300 group-hover:max-w-40 group-focus-visible:max-w-40">
@@ -1958,13 +1744,10 @@ export function LandingPage() {
             animate={{ y: 0 }}
             exit={{ y: 96 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(6,78,59,0.08)] backdrop-blur-md md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-hc-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-12px_rgba(10,58,43,0.25)] md:hidden"
           >
             <div className="flex items-center gap-2">
-              <Link
-                href="/signup"
-                className={cn(buttonVariants(), "h-11 flex-1 rounded-xl border-0 bg-gradient-to-r from-emerald-600 to-teal-600 font-bold text-white")}
-              >
+              <Link href="/signup" className={cn(btnLeaf, "h-12 flex-1")}>
                 Start Free Trial
               </Link>
               <a
@@ -1972,7 +1755,7 @@ export function LandingPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with HopeChat on WhatsApp"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                className={cn("flex size-12 shrink-0 items-center justify-center rounded-full bg-hc-sun text-hc-ink", focusRing)}
               >
                 <MessageSquare className="size-5" />
               </a>
@@ -1983,5 +1766,136 @@ export function LandingPage() {
 
     </div>
     </MotionConfig>
+  );
+}
+
+/* ─── Shared pieces ─── */
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hc-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+const focusRingDark =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hc-sun focus-visible:ring-offset-2 focus-visible:ring-offset-hc-wall-deep";
+
+const btnBase =
+  "inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+/** Sign-paint yellow: the primary action on a green wall. */
+const btnSun = cn(btnBase, "bg-hc-sun text-hc-ink hover:bg-[#ffd451] focus-visible:ring-white focus-visible:ring-offset-hc-wall");
+/** Secondary action on a green wall. */
+const btnOnWall = cn(btnBase, "text-white ring-1 ring-inset ring-white/40 hover:bg-white/10 focus-visible:ring-white focus-visible:ring-offset-hc-wall");
+/** Primary action on light backgrounds. */
+const btnLeaf = cn(btnBase, "bg-hc-leaf text-white hover:bg-hc-wall focus-visible:ring-hc-leaf focus-visible:ring-offset-white");
+/** Secondary action on light backgrounds. */
+const btnOutline = cn(btnBase, "bg-white text-hc-ink ring-1 ring-inset ring-hc-line hover:ring-hc-ink focus-visible:ring-hc-leaf focus-visible:ring-offset-white");
+
+function LogoMark({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-9 items-center justify-center rounded-[12px] rounded-bl-[4px]",
+        onDark ? "bg-hc-sun text-hc-ink" : "bg-hc-wall text-hc-sun",
+      )}
+    >
+      <MessageSquare className="size-[18px]" strokeWidth={2.4} />
+    </span>
+  );
+}
+
+function SectionLabel({
+  children,
+  icon: Icon,
+}: {
+  children: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <p className="flex items-center gap-2 text-sm font-semibold text-hc-leaf">
+      {Icon ? <Icon className="size-4" /> : <span aria-hidden="true" className="h-[3px] w-6 rounded-full bg-hc-sun" />}
+      {children}
+    </p>
+  );
+}
+
+function SectionHead({
+  label,
+  labelIcon,
+  title,
+  intro,
+}: {
+  label: string;
+  labelIcon?: React.ComponentType<{ className?: string }>;
+  title: string;
+  intro: string;
+}) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <div className="lg:col-span-7">
+        <SectionLabel icon={labelIcon}>{label}</SectionLabel>
+        <h2 className="mt-4 hc-display text-[2.6rem] sm:text-6xl lg:text-[4.25rem] text-hc-ink">{title}</h2>
+      </div>
+      <p className="text-lg leading-relaxed text-muted-foreground lg:col-span-5 lg:pb-2 max-w-[56ch]">{intro}</p>
+    </div>
+  );
+}
+
+function ChatIn({ children, delay }: { children: React.ReactNode; delay: number }) {
+  return (
+    <motion.div
+      className="flex gap-2 max-w-[85%]"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay }}
+    >
+      <div className="size-6 rounded-full bg-hc-line text-hc-ink flex items-center justify-center text-[10px] font-bold shrink-0">U</div>
+      <div className="bg-white text-hc-ink px-3.5 py-2 rounded-2xl rounded-tl-md text-xs font-medium shadow-[0_1px_0_rgba(15,42,34,0.08)]">
+        {children}
+      </div>
+    </motion.div>
+  );
+}
+
+function ChatOut({ children, delay }: { children: React.ReactNode; delay: number }) {
+  return (
+    <motion.div
+      className="flex gap-2 max-w-[88%] ml-auto flex-row-reverse"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay }}
+    >
+      <div className="size-6 rounded-full bg-hc-wall text-hc-sun flex items-center justify-center text-[10px] font-bold shrink-0">AI</div>
+      <div className="bg-hc-wall text-white px-3.5 py-2.5 rounded-2xl rounded-tr-md text-xs">
+        {children}
+        <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-white/70">
+          <span>Just now</span>
+          <span className="text-hc-sun font-bold">✓✓</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function FooterColumn({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <h2 className="text-sm font-bold text-hc-sun mb-4">{title}</h2>
+      <ul className="space-y-2.5 text-sm text-white/75">
+        {links.map(([label, href]) => {
+          const cls = cn("rounded hover:text-white hover:underline decoration-hc-sun underline-offset-4", focusRingDark);
+          const external = href.startsWith("http");
+          const raw = external || href.startsWith("tel:") || href.startsWith("mailto:");
+          return (
+            <li key={label + href}>
+              {raw ? (
+                <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {label}
+                </a>
+              ) : (
+                <Link href={href} className={cls}>{label}</Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

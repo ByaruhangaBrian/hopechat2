@@ -25,10 +25,10 @@ export function ResponseTimeChart({
   const hasData = data?.buckets.some((b) => b.avgMinutes != null) ?? false;
 
   return (
-    <section className="border-border bg-card hover:border-primary/40 hover:shadow-primary/5 hairline-top relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 hover:shadow-lg">
+    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
       <header className="border-border/70 bg-muted/20 flex items-center justify-between border-b px-4 py-2.5">
         <div>
-          <h2 className="text-foreground text-sm font-semibold">
+          <h2 className="text-foreground text-[15px] font-semibold">
             Average First Response Time
           </h2>
           <p className="text-muted-foreground/60 mt-0.5 text-xs">
@@ -99,8 +99,8 @@ function Bars({
     >
       <defs>
         <linearGradient id="respBarGrad" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#10b8a2" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#10b8a2" />
+          <stop offset="0%" style={{ stopColor: "var(--chart-1)" }} stopOpacity="0.35" />
+          <stop offset="100%" style={{ stopColor: "var(--chart-1)" }} />
         </linearGradient>
         <linearGradient id="respBarGradWarn" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0%" stopColor="rgb(244 63 94)" stopOpacity="0.35" />

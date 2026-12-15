@@ -379,7 +379,7 @@ export default function PricingTiersPage() {
 
                 {/* Feature Toggles */}
                 <div className="space-y-4 border-t border-border/50 pt-4">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-muted-foreground">
                     Feature Toggles
                   </h4>
 

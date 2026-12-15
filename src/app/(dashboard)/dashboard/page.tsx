@@ -46,12 +46,12 @@ type RangeDays = 7 | 30 | 90;
 
 const pageContainer: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.04 } },
+  show: { transition: { staggerChildren: 0.04 } },
 };
 
 const sectionItem: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.25, ease: 'easeOut' } },
 };
 
 function greeting() {
@@ -163,27 +163,27 @@ export default function DashboardPage() {
         variants={pageContainer}
         initial="hidden"
         animate="show"
-        className="space-y-3 sm:space-y-3.5"
+        className="space-y-4 sm:space-y-5"
       >
         {profile?.business?.status === 'trialing' && <WelcomeGuide />}
 
         {/* Header with Quick Actions & Credits */}
         <motion.div
           variants={sectionItem}
-          className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <h2 className="text-foreground text-xl sm:text-2xl font-bold tracking-tight">
+            <h2 className="hc-display text-foreground text-[2.1rem] sm:text-[2.6rem]">
               {greeting()}
               {profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
             </h2>
-            <p className="text-muted-foreground text-xs mt-0.5">
+            <p className="text-muted-foreground text-sm mt-1.5">
               Here&apos;s how {profile?.business?.name ?? 'your business'} is doing today.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
             {profile?.business?.credits_remaining !== undefined && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--sun)] px-3 text-xs font-bold text-[#0f2a22]">
                 <Coins className="h-3.5 w-3.5" />
                 <span>
                   {profile.business.credits_remaining.toLocaleString()} Credits
@@ -256,7 +256,7 @@ export default function DashboardPage() {
         {/* Metric cards */}
         <motion.div
           variants={sectionItem}
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4"
         >
           {metricsLoading || !metrics ? (
             Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
@@ -321,7 +321,7 @@ export default function DashboardPage() {
         {/* Row 1: Conversations (8 cols) + Pipeline Donut (4 cols) */}
         <motion.div
           variants={sectionItem}
-          className="grid grid-cols-1 gap-3 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-12"
         >
           <div className="h-full lg:col-span-8">
             <ConversationsChart
@@ -339,7 +339,7 @@ export default function DashboardPage() {
         {/* Row 2: Response Time (6 cols) + Activity Feed (6 cols) */}
         <motion.div
           variants={sectionItem}
-          className="grid grid-cols-1 gap-3 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-12"
         >
           <div className="h-full lg:col-span-6">
             <ResponseTimeChart

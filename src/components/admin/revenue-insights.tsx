@@ -69,11 +69,11 @@ export function RevenueInsights() {
             </div>
             <div className="flex gap-6 text-right">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MRR</p>
+                <p className="text-[11px] font-semibold text-muted-foreground">MRR</p>
                 <p className="text-lg font-bold tabular-nums text-foreground">{ugx(mrr)}</p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">This month</p>
+                <p className="text-[11px] font-semibold text-muted-foreground">This month</p>
                 <p className="text-lg font-bold tabular-nums text-foreground">
                   {ugx(thisMonth)}
                   {delta !== null && (

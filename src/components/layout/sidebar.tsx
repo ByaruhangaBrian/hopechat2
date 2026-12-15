@@ -236,7 +236,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300 ease-in-out",
+          "fixed inset-y-0 left-0 z-40 flex h-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out",
           isCollapsed ? "w-20" : "w-64",
           open ? "translate-x-0" : "-translate-x-full",
           "lg:static lg:z-0 lg:translate-x-0 lg:transition-all",
@@ -245,19 +245,19 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
       >
         {/* Logo row */}
         <div className={cn(
-          "flex h-13 shrink-0 flex-col justify-center border-b border-sidebar-border px-3.5 transition-all duration-300",
+          "flex h-14 shrink-0 flex-col justify-center border-b border-sidebar-border px-3.5 transition-all duration-300",
           isCollapsed && "items-center px-0"
         )}>
           <div className="flex items-center gap-2.5">
-            <Link href="/dashboard" className="flex shrink-0 items-center justify-center rounded-lg bg-primary p-1.5 text-primary-foreground shadow-md shadow-primary/20">
-              <MessageSquare className="size-3.5" />
+            <Link href="/dashboard" className="flex size-8 shrink-0 items-center justify-center rounded-[10px] rounded-bl-[3px] bg-sidebar-primary text-sidebar-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar">
+              <MessageSquare className="size-4" strokeWidth={2.4} />
             </Link>
             {!isCollapsed && (
               <div className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold tracking-tight text-sidebar-foreground leading-tight">
+                <span className="hc-display block truncate text-xl leading-none text-white">
                   HopeChat
                 </span>
-                <span className="block truncate text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/50 leading-tight">
+                <span className="mt-0.5 block truncate text-[11px] font-medium text-sidebar-foreground/60 leading-tight">
                   {profile?.business?.name || "Business"}
                 </span>
               </div>
@@ -266,7 +266,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex size-6 items-center justify-center rounded-md text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:hidden"
+                className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white lg:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -275,16 +275,16 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         </div>
 
         {impersonatedName && !isCollapsed && (
-          <div className="bg-amber-500/10 border-b border-amber-500/20 px-3 py-1.5">
+          <div className="bg-sidebar-primary px-3 py-2 text-sidebar-primary-foreground">
             <div className="flex items-start gap-1.5">
-              <ShieldAlert className="h-3 w-3 text-amber-500 shrink-0 mt-0.5" />
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <p className="text-[10px] font-medium text-amber-500 leading-tight">
-                  Impersonating: <span className="text-foreground font-bold">{impersonatedName}</span>
+                <p className="text-[11px] font-medium leading-tight">
+                  Impersonating: <span className="font-bold">{impersonatedName}</span>
                 </p>
                 <button 
                   onClick={stopImpersonating}
-                  className="text-[9px] text-amber-500/70 hover:text-amber-500 underline underline-offset-2 transition-colors"
+                  className="text-[11px] font-semibold underline underline-offset-2"
                 >
                   Stop
                 </button>
@@ -301,7 +301,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 (isCollapsed ? (
                   <div className="mx-3 my-1.5 h-px bg-sidebar-border/60" />
                 ) : (
-                  <p className="px-2 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/45 select-none">
+                  <p className="px-2 pb-1 pt-3 text-[11px] font-semibold text-sidebar-foreground/50 select-none">
                     {group}
                   </p>
                 ))}
@@ -375,7 +375,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   onClick={openConsentNotice}
                   className={cn(
                     "group flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left transition-all duration-150",
-                    "text-amber-600 dark:text-amber-400 hover:bg-sidebar-accent",
+                    "text-sidebar-primary hover:bg-sidebar-accent",
                     isCollapsed && "justify-center px-0 py-1.5"
                   )}
                 >
@@ -383,7 +383,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   {!isCollapsed && (
                     <>
                       <span className="flex-1 text-[13px] font-medium leading-none">Review terms</span>
-                      <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="size-1.5 rounded-full bg-sidebar-primary" />
                     </>
                   )}
                 </button>
@@ -394,13 +394,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* User section + Collapse toggle */}
         <div className={cn(
-          "shrink-0 p-1.5 border-t border-sidebar-border/50",
+          "shrink-0 p-2 border-t border-sidebar-border",
           isCollapsed ? "flex flex-col items-center gap-1.5" : "flex items-center justify-between gap-1.5"
         )}>
           <div className={isCollapsed ? "" : "min-w-0 flex-1"}>
             <DropdownMenu>
               <DropdownMenuTrigger className={cn(
-                "flex w-full items-center gap-2 rounded-lg p-1 text-left transition-all duration-150 hover:bg-sidebar-accent/50 focus:outline-none",
+                "flex w-full items-center gap-2 rounded-lg p-1 text-left transition-colors duration-150 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                 isCollapsed && "justify-center p-0 h-8 w-8"
               )}>
                 <Avatar className="size-7 shrink-0 ring-1 ring-sidebar-border">
@@ -413,18 +413,18 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 </Avatar>
                 {!isCollapsed && (
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-sidebar-foreground leading-tight">
+                    <p className="truncate text-xs font-semibold text-white leading-tight">
                       {profile?.full_name ?? "User"}
                     </p>
-                    <p className="truncate text-[9px] uppercase tracking-tighter text-sidebar-foreground/40 font-bold leading-tight">
+                    <p className="truncate text-[11px] capitalize text-sidebar-foreground/55 leading-tight">
                       {profile?.role || "Team Member"}
                     </p>
                   </div>
                 )}
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" side="right" sideOffset={12} className="w-56 glass border-sidebar-border shadow-2xl">
+              <DropdownMenuContent align="end" side="right" sideOffset={12} className="w-56 border-border shadow-xl">
                 <div className="px-2 py-2">
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50 mb-2 px-2">Account</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1.5 px-2">Account</p>
                   <DropdownMenuItem
                     render={
                       <Link href="/settings?tab=profile" className="rounded-lg flex items-center gap-2" />
@@ -446,7 +446,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 <DropdownMenuSeparator className="bg-sidebar-border/50" />
                 
                 <div className="px-2 py-2">
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50 mb-2 px-2">Appearance</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1.5 px-2">Appearance</p>
                   <DropdownMenuItem 
                     onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                     className="rounded-lg flex items-center justify-between"
@@ -455,7 +455,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                       {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
                       <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
                     </div>
-                    <div className="size-2 rounded-full bg-primary animate-pulse" />
+                    <div className="size-2 rounded-full bg-primary" />
                   </DropdownMenuItem>
                 </div>
 
@@ -473,7 +473,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           {/* Collapse toggle (Desktop only) */}
           <button
             onClick={toggleCollapse}
-            className="hidden size-6.5 shrink-0 items-center justify-center rounded-md border border-sidebar-border/60 bg-sidebar-accent/30 text-sidebar-foreground/50 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground lg:flex"
+            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}
@@ -501,28 +501,28 @@ function NavLink({ href, label, icon: Icon, isActive, isCollapsed, badge }: NavL
       aria-current={isActive ? "page" : undefined}
       aria-label={isCollapsed ? label : undefined}
       className={cn(
-        "group relative flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive
-          ? "bg-primary/10 font-semibold text-foreground"
-          : "font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+          ? "bg-sidebar-accent font-semibold text-white"
+          : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-white",
         isCollapsed && "justify-center px-0",
       )}
     >
       {isActive && !isCollapsed && (
-        <span className="absolute -left-2 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+        <span className="absolute -left-2 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary" />
       )}
       <Icon
         className={cn(
           "size-4 shrink-0 transition-colors",
-          isActive ? "text-primary" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground",
+          isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-white",
         )}
       />
       {!isCollapsed && <span className="flex-1 truncate leading-none tracking-tight">{label}</span>}
       {badge !== undefined && badge > 0 && (
         isCollapsed ? (
-          <span className="absolute right-2 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar" />
+          <span className="absolute right-2 top-1 size-2 rounded-full bg-sidebar-primary ring-2 ring-sidebar" />
         ) : (
-          <span className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-primary-foreground tabular-nums">
+          <span className="min-w-5 rounded-full bg-sidebar-primary px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-sidebar-primary-foreground tabular-nums">
             {badge > 99 ? "99+" : badge}
           </span>
         )

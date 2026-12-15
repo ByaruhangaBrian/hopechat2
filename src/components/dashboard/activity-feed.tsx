@@ -76,9 +76,9 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
     i === 0 || totalLoaded > PAGE_SIZES[i - 1];
 
   return (
-    <section className="border-border bg-card hover:border-primary/40 hover:shadow-primary/5 hairline-top relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 hover:shadow-lg">
+    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
       <header className="border-border/70 bg-muted/20 flex items-center justify-between border-b px-4 py-2.5">
-        <h2 className="text-foreground text-sm font-semibold">
+        <h2 className="text-foreground text-[15px] font-semibold">
           Recent Activity
         </h2>
         <Link

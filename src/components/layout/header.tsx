@@ -41,7 +41,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-13.5 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/60 backdrop-blur-md px-3.5 lg:px-5 sticky top-0 z-30">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 backdrop-blur-md px-3.5 lg:px-6 sticky top-0 z-30">
       <div className="flex min-w-0 items-center gap-3">
         {/* Hamburger — mobile only */}
         <button
@@ -54,7 +54,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         </button>
         <div className="min-w-0">
           {crumbs.length > 1 && (
-            <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-[11px] font-medium text-muted-foreground sm:flex">
+            <nav aria-label="Breadcrumb" className="hidden items-center gap-1 text-xs font-medium text-muted-foreground sm:flex">
               {crumbs.slice(0, -1).map((c) => (
                 <span key={c.label} className="flex items-center gap-1">
                   {c.href ? (
@@ -69,7 +69,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               ))}
             </nav>
           )}
-          <h1 className="truncate text-base sm:text-lg font-bold tracking-tight text-foreground leading-tight">
+          <h1 className="hc-display truncate text-[1.45rem] sm:text-[1.7rem] leading-none text-foreground">
             {title}
           </h1>
         </div>
@@ -80,11 +80,11 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         <button
           type="button"
           onClick={openCommandPalette}
-          className="hidden h-8 w-56 items-center gap-2 rounded-lg border border-border bg-muted/50 px-2.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:bg-muted md:flex lg:w-64"
+          className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex lg:w-72"
         >
           <Search className="size-3.5 shrink-0" />
           <span className="flex-1 truncate text-left">Search or jump to…</span>
-          <kbd className="rounded border border-border bg-background px-1.5 py-px text-[10px] font-semibold">Ctrl K</kbd>
+          <kbd className="rounded border border-border bg-muted px-1.5 py-px text-[11px] font-semibold">Ctrl K</kbd>
         </button>
         <button
           type="button"
@@ -100,7 +100,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="flex items-center gap-2.5 rounded-lg p-1 transition-all duration-150 hover:bg-accent focus:outline-none data-popup-open:bg-accent"
+            className="flex items-center gap-2.5 rounded-lg p-1 transition-colors duration-150 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
             aria-label="Open account menu"
           >
             <Avatar className="size-8 ring-1 ring-border">
@@ -115,7 +115,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               <span className="text-xs font-bold text-foreground leading-tight">
                 {profile?.full_name ?? "User"}
               </span>
-              <span className="text-[9px] font-medium text-muted-foreground uppercase tracking-tighter leading-tight">
+              <span className="text-[11px] text-muted-foreground capitalize leading-tight">
                 {profile?.role || "Admin"}
               </span>
             </div>
@@ -123,10 +123,10 @@ export function Header({ onOpenSidebar }: HeaderProps) {
           <DropdownMenuContent
             align="end"
             sideOffset={8}
-            className="w-56 glass border-border shadow-2xl"
+            className="w-56 border-border shadow-xl"
           >
             <div className="px-2 py-2">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50 mb-2 px-2">Account</p>
+              <p className="text-xs font-semibold text-muted-foreground mb-1.5 px-2">Account</p>
               <DropdownMenuItem
                 render={
                   <Link href="/settings?tab=profile" className="rounded-lg flex items-center gap-2" />
@@ -148,7 +148,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
             <DropdownMenuSeparator className="bg-border/50" />
             
             <div className="px-2 py-2">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/50 mb-2 px-2">Appearance</p>
+              <p className="text-xs font-semibold text-muted-foreground mb-1.5 px-2">Appearance</p>
               <DropdownMenuItem 
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                 className="rounded-lg flex items-center justify-between"
@@ -157,7 +157,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
                   {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
                   <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
                 </div>
-                <div className="size-2 rounded-full bg-primary animate-pulse" />
+                <div className="size-2 rounded-full bg-primary" />
               </DropdownMenuItem>
             </div>
 

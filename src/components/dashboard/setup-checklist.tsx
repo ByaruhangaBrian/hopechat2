@@ -99,7 +99,7 @@ export function SetupChecklist() {
   return (
     <section
       aria-labelledby="setup-checklist-title"
-      className="relative overflow-hidden rounded-xl border border-primary/25 bg-gradient-to-br from-primary/[0.07] via-card to-card p-4 shadow-sm"
+      className="relative overflow-hidden rounded-xl border border-border border-l-4 border-l-[var(--sun)] bg-card p-4 sm:p-5"
     >
       <button
         type="button"
@@ -113,10 +113,10 @@ export function SetupChecklist() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
         <div className="lg:w-64 lg:shrink-0">
           <div className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/25">
+            <span className="flex size-8 items-center justify-center rounded-[10px] rounded-bl-[3px] bg-primary text-primary-foreground">
               <Rocket className="size-4" />
             </span>
-            <h2 id="setup-checklist-title" className="text-sm font-bold text-foreground">
+            <h2 id="setup-checklist-title" className="hc-display text-2xl text-foreground">
               Get HopeChat ready
             </h2>
           </div>

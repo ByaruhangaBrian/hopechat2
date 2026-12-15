@@ -30,7 +30,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
     <nav
       aria-label="Main"
-      className="shrink-0 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="shrink-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
         {tabs.map((tab) => {
@@ -43,15 +43,15 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors",
+                  "relative flex h-15 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-primary" />}
+                {isActive && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-[var(--sun)]" />}
                 <span className="relative">
                   <Icon className="size-5" />
                   {badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] font-bold leading-4 text-primary-foreground">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-[var(--sun)] px-1 text-center text-[10px] font-bold leading-4 text-[#0f2a22]">
                       {badge > 99 ? "99+" : badge}
                     </span>
                   )}
@@ -65,7 +65,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <button
             type="button"
             onClick={onOpenMenu}
-            className="flex h-14 w-full flex-col items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            className="flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <Menu className="size-5" />
             More

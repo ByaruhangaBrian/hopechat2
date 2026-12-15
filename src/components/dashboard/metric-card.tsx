@@ -1,55 +1,21 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { animate, motion, useInView, useMotionValue } from 'framer-motion';
+import { animate, useInView, useMotionValue } from 'framer-motion';
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { cn } from '@/lib/utils';
 
 export type MetricTone = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose' | 'primary';
 
-const TONE_STYLES: Record<MetricTone, {
-  iconContainer: string;
-  hoverBorder: string;
-  cornerGlow: string;
-  wash: string;
-}> = {
-  primary: {
-    iconContainer: 'border-primary/20 from-primary/20 to-primary/5 text-primary group-hover:border-primary/40 group-hover:shadow-[0_0_18px_color-mix(in_oklch,var(--primary)_35%,transparent)]',
-    hoverBorder: 'hover:border-primary/40 hover:shadow-primary/10',
-    cornerGlow: 'bg-primary/5 group-hover:bg-primary/15',
-    wash: 'to-primary/5',
-  },
-  emerald: {
-    iconContainer: 'border-emerald-500/25 from-emerald-500/20 to-teal-500/5 text-emerald-500 dark:text-emerald-400 group-hover:border-emerald-500/50 group-hover:shadow-[0_0_20px_rgba(16,185,129,0.35)]',
-    hoverBorder: 'hover:border-emerald-500/40 hover:shadow-emerald-500/10',
-    cornerGlow: 'bg-emerald-500/5 group-hover:bg-emerald-500/15',
-    wash: 'to-emerald-500/5',
-  },
-  sky: {
-    iconContainer: 'border-sky-500/25 from-sky-500/20 to-blue-500/5 text-sky-500 dark:text-sky-400 group-hover:border-sky-500/50 group-hover:shadow-[0_0_20px_rgba(14,165,233,0.35)]',
-    hoverBorder: 'hover:border-sky-500/40 hover:shadow-sky-500/10',
-    cornerGlow: 'bg-sky-500/5 group-hover:bg-sky-500/15',
-    wash: 'to-sky-500/5',
-  },
-  amber: {
-    iconContainer: 'border-amber-500/25 from-amber-500/20 to-orange-500/5 text-amber-500 dark:text-amber-400 group-hover:border-amber-500/50 group-hover:shadow-[0_0_20px_rgba(245,158,11,0.35)]',
-    hoverBorder: 'hover:border-amber-500/40 hover:shadow-amber-500/10',
-    cornerGlow: 'bg-amber-500/5 group-hover:bg-amber-500/15',
-    wash: 'to-amber-500/5',
-  },
-  violet: {
-    iconContainer: 'border-violet-500/25 from-violet-500/20 to-purple-500/5 text-violet-500 dark:text-violet-400 group-hover:border-violet-500/50 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.35)]',
-    hoverBorder: 'hover:border-violet-500/40 hover:shadow-violet-500/10',
-    cornerGlow: 'bg-violet-500/5 group-hover:bg-violet-500/15',
-    wash: 'to-violet-500/5',
-  },
-  rose: {
-    iconContainer: 'border-rose-500/25 from-rose-500/20 to-pink-500/5 text-rose-500 dark:text-rose-400 group-hover:border-rose-500/50 group-hover:shadow-[0_0_20px_rgba(244,63,94,0.35)]',
-    hoverBorder: 'hover:border-rose-500/40 hover:shadow-rose-500/10',
-    cornerGlow: 'bg-rose-500/5 group-hover:bg-rose-500/15',
-    wash: 'to-rose-500/5',
-  },
+/** Marker colour per tone: a small square beside the label, nothing louder. */
+const TONE_MARK: Record<MetricTone, string> = {
+  primary: "bg-primary",
+  emerald: "bg-[var(--chart-1)]",
+  sky: "bg-[var(--chart-2)]",
+  amber: "bg-[var(--chart-3)]",
+  violet: "bg-violet-500",
+  rose: "bg-[var(--chart-4)]",
 };
 
 interface MetricCardProps {
@@ -81,58 +47,28 @@ export function MetricCard({
   subtitle,
   tone = 'primary',
 }: MetricCardProps) {
-  const styles = TONE_STYLES[tone] ?? TONE_STYLES.primary;
+  const mark = TONE_MARK[tone] ?? TONE_MARK.primary;
 
   return (
-    <motion.div
-      whileHover={{ y: -3, scale: 1.01 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className={cn(
-        "group border-border bg-card hairline-top relative overflow-hidden rounded-xl border p-3.5 sm:p-4 transition-colors duration-300 hover:shadow-xl",
-        styles.hoverBorder
-      )}
-    >
+    <div className="relative rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase truncate">
-            {title}
-          </p>
-          <AnimatedNumber value={value} />
-        </div>
-        <div className={cn(
-          "relative flex size-9 shrink-0 items-center justify-center rounded-lg border bg-gradient-to-tr transition-all duration-300",
-          styles.iconContainer
-        )}>
-          <Icon className="size-4.5 transition-transform duration-300 group-hover:scale-110" />
-        </div>
+        <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-muted-foreground">
+          <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", mark)} />
+          <span className="truncate">{title}</span>
+        </p>
+        <Icon className="size-4 shrink-0 text-muted-foreground/70" />
       </div>
-
-      <div className="mt-2">
+      <AnimatedNumber value={value} />
+      <div className="mt-2 min-h-5">
         {delta ? (
           <DeltaRow sign={delta.sign} label={delta.label} />
         ) : subtitle ? (
-          <p className="text-muted-foreground/60 text-xs font-medium truncate">
+          <p className="text-muted-foreground text-xs font-medium truncate">
             {subtitle}
           </p>
         ) : null}
       </div>
-
-      {/* Hover wash + decorative corner glow */}
-      <div
-        aria-hidden
-        className={cn(
-          "absolute inset-0 bg-gradient-to-br from-transparent via-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100",
-          styles.wash
-        )}
-      />
-      <div
-        aria-hidden
-        className={cn(
-          "absolute -top-4 -right-4 size-20 rounded-full blur-2xl transition-colors duration-300",
-          styles.cornerGlow
-        )}
-      />
-    </motion.div>
+    </div>
   );
 }
 
@@ -169,7 +105,7 @@ function AnimatedNumber({ value }: { value: string }) {
   return (
     <span
       ref={ref}
-      className="text-foreground mt-0.5 block text-xl sm:text-2xl font-black tracking-tight tabular-nums"
+      className="hc-numeral text-foreground mt-3 block text-[2.1rem] sm:text-[2.5rem]"
     >
       {display}
     </span>
@@ -212,9 +148,9 @@ function DeltaRow({ sign, label }: { sign: number; label: string }) {
   const isNegative = sign < 0;
 
   const tone = isPositive
-    ? 'text-emerald-500 bg-emerald-500/10'
+    ? 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-400'
     : isNegative
-      ? 'text-rose-500 bg-rose-500/10'
+      ? 'text-rose-700 bg-rose-500/10 dark:text-rose-400'
       : 'text-muted-foreground bg-muted/50';
 
   const Arrow = isPositive ? ArrowUp : isNegative ? ArrowDown : Minus;

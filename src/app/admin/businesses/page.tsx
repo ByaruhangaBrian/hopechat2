@@ -458,11 +458,11 @@ export default function BusinessesPage() {
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-sky-500/40 hover:shadow-xl hover:shadow-sky-500/10">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Businesses</p>
+              <p className="text-xs font-semibold text-muted-foreground">Total Businesses</p>
               <div className="text-2xl font-bold tracking-tight text-foreground mt-2">{businesses.length}</div>
               <p className="text-xs text-muted-foreground/70 mt-1">{activeCount} active tenants</p>
             </div>
-            <div className="flex size-11 items-center justify-center rounded-xl border border-sky-500/25 bg-gradient-to-tr from-sky-500/20 to-blue-500/5 text-sky-500 dark:text-sky-400 group-hover:scale-110 transition-transform duration-300">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-sky-500 dark:text-sky-400 group-hover:scale-110 transition-transform duration-300">
               <Building2 className="size-5" />
             </div>
           </div>
@@ -472,11 +472,11 @@ export default function BusinessesPage() {
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Credits</p>
+              <p className="text-xs font-semibold text-muted-foreground">Total Credits</p>
               <div className="text-2xl font-bold tracking-tight text-foreground mt-2">{totalCredits.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground/70 mt-1">Across all businesses</p>
             </div>
-            <div className="flex size-11 items-center justify-center rounded-xl border border-emerald-500/25 bg-gradient-to-tr from-emerald-500/20 to-teal-500/5 text-emerald-500 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-emerald-500 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-300">
               <Coins className="size-5" />
             </div>
           </div>
@@ -486,11 +486,11 @@ export default function BusinessesPage() {
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Balance</p>
+              <p className="text-xs font-semibold text-muted-foreground">Total Balance</p>
               <div className="text-2xl font-bold tracking-tight text-foreground mt-2">UGX {totalBalance.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground/70 mt-1">Combined UGX balance</p>
             </div>
-            <div className="flex size-11 items-center justify-center rounded-xl border border-amber-500/25 bg-gradient-to-tr from-amber-500/20 to-orange-500/5 text-amber-500 dark:text-amber-400 group-hover:scale-110 transition-transform duration-300">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-amber-500 dark:text-amber-400 group-hover:scale-110 transition-transform duration-300">
               <CreditCard className="size-5" />
             </div>
           </div>
@@ -500,7 +500,7 @@ export default function BusinessesPage() {
         <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/10">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Tiers</p>
+              <p className="text-xs font-semibold text-muted-foreground">Active Tiers</p>
               <div className="flex gap-1.5 flex-wrap mt-2">
                 {tiers.map(t => {
                   const count = businesses.filter(b => b.tier_id === t.id).length;
@@ -512,7 +512,7 @@ export default function BusinessesPage() {
                 })}
               </div>
             </div>
-            <div className="flex size-11 items-center justify-center rounded-xl border border-violet-500/25 bg-gradient-to-tr from-violet-500/20 to-purple-500/5 text-violet-500 dark:text-violet-400 group-hover:scale-110 transition-transform duration-300">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-violet-500 dark:text-violet-400 group-hover:scale-110 transition-transform duration-300">
               <Zap className="size-5" />
             </div>
           </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -7,9 +7,13 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 import { LANDING_ORIGIN } from "@/lib/site";
 
-const inter = Inter({
+// One family for the whole product. Archivo has a width axis: body copy runs
+// at normal width, headlines condense (see .hc-display in globals.css).
+const archivo = Archivo({
   variable: "--font-sans",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
 const SITE_DESCRIPTION =
@@ -72,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full bg-background font-sans">
         <ThemeProvider
           attribute="class"
