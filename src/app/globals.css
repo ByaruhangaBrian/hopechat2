@@ -48,91 +48,142 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ─── App theme: "painted shopfront", shared with the landing page ───
-   Calm sage canvas, white cards and fine borders for the work surface; the
-   sidebar is the painted wall (deep forest green) with sunflower yellow as
-   the active marker. Hex values match the landing tokens (--color-hc-*). */
+/* ─── App theme: "soft bento" (UI UX Pro Max: Bento Box Grid) ───
+   HopeChat's original teal green stays the brand colour. Three matching
+   tile colours join it: coral, amber and lavender. Pages sit on a cool
+   grey canvas with white, generously rounded cards and soft shadows.
+   Contrast: white on --primary 4.9:1, white on green tile 6.4:1, white on
+   lavender tile 5.5:1, ink on coral 6.8:1, ink on amber 8.8:1. */
 :root {
-  --background: #f5f7f4;
-  --foreground: #0f2a22;
+  --background: #eef0f5;
+  --foreground: #1c2333;
   --card: #ffffff;
-  --card-foreground: #0f2a22;
+  --card-foreground: #1c2333;
   --popover: #ffffff;
-  --popover-foreground: #0f2a22;
-  --primary: #13724b;
+  --popover-foreground: #1c2333;
+  --primary: #00806a;
   --primary-foreground: #ffffff;
-  --secondary: #e8efe7;
-  --secondary-foreground: #0f2a22;
-  --muted: #edf2ec;
-  --muted-foreground: #52685e;
-  --accent: #e8efe7;
-  --accent-foreground: #0f2a22;
-  --destructive: #c8372d;
-  --border: #dbe4da;
-  --input: #cfdacd;
-  --ring: #13724b;
-  --radius: 0.75rem;
-  --sun: #f4c430;
+  --secondary: #f3f4f8;
+  --secondary-foreground: #1c2333;
+  --muted: #f3f4f8;
+  --muted-foreground: #5b6478;
+  --accent: #e6f3f0;
+  --accent-foreground: #0b4f42;
+  --destructive: #d64545;
+  --border: #e3e6ee;
+  --input: #d5d9e3;
+  --ring: #00806a;
+  --radius: 1rem;
+  --sun: #fbc66e;
 
-  --chart-1: #13724b;
-  --chart-2: #2f6fd6;
-  --chart-3: #d9a514;
-  --chart-4: #b4532a;
-  --chart-5: #6b7f75;
+  /* Tile palette */
+  --tile-green: #0f6b5a;
+  --tile-green-ink: #ffffff;
+  --tile-coral: #f28b6b;
+  --tile-coral-ink: #3a1408;
+  --tile-amber: #fbc66e;
+  --tile-amber-ink: #3d2a04;
+  --tile-lavender: #5f63a8;
+  --tile-lavender-ink: #ffffff;
 
-  /* The painted wall */
-  --sidebar: #0f4d3a;
-  --sidebar-foreground: #eef5f0;
-  --sidebar-primary: #f4c430;
-  --sidebar-primary-foreground: #0f2a22;
-  --sidebar-accent: #185a46;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1d5c48;
-  --sidebar-ring: #f4c430;
+  --chart-1: #00806a;
+  --chart-2: #7d81c7;
+  --chart-3: #f5b44a;
+  --chart-4: #f28b6b;
+  --chart-5: #9aa3b5;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3b4456;
+  --sidebar-primary: #00806a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f3f0;
+  --sidebar-accent-foreground: #0b4f42;
+  --sidebar-border: #e3e6ee;
+  --sidebar-ring: #00806a;
 }
 
 .dark {
-  --background: #0b1612;
-  --foreground: #e6efe9;
-  --card: #11201a;
-  --card-foreground: #e6efe9;
-  --popover: #11201a;
-  --popover-foreground: #e6efe9;
-  --primary: #3fbf85;
-  --primary-foreground: #06150e;
-  --secondary: #172b23;
-  --secondary-foreground: #e6efe9;
-  --muted: #152821;
-  --muted-foreground: #93a99d;
-  --accent: #1a2f26;
-  --accent-foreground: #e6efe9;
-  --destructive: #e5534b;
-  --border: #1f352c;
-  --input: #264035;
-  --ring: #3fbf85;
+  --background: #0e1218;
+  --foreground: #e6e9f0;
+  --card: #161b24;
+  --card-foreground: #e6e9f0;
+  --popover: #161b24;
+  --popover-foreground: #e6e9f0;
+  --primary: #2bb394;
+  --primary-foreground: #04201a;
+  --secondary: #1e2430;
+  --secondary-foreground: #e6e9f0;
+  --muted: #1e2430;
+  --muted-foreground: #9aa3b5;
+  --accent: #12302a;
+  --accent-foreground: #b5ebdd;
+  --destructive: #f07171;
+  --border: #252c39;
+  --input: #2f3747;
+  --ring: #2bb394;
 
-  --chart-1: #3fbf85;
-  --chart-2: #6ea0f0;
-  --chart-3: #f4c430;
-  --chart-4: #e0855a;
-  --chart-5: #8fa59a;
+  --tile-green: #11695a;
+  --tile-coral: #e98263;
+  --tile-amber: #f2bc62;
+  --tile-lavender: #5b5fa3;
 
-  --sidebar: #0d3328;
-  --sidebar-foreground: #e9f2ec;
-  --sidebar-primary: #f4c430;
-  --sidebar-primary-foreground: #0f2a22;
-  --sidebar-accent: #154536;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1a4537;
-  --sidebar-ring: #f4c430;
+  --chart-1: #2bb394;
+  --chart-2: #9a9de0;
+  --chart-3: #f5c060;
+  --chart-4: #f29a7d;
+  --chart-5: #7c8699;
+
+  --sidebar: #131821;
+  --sidebar-foreground: #c3c9d6;
+  --sidebar-primary: #2bb394;
+  --sidebar-primary-foreground: #04201a;
+  --sidebar-accent: #12302a;
+  --sidebar-accent-foreground: #d4f5ec;
+  --sidebar-border: #232a36;
+  --sidebar-ring: #2bb394;
 }
 
-/* The super-admin control plane paints its wall in ink instead of green,
-   so it is never mistaken for a tenant workspace. */
+/* The super-admin control plane uses a deep lavender-ink rail in both
+   themes, so it is never mistaken for a tenant workspace. */
 .admin-plane {
-  --sidebar: #13201b;
-  --sidebar-accent: #22322b;
-  --sidebar-border: #2a3a33;
+  --sidebar: #1f2240;
+  --sidebar-foreground: #c9cbe6;
+  --sidebar-primary: #fbc66e;
+  --sidebar-primary-foreground: #3d2a04;
+  --sidebar-accent: #2d3158;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2d3158;
+  --sidebar-ring: #fbc66e;
+}
+
+@theme inline {
+  --color-tile-green: var(--tile-green);
+  --color-tile-green-ink: var(--tile-green-ink);
+  --color-tile-coral: var(--tile-coral);
+  --color-tile-coral-ink: var(--tile-coral-ink);
+  --color-tile-amber: var(--tile-amber);
+  --color-tile-amber-ink: var(--tile-amber-ink);
+  --color-tile-lavender: var(--tile-lavender);
+  --color-tile-lavender-ink: var(--tile-lavender-ink);
+}
+
+/* Product headings: Plus Jakarta Sans, tight and friendly. */
+.app-title {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Bento card: white, rounded, soft lift. */
+.bento {
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(28 35 51 / 0.04), 0 4px 16px -6px rgb(28 35 51 / 0.08);
+}
+.dark .bento {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 /* Landing page: light-only, with its own (original) token values. */
@@ -415,8 +466,12 @@
   --color-hc-line: #d5e0d6;
 }
 
+.landing-light {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
 .hc-display {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   font-stretch: 64%;
   font-variation-settings: "wdth" 64;
   font-weight: 800;
@@ -426,7 +481,7 @@
 }
 
 .hc-numeral {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   font-stretch: 62%;
   font-variation-settings: "wdth" 62;
   font-weight: 800;

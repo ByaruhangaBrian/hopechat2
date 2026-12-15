@@ -47,11 +47,11 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {isActive && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-[var(--sun)]" />}
+                {isActive && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-primary" />}
                 <span className="relative">
                   <Icon className="size-5" />
                   {badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-[var(--sun)] px-1 text-center text-[10px] font-bold leading-4 text-[#0f2a22]">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-tile-coral px-1 text-center text-[10px] font-bold leading-4 text-tile-coral-ink">
                       {badge > 99 ? "99+" : badge}
                     </span>
                   )}

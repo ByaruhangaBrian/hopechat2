@@ -245,16 +245,16 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
       >
         {/* Logo row */}
         <div className={cn(
-          "flex h-14 shrink-0 flex-col justify-center border-b border-sidebar-border px-3.5 transition-all duration-300",
+          "flex h-16 shrink-0 flex-col justify-center px-4 transition-all duration-300",
           isCollapsed && "items-center px-0"
         )}>
           <div className="flex items-center gap-2.5">
-            <Link href="/dashboard" className="flex size-8 shrink-0 items-center justify-center rounded-[10px] rounded-bl-[3px] bg-sidebar-primary text-sidebar-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar">
+            <Link href="/dashboard" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar">
               <MessageSquare className="size-4" strokeWidth={2.4} />
             </Link>
             {!isCollapsed && (
               <div className="min-w-0 flex-1">
-                <span className="hc-display block truncate text-xl leading-none text-white">
+                <span className="app-title block truncate text-[17px] leading-none text-sidebar-accent-foreground">
                   HopeChat
                 </span>
                 <span className="mt-0.5 block truncate text-[11px] font-medium text-sidebar-foreground/60 leading-tight">
@@ -266,7 +266,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white lg:hidden"
+                className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -294,7 +294,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         )}
 
         {/* Main navigation */}
-        <nav className="flex-1 space-y-0.5 overflow-y-auto scrollbar-hide px-2 py-1.5">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto scrollbar-hide px-3 py-2">
           {groupedNav.map(({ group, items }) => (
             <div key={group} className="pb-1.5">
               {group !== "Overview" &&
@@ -413,7 +413,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 </Avatar>
                 {!isCollapsed && (
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-white leading-tight">
+                    <p className="truncate text-xs font-semibold text-sidebar-accent-foreground leading-tight">
                       {profile?.full_name ?? "User"}
                     </p>
                     <p className="truncate text-[11px] capitalize text-sidebar-foreground/55 leading-tight">
@@ -473,7 +473,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           {/* Collapse toggle (Desktop only) */}
           <button
             onClick={toggleCollapse}
-            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
+            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:flex"
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}
@@ -501,28 +501,25 @@ function NavLink({ href, label, icon: Icon, isActive, isCollapsed, badge }: NavL
       aria-current={isActive ? "page" : undefined}
       aria-label={isCollapsed ? label : undefined}
       className={cn(
-        "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+        "group relative flex items-center gap-2.5 rounded-full px-3.5 py-2.5 text-[14px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive
-          ? "bg-sidebar-accent font-semibold text-white"
-          : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-white",
+          ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-sm"
+          : "font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
         isCollapsed && "justify-center px-0",
       )}
     >
-      {isActive && !isCollapsed && (
-        <span className="absolute -left-2 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary" />
-      )}
       <Icon
         className={cn(
           "size-4 shrink-0 transition-colors",
-          isActive ? "text-sidebar-primary" : "text-sidebar-foreground/60 group-hover:text-white",
+          isActive ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/60 group-hover:text-sidebar-accent-foreground",
         )}
       />
       {!isCollapsed && <span className="flex-1 truncate leading-none tracking-tight">{label}</span>}
       {badge !== undefined && badge > 0 && (
         isCollapsed ? (
-          <span className="absolute right-2 top-1 size-2 rounded-full bg-sidebar-primary ring-2 ring-sidebar" />
+          <span className="absolute right-2 top-1 size-2 rounded-full bg-tile-coral ring-2 ring-sidebar" />
         ) : (
-          <span className="min-w-5 rounded-full bg-sidebar-primary px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-sidebar-primary-foreground tabular-nums">
+          <span className="min-w-5 rounded-full bg-tile-coral px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-tile-coral-ink tabular-nums">
             {badge > 99 ? "99+" : badge}
           </span>
         )

@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        <h1 className="hc-display text-[2rem] sm:text-[2.4rem] text-foreground">{title}</h1>
+        <h1 className="app-title text-2xl sm:text-[1.75rem] text-foreground">{title}</h1>
         {description && <p className="mt-1.5 max-w-[70ch] text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -51,14 +51,14 @@ export function EmptyPanel({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-[1.25rem] border border-dashed border-input bg-card px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-[14px] rounded-bl-[4px] bg-primary text-primary-foreground">
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
         <Icon className="size-5" />
       </div>
-      <p className="hc-display mt-4 text-2xl text-foreground">{title}</p>
+      <p className="app-title mt-4 text-lg text-foreground">{title}</p>
       {description && <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {steps && steps.length > 0 && (
         <ol className="mt-4 grid w-full max-w-md gap-2 text-left sm:grid-cols-3">

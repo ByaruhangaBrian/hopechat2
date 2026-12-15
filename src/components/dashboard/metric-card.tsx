@@ -6,16 +6,18 @@ import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { cn } from '@/lib/utils';
 
-export type MetricTone = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose' | 'primary';
+export type MetricTone = 'emerald' | 'coral' | 'amber' | 'lavender' | 'sky' | 'violet' | 'rose' | 'primary';
 
-/** Marker colour per tone: a small square beside the label, nothing louder. */
-const TONE_MARK: Record<MetricTone, string> = {
-  primary: "bg-primary",
-  emerald: "bg-[var(--chart-1)]",
-  sky: "bg-[var(--chart-2)]",
-  amber: "bg-[var(--chart-3)]",
-  violet: "bg-violet-500",
-  rose: "bg-[var(--chart-4)]",
+/** Filled tile per tone (soft bento palette). Ink colours keep 4.5:1+. */
+const TONE_TILE: Record<MetricTone, { tile: string; ink: string; chip: string }> = {
+  primary: { tile: "bg-tile-green", ink: "text-tile-green-ink", chip: "bg-white/15" },
+  emerald: { tile: "bg-tile-green", ink: "text-tile-green-ink", chip: "bg-white/15" },
+  coral: { tile: "bg-tile-coral", ink: "text-tile-coral-ink", chip: "bg-black/10" },
+  rose: { tile: "bg-tile-coral", ink: "text-tile-coral-ink", chip: "bg-black/10" },
+  amber: { tile: "bg-tile-amber", ink: "text-tile-amber-ink", chip: "bg-black/10" },
+  lavender: { tile: "bg-tile-lavender", ink: "text-tile-lavender-ink", chip: "bg-white/15" },
+  violet: { tile: "bg-tile-lavender", ink: "text-tile-lavender-ink", chip: "bg-white/15" },
+  sky: { tile: "bg-tile-lavender", ink: "text-tile-lavender-ink", chip: "bg-white/15" },
 };
 
 interface MetricCardProps {
@@ -47,25 +49,30 @@ export function MetricCard({
   subtitle,
   tone = 'primary',
 }: MetricCardProps) {
-  const mark = TONE_MARK[tone] ?? TONE_MARK.primary;
+  const t = TONE_TILE[tone] ?? TONE_TILE.primary;
 
   return (
-    <div className="relative rounded-xl border border-border bg-card p-4 sm:p-5">
+    <div
+      className={cn(
+        "relative flex min-h-[9.5rem] flex-col overflow-hidden rounded-[1.25rem] p-4 shadow-[0_8px_24px_-12px_rgb(28_35_51/0.35)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:p-5",
+        t.tile,
+        t.ink,
+      )}
+    >
+      {/* Decorative rings, echoing the reference tiles */}
+      <span aria-hidden className="pointer-events-none absolute -right-6 -bottom-8 size-28 rounded-full border-[10px] border-current opacity-[0.08]" />
       <div className="flex items-start justify-between gap-2">
-        <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-muted-foreground">
-          <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", mark)} />
-          <span className="truncate">{title}</span>
-        </p>
-        <Icon className="size-4 shrink-0 text-muted-foreground/70" />
+        <span aria-hidden className={cn("flex size-9 items-center justify-center rounded-full", t.chip)}>
+          <Icon className="size-4" />
+        </span>
       </div>
       <AnimatedNumber value={value} />
-      <div className="mt-2 min-h-5">
+      <p className="mt-1 truncate text-[13px] font-semibold opacity-90">{title}</p>
+      <div className="mt-2 min-h-6">
         {delta ? (
-          <DeltaRow sign={delta.sign} label={delta.label} />
+          <DeltaRow sign={delta.sign} label={delta.label} chip={t.chip} />
         ) : subtitle ? (
-          <p className="text-muted-foreground text-xs font-medium truncate">
-            {subtitle}
-          </p>
+          <p className="truncate text-xs font-medium opacity-80">{subtitle}</p>
         ) : null}
       </div>
     </div>
@@ -105,7 +112,7 @@ function AnimatedNumber({ value }: { value: string }) {
   return (
     <span
       ref={ref}
-      className="hc-numeral text-foreground mt-3 block text-[2.1rem] sm:text-[2.5rem]"
+      className="app-title mt-auto block pt-4 text-[1.75rem] tabular-nums sm:text-[2rem]"
     >
       {display}
     </span>
@@ -143,27 +150,18 @@ function formatDisplayNumber(v: number, parsed: ParsedDisplay): string {
   return `${parsed.prefix}${body}${parsed.suffix}`;
 }
 
-function DeltaRow({ sign, label }: { sign: number; label: string }) {
-  const isPositive = sign > 0;
-  const isNegative = sign < 0;
-
-  const tone = isPositive
-    ? 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-400'
-    : isNegative
-      ? 'text-rose-700 bg-rose-500/10 dark:text-rose-400'
-      : 'text-muted-foreground bg-muted/50';
-
-  const Arrow = isPositive ? ArrowUp : isNegative ? ArrowDown : Minus;
-
+function DeltaRow({ sign, label, chip }: { sign: number; label: string; chip: string }) {
+  const Arrow = sign > 0 ? ArrowUp : sign < 0 ? ArrowDown : Minus;
   return (
     <div
+      title={label}
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold',
-        tone
+        'inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold',
+        chip
       )}
     >
-      <Arrow className="size-3" aria-hidden />
-      <span className="tabular-nums">{label}</span>
+      <Arrow className="size-3 shrink-0" aria-hidden />
+      <span className="truncate tabular-nums">{label}</span>
     </div>
   );
 }

@@ -13,9 +13,9 @@ interface PipelineDonutProps {
 
 export function PipelineDonut({ data, loading }: PipelineDonutProps) {
   return (
-    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
-      <header className="border-border/70 bg-muted/20 border-b px-4 py-2.5">
-        <h2 className="text-foreground text-[15px] font-semibold">
+    <section className="bento relative flex h-full flex-col overflow-hidden">
+      <header className="px-5 pt-4 pb-2">
+        <h2 className="app-title text-foreground text-base">
           Pipeline Value
         </h2>
         <p className="text-muted-foreground/60 mt-0.5 text-xs">

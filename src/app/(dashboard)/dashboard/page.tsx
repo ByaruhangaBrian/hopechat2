@@ -173,7 +173,7 @@ export default function DashboardPage() {
           className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <h2 className="hc-display text-foreground text-[2.1rem] sm:text-[2.6rem]">
+            <h2 className="app-title text-foreground text-2xl sm:text-[1.75rem]">
               {greeting()}
               {profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
             </h2>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
             {profile?.business?.credits_remaining !== undefined && (
-              <div className="flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--sun)] px-3 text-xs font-bold text-[#0f2a22]">
+              <div className="flex h-9 items-center gap-1.5 rounded-full bg-tile-amber px-3.5 text-xs font-bold text-tile-amber-ink">
                 <Coins className="h-3.5 w-3.5" />
                 <span>
                   {profile.business.credits_remaining.toLocaleString()} Credits
@@ -200,7 +200,7 @@ export default function DashboardPage() {
         </motion.div>
 
         {profile?.business?.status === 'trialing' && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs text-primary shadow-sm">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-accent px-4 py-2.5 text-xs text-accent-foreground">
             <span>
               <span className="inline-flex items-center gap-1 font-semibold">
                 <Clock className="h-3.5 w-3.5" />
@@ -210,7 +210,7 @@ export default function DashboardPage() {
             </span>
             <button
               onClick={() => router.push('/settings?tab=billing')}
-              className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               View Plans
             </button>
@@ -218,7 +218,7 @@ export default function DashboardPage() {
         )}
 
         {profile?.business?.status === 'canceled' && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs text-red-600 shadow-sm dark:text-red-400">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-600 shadow-sm dark:text-red-400">
             <span>
               <span className="inline-flex items-center gap-1 font-semibold">
                 <XCircle className="h-3.5 w-3.5" />
@@ -228,7 +228,7 @@ export default function DashboardPage() {
             </span>
             <button
               onClick={() => router.push('/settings?tab=billing')}
-              className="shrink-0 rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+              className="shrink-0 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-700"
             >
               Reactivate
             </button>
@@ -236,7 +236,7 @@ export default function DashboardPage() {
         )}
 
         {profile?.business?.status === 'past_due' && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-600 shadow-sm dark:text-amber-400">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-600 shadow-sm dark:text-amber-400">
             <span>
               <span className="inline-flex items-center gap-1 font-semibold">
                 <AlertTriangle className="h-3.5 w-3.5" />
@@ -246,7 +246,7 @@ export default function DashboardPage() {
             </span>
             <button
               onClick={() => router.push('/settings?tab=billing')}
-              className="shrink-0 rounded-md bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
+              className="shrink-0 rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
             >
               Update Billing
             </button>
@@ -279,7 +279,7 @@ export default function DashboardPage() {
                 title="New Contacts Today"
                 value={metrics.newContactsToday.current.toLocaleString()}
                 icon={UserPlus}
-                tone="sky"
+                tone="coral"
                 delta={{
                   sign:
                     metrics.newContactsToday.current -
@@ -302,7 +302,7 @@ export default function DashboardPage() {
                 title="Messages Sent Today"
                 value={metrics.messagesSentToday.current.toLocaleString()}
                 icon={Send}
-                tone="violet"
+                tone="lavender"
                 delta={{
                   sign:
                     metrics.messagesSentToday.current -

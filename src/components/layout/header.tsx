@@ -41,7 +41,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 backdrop-blur-md px-3.5 lg:px-6 sticky top-0 z-30">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 bg-background/85 backdrop-blur-md px-3.5 lg:px-6 sticky top-0 z-30">
       <div className="flex min-w-0 items-center gap-3">
         {/* Hamburger — mobile only */}
         <button
@@ -69,7 +69,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               ))}
             </nav>
           )}
-          <h1 className="hc-display truncate text-[1.45rem] sm:text-[1.7rem] leading-none text-foreground">
+          <h1 className="app-title truncate text-lg sm:text-xl leading-tight text-foreground">
             {title}
           </h1>
         </div>
@@ -80,17 +80,17 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         <button
           type="button"
           onClick={openCommandPalette}
-          className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex lg:w-72"
+          className="hidden h-10 w-56 cursor-pointer items-center gap-2 rounded-full bg-card px-4 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgb(28_35_51/0.05),0_4px_14px_-6px_rgb(28_35_51/0.1)] transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex lg:w-72"
         >
           <Search className="size-3.5 shrink-0" />
           <span className="flex-1 truncate text-left">Search or jump to…</span>
-          <kbd className="rounded border border-border bg-muted px-1.5 py-px text-[11px] font-semibold">Ctrl K</kbd>
+          <kbd className="rounded-full border border-border bg-muted px-2 py-px text-[11px] font-semibold">Ctrl K</kbd>
         </button>
         <button
           type="button"
           onClick={openCommandPalette}
           aria-label="Search"
-          className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+          className="flex size-10 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground md:hidden"
         >
           <Search className="size-4" />
         </button>
@@ -100,7 +100,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="flex items-center gap-2.5 rounded-lg p-1 transition-colors duration-150 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+            className="flex items-center gap-2.5 rounded-full bg-card p-1 pr-1 shadow-sm transition-colors sm:pr-3 duration-150 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
             aria-label="Open account menu"
           >
             <Avatar className="size-8 ring-1 ring-border">

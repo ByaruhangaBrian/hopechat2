@@ -188,19 +188,19 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       {/* Top Header Banner */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="flex items-center gap-1.5 rounded-md bg-[var(--sun)] px-2 py-0.5 text-xs font-bold text-[#0f2a22]">
+            <span className="flex items-center gap-1.5 rounded-full bg-tile-amber px-2.5 py-0.5 text-xs font-bold text-tile-amber-ink">
               <ShieldCheck className="size-3" />
               Root Control Plane
             </span>
-            <span className="flex items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary">
+            <span className="flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
               <span className="size-1.5 rounded-full bg-primary" />
               Live Telemetry
             </span>
           </div>
-          <h2 className="hc-display mt-2 text-[2.2rem] text-foreground sm:text-[2.8rem]">
+          <h2 className="app-title mt-2 text-2xl text-foreground sm:text-[1.75rem]">
             Platform at a glance
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -211,14 +211,14 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/health"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-card px-4 shadow-sm text-[13px] font-semibold text-foreground transition-colors hover:bg-accent"
           >
             <Server className="size-3.5 text-primary" />
             Infrastructure Status
           </Link>
           <Link
             href="/admin/businesses"
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Building2 className="size-3.5" />
             Manage Tenants
@@ -228,35 +228,31 @@ export default function AdminDashboard() {
 
       {/* KPI Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => (
+        {cards.map((card, i) => {
+          const tile = ADMIN_TILES[i % ADMIN_TILES.length];
+          return (
           <div
             key={card.title}
-            className="relative overflow-hidden rounded-xl border border-border bg-card p-5"
+            className={`relative flex min-h-[9.5rem] flex-col overflow-hidden rounded-[1.25rem] p-5 shadow-[0_8px_24px_-12px_rgb(28_35_51/0.35)] ${tile.tile}`}
           >
+            <span aria-hidden className="pointer-events-none absolute -right-6 -bottom-8 size-28 rounded-full border-[10px] border-current opacity-[0.08]" />
             <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">
-                  {card.title}
-                </p>
-                <div className="hc-numeral text-[2.4rem] text-foreground mt-3">
-                  {loading ? (
-                    <div className="h-8 w-20 animate-pulse rounded bg-muted/60" />
-                  ) : (
-                    card.value
-                  )}
-                </div>
-              </div>
-              <div className="flex size-8 items-center justify-center text-muted-foreground/70">
+              <span aria-hidden className={`flex size-9 items-center justify-center rounded-full ${tile.chip}`}>
                 <card.icon className="size-4" />
-              </div>
+              </span>
             </div>
-
-            <p className="mt-3 text-xs text-muted-foreground">
-              {card.description}
-            </p>
-
+            <div className="app-title mt-auto pt-4 text-[2rem] tabular-nums">
+              {loading ? (
+                <div className={`h-8 w-20 animate-pulse rounded-full ${tile.chip}`} />
+              ) : (
+                card.value
+              )}
+            </div>
+            <p className="mt-1 text-[13px] font-semibold opacity-90">{card.title}</p>
+            <p className="mt-0.5 text-xs opacity-80">{card.description}</p>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* 2-Column Section: Recent Businesses + Quick Actions & Health */}
@@ -485,3 +481,11 @@ function AttentionRow({
     </Link>
   );
 }
+
+/** Filled KPI tiles in the soft bento palette (same as the business dashboard). */
+const ADMIN_TILES = [
+  { tile: "bg-tile-green text-tile-green-ink", chip: "bg-white/15" },
+  { tile: "bg-tile-coral text-tile-coral-ink", chip: "bg-black/10" },
+  { tile: "bg-tile-amber text-tile-amber-ink", chip: "bg-black/10" },
+  { tile: "bg-tile-lavender text-tile-lavender-ink", chip: "bg-white/15" },
+];

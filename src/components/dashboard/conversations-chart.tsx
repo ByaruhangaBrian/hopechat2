@@ -49,26 +49,26 @@ export function ConversationsChart({
   }, [data]);
 
   return (
-    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
-      <header className="border-border/70 bg-muted/20 flex items-center justify-between border-b px-4 py-2.5">
+    <section className="bento relative flex h-full flex-col overflow-hidden">
+      <header className="flex items-center justify-between px-5 pt-4 pb-2">
         <div>
-          <h2 className="text-foreground text-[15px] font-semibold">
+          <h2 className="app-title text-foreground text-base">
             Conversations Over Time
           </h2>
           <p className="text-muted-foreground/60 mt-0.5 text-xs">
             Daily message volume by direction
           </p>
         </div>
-        <div className="border-border/60 bg-muted/50 flex items-center gap-1 rounded-lg border p-0.5">
+        <div className="bg-muted flex items-center gap-1 rounded-full p-1">
           {[7, 30, 90].map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => onRangeChange(r as RangeDays)}
               className={cn(
-                'rounded-md px-2 py-0.5 text-xs font-medium transition-colors',
+                'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                 range === r
-                  ? 'bg-background text-foreground ring-border/60 shadow-sm ring-1'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >

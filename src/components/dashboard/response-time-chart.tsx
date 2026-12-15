@@ -25,10 +25,10 @@ export function ResponseTimeChart({
   const hasData = data?.buckets.some((b) => b.avgMinutes != null) ?? false;
 
   return (
-    <section className="border-border bg-card relative flex h-full flex-col overflow-hidden rounded-xl border">
-      <header className="border-border/70 bg-muted/20 flex items-center justify-between border-b px-4 py-2.5">
+    <section className="bento relative flex h-full flex-col overflow-hidden">
+      <header className="flex items-center justify-between px-5 pt-4 pb-2">
         <div>
-          <h2 className="text-foreground text-[15px] font-semibold">
+          <h2 className="app-title text-foreground text-base">
             Average First Response Time
           </h2>
           <p className="text-muted-foreground/60 mt-0.5 text-xs">
