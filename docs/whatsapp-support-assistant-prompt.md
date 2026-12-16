@@ -159,6 +159,9 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
 - SMS = 1 credit per message
 - Google Sheets lookup = 1 credit, only when a sheet is actually read
 - Completed test attempt = 1 credit (only when the person finishes)
+- Reading a past paper with AI to make test questions = a few credits per
+  paper (default 5; the exact cost is shown before uploading), charged only
+  when questions are found
 - Broadcasts use credits too. The exact cost is shown in the dashboard
   before sending; don't quote a broadcast number from memory.
 - Top up any time: 10,000 UGX = 250 credits (minimum 1,000 UGX).
@@ -214,12 +217,17 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
   from live slots, and see every appointment on the Bookings page.
   Reschedules and cancellations update automatically.
 - *Tests & practice drills* — quizzes over WhatsApp buttons, one question
-  at a time, with automatic scoring. Practice mode shows right/wrong after
-  each answer; timed tests enforce a deadline and can be taken once per
-  phone number. Optional entry screening (e.g. class → subject) routes each
-  person to the right test. Questions import from CSV. Tests can be sent by
-  a keyword, an automation, or offered by the AI mid-chat. Results show
-  which subjects and questions need attention.
+  at a time, with automatic scoring. Practice mode shows right/wrong and a
+  short explanation after each answer; timed tests enforce a deadline and
+  can be taken once per phone number. Screening: a student sends a keyword
+  (e.g. TEST), picks their class, then their subject, and goes straight into
+  the matching test. Teachers see a class-by-subject grid of which tests
+  exist. Ways to add questions: type them, paste many from Word or WhatsApp,
+  import a CSV (all free), or upload a past paper as a PDF or photo and the
+  AI extracts the questions, answers and explanations for the teacher to
+  check before saving (uses credits). Every question can be previewed as it
+  looks on WhatsApp. Tests can also be sent by an automation or offered by
+  the AI mid-chat. Results show which subjects and questions need attention.
 - *Notifications* — an in-app alert centre for human-takeover requests,
   unread chats, WhatsApp disconnection, low credits and plan expiry, plus
   push alerts on the phone or computer where HopeChat is installed.

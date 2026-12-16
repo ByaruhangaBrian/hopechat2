@@ -72,6 +72,7 @@ export default function AdminSettingsPage() {
     sms_per_message: { credits: 1, label: "SMS Message" },
     test_attempt: { credits: 1, label: "Test Attempt" },
     spreadsheet_lookup: { credits: 1, label: "Google Sheets Lookup" },
+    question_extraction: { credits: 5, label: "Past Paper Question Extraction" },
     credit_ugx_rate: 40,
   });
   const [smsSettings, setSmsSettings] = useState({
@@ -147,6 +148,7 @@ export default function AdminSettingsPage() {
           sms_per_message: cc.value.sms_per_message ?? { credits: 1, label: "SMS Message" },
           test_attempt: cc.value.test_attempt ?? { credits: 1, label: "Test Attempt" },
           spreadsheet_lookup: cc.value.spreadsheet_lookup ?? { credits: 1, label: "Google Sheets Lookup" },
+          question_extraction: cc.value.question_extraction ?? { credits: 5, label: "Past Paper Question Extraction" },
           credit_ugx_rate: cc.value.credit_ugx_rate ?? 40,
         });
       }
@@ -1151,6 +1153,31 @@ export default function AdminSettingsPage() {
                     </div>
                     <p className="text-[11px] text-muted-foreground/60">
                       per Google Sheets data lookup (AI query or automation step)
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-muted-foreground text-xs">
+                      {creditCosts.question_extraction.label}
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        type="number"
+                        min={0}
+                        value={creditCosts.question_extraction.credits}
+                        onChange={(e) =>
+                          setCreditCosts((prev) => ({
+                            ...prev,
+                            question_extraction: { ...prev.question_extraction, credits: Number(e.target.value) },
+                          }))
+                        }
+                        className="bg-muted border-border text-foreground font-semibold text-lg pr-12"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                        credits
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground/60">
+                      per past paper the AI reads to extract test questions
                     </p>
                   </div>
                 </div>

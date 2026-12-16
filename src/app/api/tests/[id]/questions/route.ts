@@ -50,6 +50,8 @@ export async function POST(
         correct_answer: q.correct_answer ? String(q.correct_answer).trim() : null,
         points: typeof q.points === 'number' ? q.points : 1,
         position: nextPos++,
+        // Only sent when filled, so saving still works before migration 072.
+        ...(String(q.explanation ?? '').trim() ? { explanation: String(q.explanation).trim().slice(0, 600) } : {}),
       })
     }
 

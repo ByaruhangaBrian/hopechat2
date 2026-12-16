@@ -42,7 +42,7 @@ interface Transaction {
 
 interface CreditUsageLog {
   id: string;
-  action: 'ai_chat' | 'interactive_form' | 'bulk_broadcast' | 'sms' | 'test_attempt' | 'spreadsheet_lookup';
+  action: 'ai_chat' | 'interactive_form' | 'bulk_broadcast' | 'sms' | 'test_attempt' | 'spreadsheet_lookup' | 'question_extraction';
   credits_used: number;
   description: string | null;
   reference_id: string | null;
@@ -66,6 +66,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string }> = {
   sms: { label: 'SMS Broadcast', color: 'text-emerald-500' },
   test_attempt: { label: 'Test Attempt', color: 'text-amber-500' },
   spreadsheet_lookup: { label: 'Google Sheets Lookup', color: 'text-green-600' },
+  question_extraction: { label: 'Past Paper Extraction', color: 'text-rose-500' },
 };
 
 export function BillingPlan() {

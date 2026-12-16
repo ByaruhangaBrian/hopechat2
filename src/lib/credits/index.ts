@@ -21,6 +21,7 @@ export type CreditAction =
   | 'sms'
   | 'test_attempt'
   | 'spreadsheet_lookup'
+  | 'question_extraction'
 
 export interface CreditCostEntry {
   credits: number
@@ -37,6 +38,8 @@ export interface CreditCosts {
   test_attempt: CreditCostEntry
   /** Cost per Google Sheets API lookup (AI tool or lookup_spreadsheet step). */
   spreadsheet_lookup: CreditCostEntry
+  /** Cost per past paper the AI reads to extract test questions. */
+  question_extraction: CreditCostEntry
   credit_ugx_rate: number
 }
 
@@ -47,6 +50,7 @@ const DEFAULT_COSTS: CreditCosts = {
   sms_per_message: { credits: 1, label: 'SMS Message' },
   test_attempt: { credits: 1, label: 'Test Attempt' },
   spreadsheet_lookup: { credits: 1, label: 'Google Sheets Lookup' },
+  question_extraction: { credits: 5, label: 'Past Paper Question Extraction' },
   credit_ugx_rate: 40,
 }
 
@@ -72,6 +76,7 @@ export async function getCreditCosts(): Promise<CreditCosts> {
     sms_per_message: v.sms_per_message ?? DEFAULT_COSTS.sms_per_message,
     test_attempt: v.test_attempt ?? DEFAULT_COSTS.test_attempt,
     spreadsheet_lookup: v.spreadsheet_lookup ?? DEFAULT_COSTS.spreadsheet_lookup,
+    question_extraction: v.question_extraction ?? DEFAULT_COSTS.question_extraction,
     credit_ugx_rate: v.credit_ugx_rate ?? DEFAULT_COSTS.credit_ugx_rate,
   }
 }

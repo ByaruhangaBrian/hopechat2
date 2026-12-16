@@ -28,7 +28,7 @@ export interface GeminiCallOptions {
   tools?: ReadonlyArray<'search_business_data' | 'start_test'>
 }
 
-async function getGlobalGeminiKey(): Promise<string> {
+export async function getGlobalGeminiKey(): Promise<string> {
   try {
     const { data } = await supabaseAdmin()
       .from('system_settings')

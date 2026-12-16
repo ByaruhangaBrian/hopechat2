@@ -429,6 +429,8 @@ export interface TestQuestion {
   correct_answer?: string | null;
   points: number;
   position: number;
+  /** optional note shown after answering in practice mode */
+  explanation?: string | null;
   created_at?: string;
 }
 

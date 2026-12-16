@@ -42,6 +42,10 @@ export async function PATCH(
     if ('correct_answer' in body) updates.correct_answer = body.correct_answer ? String(body.correct_answer).trim() : null
     if ('points' in body && typeof body.points === 'number') updates.points = body.points
     if ('position' in body && typeof body.position === 'number') updates.position = body.position
+    if ('explanation' in body) {
+      const note = String(body.explanation ?? '').trim()
+      updates.explanation = note ? note.slice(0, 600) : null
+    }
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No fields to update' }, { status: 400 })

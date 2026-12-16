@@ -41,7 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type CreditAction = "ai_chat" | "interactive_form" | "bulk_broadcast" | "sms" | "test_attempt" | "spreadsheet_lookup";
+type CreditAction = "ai_chat" | "interactive_form" | "bulk_broadcast" | "sms" | "test_attempt" | "spreadsheet_lookup" | "question_extraction";
 
 interface CreditUsageLog {
   id: string;
@@ -64,6 +64,7 @@ interface UsageByBusiness {
   sms: number;
   test_attempt: number;
   spreadsheet_lookup: number;
+  question_extraction: number;
   total_credits: number;
   last_used: string | null;
 }
@@ -75,6 +76,7 @@ const ACTION_LABELS: Record<string, string> = {
   sms: "SMS Broadcast",
   test_attempt: "Test Attempt",
   spreadsheet_lookup: "Google Sheets Lookup",
+  question_extraction: "Past Paper Extraction",
 };
 
 export default function AdminCreditsPage() {
@@ -145,6 +147,7 @@ export default function AdminCreditsPage() {
         sms: 0,
         test_attempt: 0,
         spreadsheet_lookup: 0,
+        question_extraction: 0,
         total_credits: 0,
         last_used: null,
       };
@@ -281,6 +284,7 @@ export default function AdminCreditsPage() {
                 <TableHead className="text-muted-foreground text-right">SMS</TableHead>
                 <TableHead className="text-muted-foreground text-right">Tests</TableHead>
                 <TableHead className="text-muted-foreground text-right">Sheet Lookups</TableHead>
+                <TableHead className="text-muted-foreground text-right">Past Papers</TableHead>
                 <TableHead className="text-muted-foreground text-right">Total Credits</TableHead>
                 <TableHead className="text-muted-foreground">Last Used</TableHead>
               </TableRow>
@@ -288,7 +292,7 @@ export default function AdminCreditsPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="h-24 text-center text-muted-foreground">
+                  <TableCell colSpan={11} className="h-24 text-center text-muted-foreground">
                     <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2" />
                     Loading...
                   </TableCell>
@@ -310,6 +314,7 @@ export default function AdminCreditsPage() {
                     <TableCell className="text-right text-sm text-muted-foreground">{b.sms}</TableCell>
                     <TableCell className="text-right text-sm text-muted-foreground">{b.test_attempt}</TableCell>
                     <TableCell className="text-right text-sm text-muted-foreground">{b.spreadsheet_lookup}</TableCell>
+                    <TableCell className="text-right text-sm text-muted-foreground">{b.question_extraction}</TableCell>
                     <TableCell className="text-right text-sm font-bold text-primary">{b.total_credits.toLocaleString()}</TableCell>
                     <TableCell className="text-xs text-muted-foreground/60 whitespace-nowrap">
                       {b.last_used ? format(new Date(b.last_used), "MMM d, HH:mm") : "—"}

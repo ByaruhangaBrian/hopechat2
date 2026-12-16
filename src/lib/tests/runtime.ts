@@ -2,6 +2,7 @@ import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { engineSendText, engineSendInteractive } from '@/lib/automations/meta-send'
 import { consumeCredits } from '@/lib/credits'
 import { getSessionTimeoutHours } from '@/lib/tests/settings'
+import { formatQuestionForWhatsApp } from '@/lib/tests/whatsapp-format'
 
 interface TestIntroField {
   key: string
@@ -17,6 +18,8 @@ interface TestQuestionRow {
   correct_answer: string
   points?: number
   position?: number
+  /** optional note shown after an answer in practice mode */
+  explanation?: string | null
 }
 
 interface TestSessionState {
@@ -174,13 +177,15 @@ function sendTestQuestion(
   contactId: string,
   question: TestQuestionRow,
 ): Promise<void> {
-  const options = (question.options || []).filter((o) => o && o.key)
+  // Long answers move into the body with letter-only buttons, so nothing
+  // reaches the student cut off (see formatQuestionForWhatsApp).
+  const formatted = formatQuestionForWhatsApp(question.question, question.options || [])
   return sendInteractive(
     userId,
     conversationId,
     contactId,
-question.question,
-    options.map((o) => ({ id: `${question.id}:${o.key}`, label: o.label })),
+    formatted.body,
+    formatted.items.map((o) => ({ id: `${question.id}:${o.key}`, label: o.label })),
   )
 }
 
@@ -785,7 +790,9 @@ export async function handleTestReply(
 
   // Practice mode reveals the answer inline; test mode stays silent.
   if (test.mode === 'practice') {
-    const body = correct ? 'Correct!' : `Incorrect. The correct answer is ${answerLabel(current)}.`
+    const verdict = correct ? 'Correct!' : `Incorrect. The correct answer is ${answerLabel(current)}.`
+    const note = String(current.explanation ?? '').trim()
+    const body = note ? `${verdict}\n\n${note}` : verdict
     await engineSendText({
       userId: state.user_id,
       conversationId: state.conversation_id,
@@ -890,7 +897,7 @@ async function routeToTest(
 
 function answerLabel(question: TestQuestionRow): string {
   const hit = (question.options || []).find((o) => o.key === question.correct_answer)
-  return hit ? hit.label : String(question.correct_answer || '')
+  return hit ? `${hit.key}) ${hit.label}` : String(question.correct_answer || '')
 }
 
 /** Final score message + Start over / Done buttons; marks the session complete. */

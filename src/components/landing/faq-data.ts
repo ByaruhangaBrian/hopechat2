@@ -43,7 +43,11 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can HopeChat route a customer to the right test based on their answers?",
-    a: "Yes. Create an entry screening test that asks two intro questions (for example: which class? → which subject?). Each regular test then declares routing rules, so the moment a student answers the last question they are routed straight into the matching test automatically. Idle sessions close automatically after your configured timeout so they never block the next student, and every completed test attempt uses one credit from your plan.",
+    a: "Yes. Set up the screening once (for example: which class? → which subject?) and place each test in its class-and-subject box. A student sends a keyword such as TEST, answers the two questions, and is routed straight into the matching test. Idle sessions close automatically after your configured timeout so they never block the next student, and every completed test attempt uses one credit from your plan.",
+  },
+  {
+    q: "Can HopeChat turn a past paper into a WhatsApp quiz?",
+    a: "Yes. Upload a past paper as a PDF or a photo and the AI pulls out the multiple-choice questions, works out the answers and adds a short explanation for each. Nothing is saved until you check it, and questions the AI isn't sure about are highlighted. Reading a paper uses a few credits (the exact cost is shown before you upload), and only when questions are found. You can also type questions or paste them from Word for free.",
   },
   {
     q: "Can my AI assistant offer a test mid-conversation?",
