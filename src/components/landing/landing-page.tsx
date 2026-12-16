@@ -95,12 +95,12 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
   },
   {
     id: "broadcasts",
-    label: "Broadcasts & Drips",
+    label: "Broadcasts & Follow-ups",
     shortLabel: "Campaigns",
     count: 3,
     icon: Radio,
     tag: "Outbound",
-    desc: "Scale WhatsApp blasts, multi-channel SMS gateway, and automated lead nurturing drips.",
+    desc: "Scale WhatsApp blasts, multi-channel SMS gateway, and automated follow-ups that nurture leads.",
   },
   {
     id: "automation",
@@ -215,8 +215,8 @@ export function LandingPage() {
       category: "broadcasts",
       icon: Radio,
       title: "WhatsApp Broadcasts at Scale",
-      desc: "Send broadcast campaigns to thousands of contacts with zero ban risk via the Official WhatsApp API.",
-      points: ["Official API — zero ban risk", "Audience segmentation & targeting", "Rich media: images, videos, buttons", "Real-time delivery & read analytics"],
+      desc: "Send broadcast campaigns to thousands of contacts on the official WhatsApp API — none of the ban risk of unofficial bulk senders.",
+      points: ["Official API — no unofficial-tool bans", "Audience segmentation & targeting", "Rich media: images, videos, buttons", "Real-time delivery & read analytics"],
       color: "text-rose-500 dark:text-rose-400",
       bg: "bg-rose-500/10 border-rose-500/25",
       reverse: true,
@@ -464,9 +464,9 @@ export function LandingPage() {
     {
       category: "sales_ai",
       icon: Globe,
-      title: "Click-to-WhatsApp Ads",
-      desc: "Auto-capture leads from Facebook, Instagram, or website ads straight into an instant automated WhatsApp sequence.",
-      points: ["Facebook & Instagram ads → WhatsApp", "Website & landing-page ads → WhatsApp", "Instant automated first reply", "No lead goes cold or unanswered"],
+      title: "Ads That Open WhatsApp",
+      desc: "Run Facebook, Instagram or website ads with a WhatsApp button. Every lead lands in your shared inbox and gets an instant automated first reply.",
+      points: ["Works with Facebook & Instagram \"Send WhatsApp message\" ads", "Website & landing-page WhatsApp buttons", "Instant automated first reply", "Every lead lands in your shared inbox"],
       color: "text-fuchsia-500 dark:text-fuchsia-400",
       bg: "bg-fuchsia-500/10 border-fuchsia-500/25",
       reverse: false,
@@ -483,7 +483,7 @@ export function LandingPage() {
             </div>
             <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 font-semibold flex items-center gap-2">
               <Zap className="size-3.5 text-emerald-600" />
-              <span>Instant reply sent in &lt;1s with coupon token</span>
+              <span>Instant automated reply with your offer</span>
             </div>
           </div>
         </div>
@@ -571,16 +571,16 @@ export function LandingPage() {
     {
       category: "broadcasts",
       icon: Timer,
-      title: "Automated Drip Sequences",
-      desc: "Multi-step follow-ups scheduled on Day 1, Day 3, Day 7 to revive cold leads and boost conversions.",
-      points: ["Multi-step timed message sequences", "Triggered by lead actions or tags", "Auto-stops when lead replies or buys", "Track opens, clicks, and conversions"],
+      title: "Automated Follow-ups",
+      desc: "Build Day 1, Day 3, Day 7 follow-ups with automations: wait steps, tags and conditions revive cold leads without anyone lifting a finger.",
+      points: ["Multi-step messages spaced out with wait steps", "Start on a keyword, a tag, or a new contact", "Conditions on tags and fields skip people who already bought", "Hand hot leads to your team automatically"],
       color: "text-indigo-500 dark:text-indigo-400",
       bg: "bg-indigo-500/10 border-indigo-500/25",
       reverse: false,
       mock: (
         <div className="bg-white border border-border rounded-2xl p-5 space-y-3 shadow-xs">
           <div className="text-xs font-bold text-foreground border-b border-border pb-2.5 flex items-center justify-between">
-            <span className="flex items-center gap-2"><Timer className="size-4 text-indigo-500" /> Drip Campaign: New Lead</span>
+            <span className="flex items-center gap-2"><Timer className="size-4 text-indigo-500" /> Follow-up: New Lead</span>
             <span className="text-[10px] font-bold text-indigo-600 bg-indigo-500/10 px-2 py-0.5 rounded-full">Active</span>
           </div>
           {[
@@ -1488,7 +1488,7 @@ export function LandingPage() {
                   tag: "Growing Business",
                   price: "1,200,000",
                   popular: true,
-                  features: ["Everything in Small", "Broadcast & SMS campaign setup", "Flow-builder automations & drip sequences", "Team training (up to 3 hours)"],
+                  features: ["Everything in Small", "Broadcast & SMS campaign setup", "Flow-builder automations & follow-up sequences", "Team training (up to 3 hours)"],
                 },
                 {
                   size: "21+ staff",
@@ -1685,7 +1685,7 @@ export function LandingPage() {
 
             <FooterColumn title="Features" links={[
               ["Coexistence", "#features"],
-              ["Drip Campaigns", "#features"],
+              ["Follow-ups", "#features"],
               ["WhatsApp Ads", "#features"],
               ["Flow Builder", "#features"],
               ["Tests & Practice", "#features"],
