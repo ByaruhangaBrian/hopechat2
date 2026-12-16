@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Loader2, FileText, ArrowRight } from 'lucide-react';
 
 const categoryColors: Record<string, string> = {
@@ -73,8 +75,13 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
       {templates.length === 0 ? (
         <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-border bg-card/50">
           <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">No templates available.</p>
-          <p className="mt-1 text-xs text-muted-foreground/60">Create a template in Settings first.</p>
+          <p className="text-sm text-muted-foreground">No approved templates yet.</p>
+          <p className="mt-1 max-w-sm text-center text-xs text-muted-foreground/60">
+            WhatsApp needs a template approved by Meta to message customers first. Create one, and it’s usually approved within minutes.
+          </p>
+          <Link href="/settings?tab=templates" className={cn(buttonVariants({ size: 'sm' }), 'mt-3')}>
+            Create a template
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

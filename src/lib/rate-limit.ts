@@ -135,6 +135,8 @@ export const RATE_LIMITS = {
   /** Spreadsheet "Check sheet" / "Try it" in settings, per user. The
    *  Google service account's read quota is shared by every business. */
   sheetInspect: { limit: 20, windowMs: 60_000 },
+  /** Dashboard "Try your assistant" chat, per user. Each reply calls Gemini. */
+  aiTry: { limit: 15, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

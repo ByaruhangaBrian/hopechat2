@@ -16,6 +16,9 @@ import {
   Users,
   PhoneCall,
   Loader2,
+  MapPin,
+  LifeBuoy,
+  GraduationCap,
 } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/client"
@@ -47,6 +50,9 @@ const TEMPLATE_ORDER: TemplateSlug[] = [
   "out_of_office",
   "lead_qualifier",
   "follow_up_reminder",
+  "faq_hours_location",
+  "complaint_handover",
+  "student_test_keyword",
 ]
 
 const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
@@ -54,11 +60,15 @@ const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   out_of_office: Clock,
   lead_qualifier: Users,
   follow_up_reminder: PhoneCall,
+  faq_hours_location: MapPin,
+  complaint_handover: LifeBuoy,
+  student_test_keyword: GraduationCap,
 }
 
 export default function AutomationsPage() {
   const router = useRouter()
   const [automations, setAutomations] = useState<Automation[] | null>(null)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Automation | null>(null)
 
@@ -153,7 +163,7 @@ export default function AutomationsPage() {
     )
   }
 
-  const showTemplates = automations.length < 3
+  const showTemplates = automations.length < 3 || templatesOpen
 
   return (
     <div className="space-y-3">
@@ -161,6 +171,12 @@ export default function AutomationsPage() {
         title="Automations"
         description="Reply, tag and assign automatically when something happens on WhatsApp®."
         actions={
+        <div className="flex items-center gap-2">
+        {automations.length >= 3 && (
+          <Button size="sm" variant="outline" className="h-8 px-3 text-xs" onClick={() => setTemplatesOpen((v) => !v)}>
+            {templatesOpen ? "Hide templates" : "Start from a template"}
+          </Button>
+        )}
         <Button
           size="sm"
           onClick={() => router.push("/automations/new")}
@@ -169,6 +185,7 @@ export default function AutomationsPage() {
           <Plus className="h-3.5 w-3.5 mr-1" />
           Create Automation
         </Button>
+        </div>
         }
       />
 

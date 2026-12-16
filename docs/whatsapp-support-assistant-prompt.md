@@ -178,8 +178,12 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
   Sheets. Understands intent, answers 24/7, sends WhatsApp buttons, lists
   and forms, and hands over to a human when unsure or when the customer
   asks. Gold adds voice-note and image understanding.
-- *AI Hub* — turn the AI on, write its instructions, upload training
-  documents, and manage knowledge snippets (with expiry dates).
+- *AI Hub* — turn the AI on, tell it how to behave ("Help me write it"
+  asks for business name, tone, what it must never say and when to hand
+  over, then writes the instructions), add what it should know, manage
+  knowledge snippets (with expiry dates), and *Try it*: chat with the
+  assistant as a customer would before going live. Nothing is sent on
+  WhatsApp; each test reply uses 1 AI credit.
 - *Shared team inbox* — one WhatsApp number, many teammates. Assign chats,
   tags, internal notes, collision detection, live updates, and "take over"
   from the AI with one tap.
@@ -193,7 +197,9 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
 - *Bulk SMS* — reach contacts who aren't on WhatsApp, from the same
   dashboard, with delivery status.
 - *Automations* — ready templates (Welcome Message, Out of Office, Lead
-  Qualifier, Follow-up Reminder) or build your own.
+  Qualifier, Follow-up Reminder, Hours & Location Reply, Complaint to a
+  Person, Test on Keyword) or build your own. Messages can insert the
+  customer's name, phone or message with one click.
   Triggers: first message, any new message, keyword, new contact, tag
   added, conversation assigned, or a schedule.
   Steps: send a message or template, add/remove tag, condition (contact
@@ -206,8 +212,12 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
 - *Visual flow builder* (Silver and Gold) — drag-and-drop flows to qualify
   leads, answer FAQs, route enquiries and hand off to people, with AI
   answer steps.
-- *Message templates* — sync Meta-approved templates (Marketing, Utility,
-  Authentication) for first messages and anything outside the 24-hour
+- *Message templates* — create a template in Settings → Templates and
+  HopeChat sends it to Meta for approval (usually minutes). It checks
+  common rejection reasons as you type, asks for an example for each
+  blank, and shows a preview. Rejected templates show the reason in plain
+  words. Templates made in WhatsApp Manager can be pulled in with "Sync
+  from Meta". Needed for first messages and anything outside the 24-hour
   window.
 - *Ads to WhatsApp* — customers who tap a Facebook, Instagram or website
   "Send WhatsApp message" ad land in the inbox, and an automation (e.g.

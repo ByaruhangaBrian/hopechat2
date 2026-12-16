@@ -18,6 +18,14 @@ export const FAQS: { q: string; a: string }[] = [
     a: "Upload your PDFs, documents, product catalogs, and website links directly into your knowledge base. HopeChat indexes your content and feeds relevant snippets to the AI engine so answers reflect your real prices, inventory, and policies without hallucinations.",
   },
   {
+    q: "Can I test my AI assistant before customers talk to it?",
+    a: "Yes. Open AI Hub → Try it and chat with your assistant exactly as a customer would. It uses your saved instructions, knowledge and spreadsheets, but nothing is sent on WhatsApp. Not sure what to tell it? \"Help me write it\" asks for your business name, tone and anything it must never say, and writes the instructions for you. Each test reply uses one AI credit, like a real reply.",
+  },
+  {
+    q: "Do I need Meta's WhatsApp Manager to create message templates?",
+    a: "No. Create templates in Settings → Templates and HopeChat sends them to Meta for approval. As you type, it checks what Meta usually rejects (blanks in the wrong place, missing examples, the wrong category) and shows a WhatsApp-style preview. Approval usually takes minutes; if Meta rejects one, you see the reason in plain words.",
+  },
+  {
     q: "Can HopeChat send SMS as well as WhatsApp messages?",
     a: "Yes. In addition to WhatsApp broadcasts, HopeChat sends bulk SMS campaigns through the same dashboard, so you can reach contacts who aren't on WhatsApp. Both channels use credit-based pricing and report delivery status.",
   },

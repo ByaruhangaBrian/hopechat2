@@ -4,34 +4,14 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, Trash2, Loader2, RefreshCw } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { getErrorMessage } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
 import type { MessageTemplate } from '@/types';
 import { ConfirmationModal } from '@/components/ui/confirmation-modal';
+import { TemplateCreateDialog } from './template-create-dialog';
 
-const CATEGORIES = ['Marketing', 'Utility', 'Authentication'] as const;
-const HEADER_TYPES = ['text', 'image', 'video', 'document'] as const;
 
 const categoryColors: Record<string, string> = {
   Marketing: 'bg-primary/20 text-primary border-primary/30',
@@ -46,52 +26,6 @@ const statusColors: Record<string, string> = {
   Rejected: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
-interface TemplateFormData {
-  name: string;
-  category: MessageTemplate['category'];
-  language: string;
-  body_text: string;
-  header_type: string;
-  footer_text: string;
-}
-
-// Meta's language codes are exact — "en" and "en_US" are distinct and a
-// template approved under one will be rejected if you send with the other
-// (Graph API error #132001 "Template name does not exist in the
-// translation"). Default to en_US to match the DB default on
-// message_templates.language and the broadcasts sender's fallback.
-const emptyForm: TemplateFormData = {
-  name: '',
-  category: 'Marketing',
-  language: 'en_US',
-  body_text: '',
-  header_type: '',
-  footer_text: '',
-};
-
-// Common Meta template language codes. The field still accepts any
-// string — this just offers autocomplete for the usual suspects. Full
-// list: https://developers.facebook.com/docs/whatsapp/api/messages/message-templates#supported-languages
-const COMMON_LANGUAGE_CODES = [
-  'en_US',
-  'en_GB',
-  'en',
-  'es',
-  'es_ES',
-  'es_MX',
-  'fr',
-  'fr_FR',
-  'de',
-  'it',
-  'pt_BR',
-  'pt_PT',
-  'nl',
-  'pl',
-  'ru',
-  'tr',
-  'lt',
-];
-
 export function TemplateManager() {
   const supabase = createClient();
   const { user, loading: authLoading } = useAuth();
@@ -99,9 +33,7 @@ export function TemplateManager() {
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [form, setForm] = useState<TemplateFormData>(emptyForm);
   const [templateToDelete, setTemplateToDelete] = useState<MessageTemplate | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -132,52 +64,6 @@ export function TemplateManager() {
       toast.error('Failed to load templates');
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleSave() {
-    if (!form.name.trim()) {
-      toast.error('Template name is required');
-      return;
-    }
-    if (!form.body_text.trim()) {
-      toast.error('Body text is required');
-      return;
-    }
-
-    try {
-      setSaving(true);
-      if (!user) {
-        toast.error('Not authenticated');
-        return;
-      }
-
-      const payload = {
-        user_id: user.id,
-        name: form.name.trim(),
-        category: form.category,
-        language: form.language.trim() || 'en_US',
-        body_text: form.body_text.trim(),
-        header_type: form.header_type || null,
-        footer_text: form.footer_text.trim() || null,
-        status: 'Draft' as const,
-      };
-
-      const { error } = await supabase
-        .from('message_templates')
-        .insert(payload);
-
-      if (error) throw error;
-
-      toast.success('Template created successfully');
-      setDialogOpen(false);
-      setForm(emptyForm);
-      if (user) await fetchTemplates(user.id);
-    } catch (err) {
-      console.error('Save error:', err);
-      toast.error(getErrorMessage(err, 'Failed to create template'));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -278,9 +164,9 @@ export function TemplateManager() {
         <div>
           <h2 className="text-lg font-semibold text-foreground">Message Templates</h2>
           <p className="text-sm text-muted-foreground">
-            Create and manage your WhatsApp message templates. Meta requires
-            every template to be approved in the WhatsApp Manager before it can
-            be sent — use &quot;Sync from Meta&quot; to pull your approved list.
+            WhatsApp only lets you message customers first (broadcasts, reminders) with a
+            template Meta has approved. Create one here and we send it for review. Already
+            have templates in WhatsApp Manager? Press &quot;Sync from Meta&quot;.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -297,10 +183,7 @@ export function TemplateManager() {
             {syncing ? 'Syncing…' : 'Sync from Meta'}
           </Button>
           <Button
-            onClick={() => {
-              setForm(emptyForm);
-              setDialogOpen(true);
-            }}
+            onClick={() => setDialogOpen(true)}
             className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             <Plus className="size-4" />
@@ -313,7 +196,10 @@ export function TemplateManager() {
         <Card className="bg-card border-border ring-0 ring-transparent">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground text-sm">No templates yet.</p>
-            <p className="text-muted-foreground/60 text-xs mt-1">Create your first message template to get started.</p>
+            <p className="text-muted-foreground/60 text-xs mt-1">Create one to send broadcasts. Approval usually takes a few minutes.</p>
+            <Button size="sm" className="mt-3" onClick={() => setDialogOpen(true)}>
+              <Plus className="size-4" /> New template
+            </Button>
           </CardContent>
         </Card>
       ) : (
@@ -339,6 +225,17 @@ export function TemplateManager() {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-2">{template.body_text}</p>
+                  {template.status === 'Pending' && (
+                    <p className="text-xs text-muted-foreground/80">Waiting for Meta’s review. Press “Sync from Meta” to check.</p>
+                  )}
+                  {template.status === 'Rejected' && (
+                    <p className="text-xs text-destructive">
+                      {template.rejected_reason || 'Meta rejected this template. Press “Sync from Meta” to see why.'} Create a corrected copy with a new name.
+                    </p>
+                  )}
+                  {template.status === 'Draft' && (
+                    <p className="text-xs text-muted-foreground/80">Saved here only, never sent to Meta. Create it again with “New template” to submit it.</p>
+                  )}
                   {template.footer_text && (
                     <p className="text-xs text-muted-foreground/60 italic">{template.footer_text}</p>
                   )}
@@ -357,140 +254,11 @@ export function TemplateManager() {
         </div>
       )}
 
-      {/* New Template Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="bg-card border-border sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-foreground">New Message Template</DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              Create a new WhatsApp message template.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Template Name</Label>
-              <Input
-                placeholder="e.g. order_confirmation"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground/50"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Category</Label>
-                <Select
-                  value={form.category}
-                  onValueChange={(val) =>
-                    setForm({ ...form, category: val as MessageTemplate['category'] })
-                  }
-                >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
-                    {CATEGORIES.map((cat) => (
-                      <SelectItem key={cat} value={cat} className="text-foreground focus:bg-muted focus:text-foreground">
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Language</Label>
-                <Input
-                  list="template-language-codes"
-                  placeholder="en_US"
-                  value={form.language}
-                  onChange={(e) => setForm({ ...form, language: e.target.value })}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground/50"
-                />
-                <datalist id="template-language-codes">
-                  {COMMON_LANGUAGE_CODES.map((code) => (
-                    <option key={code} value={code} />
-                  ))}
-                </datalist>
-                <p className="text-[11px] text-muted-foreground/60">
-                  Must match the exact language code the template is approved
-                  under on Meta — e.g. <code>en_US</code> and <code>en</code>{' '}
-                  are distinct.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Header Type</Label>
-              <Select
-                value={form.header_type}
-                onValueChange={(val) => setForm({ ...form, header_type: val || '' })}
-              >
-                <SelectTrigger className="w-full bg-muted border-border text-foreground">
-                  <SelectValue placeholder="None" />
-                </SelectTrigger>
-                <SelectContent className="bg-popover border-border">
-                  <SelectItem value="none" className="text-foreground focus:bg-muted focus:text-foreground">
-                    None
-                  </SelectItem>
-                  {HEADER_TYPES.map((type) => (
-                    <SelectItem key={type} value={type} className="text-foreground focus:bg-muted focus:text-foreground">
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Body Text</Label>
-              <Textarea
-                placeholder="Enter your template message body. Use {{1}}, {{2}} for variables."
-                value={form.body_text}
-                onChange={(e) => setForm({ ...form, body_text: e.target.value })}
-                rows={4}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground/50 resize-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Footer Text</Label>
-              <Input
-                placeholder="Optional footer text"
-                value={form.footer_text}
-                onChange={(e) => setForm({ ...form, footer_text: e.target.value })}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground/50"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="bg-card border-border">
-            <Button
-              variant="outline"
-              onClick={() => setDialogOpen(false)}
-              className="border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              disabled={saving}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                'Create Template'
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TemplateCreateDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onCreated={() => { if (user) void fetchTemplates(user.id); }}
+      />
 
       <ConfirmationModal
         open={!!templateToDelete}

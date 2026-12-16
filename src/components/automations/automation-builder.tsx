@@ -783,6 +783,7 @@ function StepEditor({
             placeholder="Hi! Thanks for reaching out…"
             className="min-h-24 bg-muted text-foreground"
           />
+          <VariableChips onInsert={(v) => set({ text: appendToken((cfg.text as string) ?? "", v) })} />
         </FieldBlock>
       )
     case "send_template":
@@ -815,6 +816,7 @@ function StepEditor({
             />
           </FieldBlock>
           <FieldBlock label="Body text">
+            <VariableChips onInsert={(v) => set({ body: appendToken((cfg.body as string) ?? "", v) })} />
             <Textarea
               value={(cfg.body as string) ?? ""}
               onChange={(e) => set({ body: e.target.value })}
@@ -1184,6 +1186,7 @@ function StepEditor({
               placeholder="e.g. {{contact.phone}}"
               className="bg-muted text-foreground"
             />
+            <VariableChips onInsert={(v) => set({ search_value: v })} />
           </FieldBlock>
           <div className="space-y-2 border-t border-border pt-3 mt-2">
             <label className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">
@@ -1246,6 +1249,37 @@ function StepEditor({
     default:
       return null
   }
+}
+
+/** Values an automation can fill in when it runs. */
+const MESSAGE_VARIABLES = [
+  { token: "{{contact.name}}", label: "Customer's name" },
+  { token: "{{contact.phone}}", label: "Customer's phone" },
+  { token: "{{message.text}}", label: "Their message" },
+] as const
+
+function appendToken(text: string, token: string): string {
+  return text && !/\s$/.test(text) ? `${text} ${token}` : `${text}${token}`
+}
+
+/** Click-to-insert chips so owners never type {{…}} codes by hand. */
+function VariableChips({ onInsert }: { onInsert: (token: string) => void }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <span className="text-[10px] text-muted-foreground/70">Insert:</span>
+      {MESSAGE_VARIABLES.map((v) => (
+        <button
+          key={v.token}
+          type="button"
+          onClick={() => onInsert(v.token)}
+          title={v.token}
+          className="rounded-full border border-border bg-background px-2 py-0.5 text-[10px] text-foreground hover:border-primary/50"
+        >
+          + {v.label}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 /**

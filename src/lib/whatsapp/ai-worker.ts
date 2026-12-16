@@ -432,102 +432,8 @@ async function executeAiJob(job: any): Promise<void> {
     promptText = "The user sent an image or voice note. Inform them politely in plain text that voice notes and image processing are not supported on our current business plan, and they must upgrade their subscription to use this feature.";
   }
 
-  // Compact Prompt Assembly
-  let systemInstruction = `${aiConfig.system_prompt}\n\n`;
-  
-  if (aiConfig.training_documents.length > 0) {
-    systemInstruction += `Context Information:\n${aiConfig.training_documents.join('\n')}\n\n`;
-  }
-
-  if (aiConfig.knowledge_items && aiConfig.knowledge_items.length > 0) {
-    systemInstruction += `Dynamic Business Knowledge:\n${aiConfig.knowledge_items.map(item => `[${item.title}]: ${item.content}`).join('\n')}\n\n`;
-  }
-
-  // Load Google Sheets integration config if enabled to instruct AI on spreadsheets
-  const { data: sheetsIntegration } = await db
-    .from('business_integrations')
-    .select('config, is_enabled')
-    .eq('business_id', job.business_id)
-    .eq('type', 'google_sheets')
-    .maybeSingle();
-
-  if (sheetsIntegration && sheetsIntegration.is_enabled) {
-    const { data: spreadsheets } = await db
-      .from('business_spreadsheets')
-      // '*' so this keeps working whether or not migration 073 (phone_column) has run.
-      .select('*')
-      .eq('business_id', job.business_id)
-      .eq('is_enabled', true)
-      .order('name');
-
-    if (spreadsheets && spreadsheets.length > 0) {
-      systemInstruction += `AVAILABLE SPREADSHEETS (searchable via search_business_data tool):\n`;
-      spreadsheets.forEach((s, i) => {
-        systemInstruction += `${i + 1}. "${s.name}"`;
-        if (s.description) systemInstruction += ` — ${s.description}`;
-        if (s.reference_column) systemInstruction += `. Ask the customer for their ${s.reference_column}`;
-        if (s.phone_column) systemInstruction += `. Private: results are only shared with the phone number registered in the sheet — if nothing is found, suggest the customer messages from that number or contacts the business`;
-        systemInstruction += `\n`;
-      });
-      systemInstruction += `\nWhen a customer asks for business data, determine which spreadsheet is most relevant and ask them for the reference value (e.g., Order ID, Student ID, Defect ID). Once they provide it, call search_business_data with:\n- "query": ONLY the value the customer gave (e.g., "1002", "DEF-1155") — no extra words or labels\n- "spreadsheet": the name of the spreadsheet to search (e.g., "Products")\n\n`;
-    } else {
-      const sheetsConfig = sheetsIntegration.config as any;
-      const refCol = sheetsConfig?.reference_column?.trim();
-      if (refCol) {
-        systemInstruction += `SPREADSHEET LOOKUP ROLE:\n`;
-        systemInstruction += `- Customers can query information. You MUST ask the customer for the specific reference: '${refCol}'. Do not guess it. Once they provide it, use the 'search_business_data' tool to search for it.\n`;
-        const retCols = sheetsConfig?.return_columns?.trim();
-        if (retCols) {
-          systemInstruction += `- The spreadsheet will only return columns: '${retCols}'. Only explain or show these fields to the customer.\n`;
-        }
-        systemInstruction += `\n`;
-      }
-    }
-  }
-
-  systemInstruction += `RULES:\n1. Be concise.\n2. If user is angry or asks for a refund, say "I am escalating this to a human manager" and end your message with [ESCALATE].\n3. Never repeat yourself.`;
-
-  // 3b. AI↔tests integration (per-business switch). When enabled the model sees
-  // the business's active tests and can offer them via the `start_test` tool.
-  // The offer is confirm-first — the model must never claim a test started.
-  const businessSettings = await getBusinessSettings(job.business_id);
-  let hasAiTestOffers = false;
-  if (businessSettings.enable_ai_test_offers) {
-    const { data } = await db
-      .from('tests')
-      .select('id, title, description, mode, duration_minutes, is_entry')
-      .eq('business_id', job.business_id)
-      .eq('is_active', true)
-      .order('title');
-    const tests = (data ?? []) as Array<{
-      id: string
-      title: string
-      description?: string | null
-      mode?: string | null
-      duration_minutes?: number | null
-      is_entry?: boolean
-    }>;
-    if (tests.length > 0) {
-      hasAiTestOffers = true;
-      systemInstruction += `AVAILABLE TESTS (offer via the start_test tool):\n`;
-      tests.forEach((t, i) => {
-        let info = `"${t.title}" (id: ${t.id})`;
-        if (t.description) info += ` — ${t.description}`;
-        info +=
-          t.is_entry
-            ? ' [ENTRY screening — introductory questions route them to the right test]'
-            : t.mode === 'test' && t.duration_minutes
-              ? ` [timed ${t.duration_minutes} min, once per phone number]`
-              : ` [${t.mode === 'practice' ? 'practice' : 'test'}]`;
-        systemInstruction += `${i + 1}. ${info}\n`;
-      });
-      systemInstruction += `\nWhen a customer wants to take a test/quiz/exam/assessment, call start_test as follows:\n`;
-      systemInstruction += `- They named a specific test (e.g. "the Science test")? Offer that test.\n`;
-      systemInstruction += `- Otherwise, offer the ENTRY screening test above — but to the customer, refer to it simply as "the test" or "a quick test". NEVER call it "Entry Screening" or say "screening test" to the customer. Do NOT list the tests or ask which test the customer wants.\n`;
-      systemInstruction += `- No entry test exists? Offer the single best-matching active test, or ask only if no clear single fit.\n`;
-      systemInstruction += `NEVER start a test directly — always offer it via start_test, then confirm with the customer before it runs. Keep confirmation simple: e.g. "I can offer you a quick test to help you get started. Would you like to start now?"\n\n`;
-    }
-  }
+  // Compact Prompt Assembly (shared with the dashboard "Try your assistant" chat)
+  const { systemInstruction, hasAiTestOffers, businessSettings } = await buildSystemInstruction(job.business_id, aiConfig);
 
   // 4a. Gemini Context Caching (free-tier safe — skips when toggle OFF)
   let cacheName: string | undefined
@@ -882,3 +788,112 @@ async function handleIncomingMessageSaving(
   return { conversationId: conv.id, handledByTest, aiReplied };
 }
 
+/**
+ * Builds the AI's instructions for a business: its prompt, training text,
+ * knowledge, spreadsheets and (when switched on) tests. Shared by live
+ * WhatsApp replies and the dashboard "Try your assistant" chat so the test
+ * answers exactly like the real assistant.
+ */
+export async function buildSystemInstruction(
+  businessId: string,
+  aiConfig: NonNullable<Awaited<ReturnType<typeof getBusinessAiConfig>>>,
+): Promise<{ systemInstruction: string; hasAiTestOffers: boolean; businessSettings: Awaited<ReturnType<typeof getBusinessSettings>> }> {
+  const db = supabaseAdmin();
+  let systemInstruction = `${aiConfig.system_prompt}\n\n`;
+  
+  if (aiConfig.training_documents.length > 0) {
+    systemInstruction += `Context Information:\n${aiConfig.training_documents.join('\n')}\n\n`;
+  }
+
+  if (aiConfig.knowledge_items && aiConfig.knowledge_items.length > 0) {
+    systemInstruction += `Dynamic Business Knowledge:\n${aiConfig.knowledge_items.map(item => `[${item.title}]: ${item.content}`).join('\n')}\n\n`;
+  }
+
+  // Load Google Sheets integration config if enabled to instruct AI on spreadsheets
+  const { data: sheetsIntegration } = await db
+    .from('business_integrations')
+    .select('config, is_enabled')
+    .eq('business_id', businessId)
+    .eq('type', 'google_sheets')
+    .maybeSingle();
+
+  if (sheetsIntegration && sheetsIntegration.is_enabled) {
+    const { data: spreadsheets } = await db
+      .from('business_spreadsheets')
+      // '*' so this keeps working whether or not migration 073 (phone_column) has run.
+      .select('*')
+      .eq('business_id', businessId)
+      .eq('is_enabled', true)
+      .order('name');
+
+    if (spreadsheets && spreadsheets.length > 0) {
+      systemInstruction += `AVAILABLE SPREADSHEETS (searchable via search_business_data tool):\n`;
+      spreadsheets.forEach((s, i) => {
+        systemInstruction += `${i + 1}. "${s.name}"`;
+        if (s.description) systemInstruction += ` — ${s.description}`;
+        if (s.reference_column) systemInstruction += `. Ask the customer for their ${s.reference_column}`;
+        if (s.phone_column) systemInstruction += `. Private: results are only shared with the phone number registered in the sheet — if nothing is found, suggest the customer messages from that number or contacts the business`;
+        systemInstruction += `\n`;
+      });
+      systemInstruction += `\nWhen a customer asks for business data, determine which spreadsheet is most relevant and ask them for the reference value (e.g., Order ID, Student ID, Defect ID). Once they provide it, call search_business_data with:\n- "query": ONLY the value the customer gave (e.g., "1002", "DEF-1155") — no extra words or labels\n- "spreadsheet": the name of the spreadsheet to search (e.g., "Products")\n\n`;
+    } else {
+      const sheetsConfig = sheetsIntegration.config as any;
+      const refCol = sheetsConfig?.reference_column?.trim();
+      if (refCol) {
+        systemInstruction += `SPREADSHEET LOOKUP ROLE:\n`;
+        systemInstruction += `- Customers can query information. You MUST ask the customer for the specific reference: '${refCol}'. Do not guess it. Once they provide it, use the 'search_business_data' tool to search for it.\n`;
+        const retCols = sheetsConfig?.return_columns?.trim();
+        if (retCols) {
+          systemInstruction += `- The spreadsheet will only return columns: '${retCols}'. Only explain or show these fields to the customer.\n`;
+        }
+        systemInstruction += `\n`;
+      }
+    }
+  }
+
+  systemInstruction += `RULES:\n1. Be concise.\n2. If user is angry or asks for a refund, say "I am escalating this to a human manager" and end your message with [ESCALATE].\n3. Never repeat yourself.`;
+
+  // 3b. AI↔tests integration (per-business switch). When enabled the model sees
+  // the business's active tests and can offer them via the `start_test` tool.
+  // The offer is confirm-first — the model must never claim a test started.
+  const businessSettings = await getBusinessSettings(businessId);
+  let hasAiTestOffers = false;
+  if (businessSettings.enable_ai_test_offers) {
+    const { data } = await db
+      .from('tests')
+      .select('id, title, description, mode, duration_minutes, is_entry')
+      .eq('business_id', businessId)
+      .eq('is_active', true)
+      .order('title');
+    const tests = (data ?? []) as Array<{
+      id: string
+      title: string
+      description?: string | null
+      mode?: string | null
+      duration_minutes?: number | null
+      is_entry?: boolean
+    }>;
+    if (tests.length > 0) {
+      hasAiTestOffers = true;
+      systemInstruction += `AVAILABLE TESTS (offer via the start_test tool):\n`;
+      tests.forEach((t, i) => {
+        let info = `"${t.title}" (id: ${t.id})`;
+        if (t.description) info += ` — ${t.description}`;
+        info +=
+          t.is_entry
+            ? ' [ENTRY screening — introductory questions route them to the right test]'
+            : t.mode === 'test' && t.duration_minutes
+              ? ` [timed ${t.duration_minutes} min, once per phone number]`
+              : ` [${t.mode === 'practice' ? 'practice' : 'test'}]`;
+        systemInstruction += `${i + 1}. ${info}\n`;
+      });
+      systemInstruction += `\nWhen a customer wants to take a test/quiz/exam/assessment, call start_test as follows:\n`;
+      systemInstruction += `- They named a specific test (e.g. "the Science test")? Offer that test.\n`;
+      systemInstruction += `- Otherwise, offer the ENTRY screening test above — but to the customer, refer to it simply as "the test" or "a quick test". NEVER call it "Entry Screening" or say "screening test" to the customer. Do NOT list the tests or ask which test the customer wants.\n`;
+      systemInstruction += `- No entry test exists? Offer the single best-matching active test, or ask only if no clear single fit.\n`;
+      systemInstruction += `NEVER start a test directly — always offer it via start_test, then confirm with the customer before it runs. Keep confirmation simple: e.g. "I can offer you a quick test to help you get started. Would you like to start now?"\n\n`;
+    }
+  }
+
+  return { systemInstruction, hasAiTestOffers, businessSettings };
+}

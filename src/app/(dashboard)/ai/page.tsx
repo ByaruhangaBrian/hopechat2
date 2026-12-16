@@ -1,14 +1,15 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Cpu, BookOpen } from 'lucide-react';
+import { Cpu, BookOpen, MessageCircle } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { AiConfig } from '@/components/ai/ai-config';
 import { AiScheduleCard } from '@/components/ai/ai-schedule';
 import { AiEscalationCard } from '@/components/ai/ai-escalation';
 import { KnowledgeManager } from '@/components/ai/knowledge-manager';
+import { AiTryChat } from '@/components/ai/ai-try-chat';
 
-const TAB_VALUES = ['config', 'knowledge'] as const;
+const TAB_VALUES = ['config', 'knowledge', 'try'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 function isTabValue(v: string | null): v is TabValue {
@@ -33,7 +34,7 @@ export default function AiHubPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">AI Hub</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Configure your AI assistant and manage dynamic knowledge snippets.
+          Tell your assistant about your business, add what it should know, then try it before customers do.
         </p>
       </div>
 
@@ -53,6 +54,13 @@ export default function AiHubPage() {
             <BookOpen className="size-4" />
             Knowledge Base
           </TabsTrigger>
+          <TabsTrigger
+            value="try"
+            className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+          >
+            <MessageCircle className="size-4" />
+            Try it
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="config" className="mt-6">
@@ -65,6 +73,10 @@ export default function AiHubPage() {
 
         <TabsContent value="knowledge" className="mt-6">
           <KnowledgeManager />
+        </TabsContent>
+
+        <TabsContent value="try" className="mt-6">
+          <AiTryChat />
         </TabsContent>
       </Tabs>
     </div>

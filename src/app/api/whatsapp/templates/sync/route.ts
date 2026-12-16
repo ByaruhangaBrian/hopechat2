@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { explainRejection } from '@/lib/whatsapp/template-rules'
 
 /**
  * Sync message templates from Meta → local message_templates table.
@@ -45,6 +46,7 @@ interface MetaTemplate {
   language: string
   status: 'APPROVED' | 'PENDING' | 'REJECTED' | 'PAUSED'
   category: string
+  rejected_reason?: string
   components?: MetaTemplateComponent[]
 }
 
@@ -142,7 +144,7 @@ export async function POST() {
     const metaTemplates: MetaTemplate[] = []
     let nextUrl:
       | string
-      | null = `${META_API_BASE}/${config.waba_id}/message_templates?limit=100&fields=id,name,language,status,category,components`
+      | null = `${META_API_BASE}/${config.waba_id}/message_templates?limit=100&fields=id,name,language,status,category,components,rejected_reason`
     const PAGE_CAP = 20
     let pageCount = 0
 
@@ -171,6 +173,10 @@ export async function POST() {
       nextUrl = metaBody.paging?.next ?? null
     }
 
+    // rejected_reason needs migration 074; skip it when the column is missing.
+    const { error: reasonColErr } = await supabase.from('message_templates').select('rejected_reason').limit(1)
+    const hasReasonCol = !reasonColErr
+
     // For each Meta template: upsert by (business_id, name, language).
     // No UNIQUE constraint on that triple, so we match manually.
     let inserted = 0
@@ -194,6 +200,9 @@ export async function POST() {
         footer_text: footer?.text ?? null,
         status: normalizeStatus(t.status),
         updated_at: new Date().toISOString(),
+        ...(hasReasonCol
+          ? { rejected_reason: normalizeStatus(t.status) === 'Rejected' ? explainRejection(t.rejected_reason) : null }
+          : {}),
       }
 
       const { data: existing, error: lookupErr } = await supabase

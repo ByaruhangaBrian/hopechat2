@@ -48,6 +48,8 @@ export interface AutomationContext {
   tag_id?: string
   /** Agent the conversation was assigned to, for conversation_assigned. */
   agent_id?: string
+  /** The contact's name and phone, loaded once for {{contact.name}} / {{contact.phone}}. */
+  contact?: { name?: string | null; phone?: string | null }
 }
 
 export interface DispatchInput {
@@ -281,6 +283,13 @@ interface ExecuteArgs {
 
 async function executeStepsFrom(args: ExecuteArgs): Promise<void> {
   const db = supabaseAdmin()
+
+  // Load the contact once so message text can use {{contact.name}} and
+  // {{contact.phone}} (the builder offers them; they used to come out blank).
+  if (args.contactId && !args.context.contact) {
+    const { data: contact } = await db.from('contacts').select('name, phone').eq('id', args.contactId).maybeSingle()
+    args.context.contact = { name: (contact?.name as string) ?? null, phone: (contact?.phone as string) ?? null }
+  }
 
   const baseQuery = db
     .from('automation_steps')
@@ -1095,6 +1104,8 @@ function interpolate(s: string, args: ExecuteArgs): string {
     const [ns, prop] = String(key).split('.')
     if (ns === 'message' && prop === 'text') return String(args.context.message_text ?? '')
     if (ns === 'vars' && prop) return String(args.context.vars?.[prop] ?? '')
+    if (ns === 'contact' && prop === 'name') return String(args.context.contact?.name ?? '')
+    if (ns === 'contact' && prop === 'phone') return String(args.context.contact?.phone ?? '')
     return ''
   })
 }

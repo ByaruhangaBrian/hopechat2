@@ -138,6 +138,8 @@ export interface MessageTemplate {
   footer_text?: string;
   buttons?: Record<string, unknown>[];
   status?: 'Draft' | 'Pending' | 'Approved' | 'Rejected';
+  /** Plain-language reason Meta rejected it (migration 074). */
+  rejected_reason?: string | null;
   created_at: string;
 }
 

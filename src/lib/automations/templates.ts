@@ -10,6 +10,9 @@ export type TemplateSlug =
   | 'out_of_office'
   | 'lead_qualifier'
   | 'follow_up_reminder'
+  | 'faq_hours_location'
+  | 'complaint_handover'
+  | 'student_test_keyword'
 
 export interface TemplateStepSeed {
   step_type: AutomationStepType
@@ -122,6 +125,63 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
           text:
             "Just circling back — did you have any other questions for us? Happy to help!",
         },
+      },
+    ],
+  },
+  faq_hours_location: {
+    slug: 'faq_hours_location',
+    name: 'Hours & Location Reply',
+    description: 'Answer "when are you open?" and "where are you?" instantly.',
+    trigger_type: 'keyword_match',
+    trigger_config: {
+      keywords: ['hours', 'open', 'location', 'where are you', 'directions'],
+      match_type: 'contains',
+    },
+    steps: [
+      {
+        step_type: 'send_message',
+        step_config: {
+          text:
+            "Hi {{contact.name}}! We're open Monday–Friday 8am–5pm and Saturday 9am–1pm. You'll find us at [your address]. Reply here if you need anything else.",
+        },
+      },
+    ],
+  },
+  complaint_handover: {
+    slug: 'complaint_handover',
+    name: 'Complaint to a Person',
+    description: 'Send complaints and refund requests straight to your team.',
+    trigger_type: 'keyword_match',
+    trigger_config: {
+      keywords: ['complain', 'complaint', 'refund', 'manager', 'not happy'],
+      match_type: 'contains',
+    },
+    steps: [
+      {
+        step_type: 'send_message',
+        step_config: {
+          text: "We're sorry about this. A member of our team will reply to you personally very soon.",
+        },
+      },
+      {
+        step_type: 'assign_conversation',
+        step_config: { mode: 'round_robin' },
+      },
+    ],
+  },
+  student_test_keyword: {
+    slug: 'student_test_keyword',
+    name: 'Test on Keyword',
+    description: 'Students text a word (e.g. QUIZ) and a test starts.',
+    trigger_type: 'keyword_match',
+    trigger_config: {
+      keywords: ['QUIZ'],
+      match_type: 'exact',
+    },
+    steps: [
+      {
+        step_type: 'dispatch_test',
+        step_config: { test_id: '' },
       },
     ],
   },
