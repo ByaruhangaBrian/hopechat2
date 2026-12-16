@@ -454,7 +454,8 @@ async function executeAiJob(job: any): Promise<void> {
   if (sheetsIntegration && sheetsIntegration.is_enabled) {
     const { data: spreadsheets } = await db
       .from('business_spreadsheets')
-      .select('name, description, reference_column, return_columns, phone_column')
+      // '*' so this keeps working whether or not migration 073 (phone_column) has run.
+      .select('*')
       .eq('business_id', job.business_id)
       .eq('is_enabled', true)
       .order('name');
