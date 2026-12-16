@@ -261,6 +261,10 @@ export async function generateGeminiResponse(
         } else if (functionCall.name === 'start_test') {
           if (!businessId) {
             result = 'Tests cannot be offered here. Do not call this tool.';
+          } else if (options.metadata?.source === 'dashboard_try') {
+            // Dashboard "Try it" chat: nothing is staged, but answer as the
+            // live assistant would so the owner sees the real behaviour.
+            result = 'Preview mode: the offer is staged. Confirm with a short friendly question (e.g. "Would you like to start the test now?"). The customer will get Start / Not now buttons.';
           } else {
             const testId = String((functionCall.args as any)?.test_id ?? '').trim();
             const contactId = String(options.metadata?.contact_id ?? '').trim();
@@ -287,8 +291,11 @@ export async function generateGeminiResponse(
 
         // Add the model's function call and our response to the conversation
         contents.push({ role: 'model', parts: [{ functionCall }] });
+        // Gemini only accepts 'user' and 'model' roles; a tool result is sent
+        // back as a functionResponse part on a 'user' turn ('function' is
+        // rejected with 400 INVALID_ARGUMENT, which silently dropped replies).
         contents.push({
-          role: 'function' as any,
+          role: 'user',
           parts: [{
             functionResponse: {
               name: functionCall.name,

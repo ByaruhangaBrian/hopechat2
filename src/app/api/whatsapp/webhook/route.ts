@@ -6,8 +6,9 @@ import { logHttpEvent } from '@/lib/logs/http-logs';
 import { enqueueWhatsAppAiJobs, processPendingWhatsAppAiJobs, DEBOUNCE_DELAY_MS } from '@/lib/whatsapp/ai-worker';
 
 // The post-response worker (after) waits out the debounce window and then
-// runs Gemini, so this route needs more headroom than the default.
-export const maxDuration = 30;
+// runs Gemini — twice when the AI uses a tool (offering a test, looking up a
+// sheet) — so 30s cut replies off mid-way. 60s leaves room for both calls.
+export const maxDuration = 60;
 
 interface WhatsAppWebhookEntry {
   id: string;

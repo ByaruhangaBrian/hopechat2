@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { systemInstruction, businessSettings } = await buildSystemInstruction(businessId, aiConfig);
+  const { systemInstruction, businessSettings, hasAiTestOffers } = await buildSystemInstruction(businessId, aiConfig);
 
   let aiText: string;
   try {
@@ -80,7 +80,12 @@ export async function POST(req: Request) {
       aiConfig.api_key,
       businessId,
       undefined,
-      { action: 'chat_response', metadata: { source: 'dashboard_try' }, tools: ['search_business_data'] },
+      {
+        action: 'chat_response',
+        metadata: { source: 'dashboard_try' },
+        // Same tools as live chats; test offers are simulated in preview mode.
+        tools: hasAiTestOffers ? ['search_business_data', 'start_test'] : ['search_business_data'],
+      },
     );
   } catch (err: any) {
     console.error('[ai-try] generation failed:', err?.message);
