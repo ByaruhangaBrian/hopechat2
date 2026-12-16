@@ -132,6 +132,9 @@ export const RATE_LIMITS = {
   checkout: { limit: 10, windowMs: 10 * 60_000 },
   /** Push subscribe / test, per user. */
   push: { limit: 20, windowMs: 60_000 },
+  /** Spreadsheet "Check sheet" / "Try it" in settings, per user. The
+   *  Google service account's read quota is shared by every business. */
+  sheetInspect: { limit: 20, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

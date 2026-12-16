@@ -1328,7 +1328,7 @@ export function LandingPage() {
             <ul className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-l border-t border-hc-line">
               {[
                 { name: "WhatsApp Cloud", icon: MessageSquare, status: "Official API" },
-                { name: "Google Sheets", icon: Database, status: "Real-time Sync" },
+                { name: "Google Sheets", icon: Database, status: "Private live lookups" },
                 { name: "Cal.com", icon: CalendarCheck, status: "Live Booking" },
                 { name: "REST APIs", icon: Webhook, status: "Webhooks" },
                 { name: "Shopify", icon: ShoppingCart, status: "Coming Soon" },

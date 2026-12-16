@@ -4,6 +4,7 @@ import { decrypt } from '@/lib/whatsapp/encryption';
 import { supabaseAdmin } from '@/lib/automations/admin-client';
 import { logHttpEvent } from '@/lib/logs/http-logs';
 import { BusinessSpreadsheet } from '@/types';
+import { describeMatch, findHeader, matchRows, type MatchType } from './sheet-match';
 
 export interface GoogleSheetsConfig {
   spreadsheet_id: string;
@@ -11,151 +12,61 @@ export interface GoogleSheetsConfig {
   private_key?: string;
   reference_column?: string;
   return_columns?: string;
+  sheet_name?: string;
 }
 
 const TAG = '[google-sheets]';
 
-function hexDumpBoundary(raw: string, label: string, chars: number = 40): string {
-  const front = raw.substring(0, chars);
-  const back = raw.substring(Math.max(0, raw.length - chars));
-  const toHex = (s: string) => Array.from(s).map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join(' ');
-  return `${label} front(${front.length}): [${toHex(front)}] | back(${back.length}): [${toHex(back)}]`;
-}
-
-function debugKeyRaw(raw: string, source: string) {
-  console.log(`${TAG} === KEY DEBUG (${source}) ===`);
-  console.log(`${TAG} raw length: ${raw.length}`);
-  console.log(`${TAG} Node.js: ${process.version}`);
-  console.log(`${TAG} OpenSSL: ${crypto.constants ? 'available' : 'N/A'}`);
-
-  const hasLiteralBackslashN = raw.includes('\\n');
-  const hasLiteralBackslashR = raw.includes('\\r');
-  const hasRealNewline = raw.includes('\n');
-  const hasRealCarriageReturn = raw.includes('\r');
-  const hasQuotes = raw.startsWith('"') || raw.startsWith("'");
-
-  console.log(`${TAG} char analysis: literal\\\\n=${hasLiteralBackslashN} literal\\\\r=${hasLiteralBackslashR} real\\n=${hasRealNewline} real\\r=${hasRealCarriageReturn} startsWithQuote=${hasQuotes}`);
-
-  const nonAscii: number[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code > 127 || (code < 32 && code !== 10 && code !== 13)) {
-      nonAscii.push(i);
-    }
-  }
-  if (nonAscii.length > 0) {
-    console.log(`${TAG} NON-ASCII/CONTROL chars at positions: ${nonAscii.slice(0, 20).map(i => `${i}(U+${raw.charCodeAt(i).toString(16).padStart(4, '0')})`).join(', ')}`);
-  } else {
-    console.log(`${TAG} no non-ASCII or control characters found`);
-  }
-
-  console.log(`${TAG} hex boundary: ${hexDumpBoundary(raw, 'raw')}`);
-}
-
-function debugKeyNormalized(normalized: string, source: string) {
-  console.log(`${TAG} normalized length: ${normalized.length}`);
-  console.log(`${TAG} line count: ${normalized.split('\n').length}`);
-  console.log(`${TAG} hex boundary: ${hexDumpBoundary(normalized, 'normalized')}`);
-
-  const lines = normalized.split('\n');
-  console.log(`${TAG} line[0]: "${lines[0]}" (len=${lines[0].length})`);
-  if (lines.length > 1) {
-    console.log(`${TAG} line[1] (first data): "${lines[1].substring(0, 40)}..." (len=${lines[1].length})`);
-  }
-  console.log(`${TAG} line[last]: "${lines[lines.length - 1]}" (len=${lines[lines.length - 1].length})`);
-  if (lines.length > 2) {
-    console.log(`${TAG} line[last-1]: "${lines[lines.length - 2]}" (len=${lines[lines.length - 2].length})`);
-  }
-
-  const beginIdx = normalized.indexOf('-----BEGIN PRIVATE KEY-----');
-  const endIdx = normalized.indexOf('-----END PRIVATE KEY-----');
-  console.log(`${TAG} BEGIN position: ${beginIdx}, END position: ${endIdx}`);
-  if (beginIdx >= 0 && endIdx > beginIdx) {
-    const contentBetween = normalized.substring(beginIdx + '-----BEGIN PRIVATE KEY-----'.length, endIdx).trim();
-    console.log(`${TAG} content between headers length: ${contentBetween.length}`);
-    const base64chars = contentBetween.replace(/\n/g, '');
-    console.log(`${TAG} base64 chars (no newlines) length: ${base64chars.length}`);
-    const invalidBase64 = base64chars.match(/[^A-Za-z0-9+/=]/g);
-    if (invalidBase64) {
-      console.error(`${TAG} INVALID BASE64 CHARACTERS: ${invalidBase64.slice(0, 10).map(c => `U+${c.charCodeAt(0).toString(16)}`).join(', ')}`);
-    } else {
-      console.log(`${TAG} all base64 chars are valid`);
-    }
-  }
-}
+// ------------------------------------------------------------
+// Auth
+// ------------------------------------------------------------
 
 function normalizePemKey(raw: string): string {
-  let key = raw;
-
+  let key = raw.trim();
   if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
-    console.log(`${TAG} stripping surrounding quotes`);
     key = key.slice(1, -1);
   }
-
-  if (key.startsWith('\uFEFF')) {
-    console.log(`${TAG} stripping BOM`);
-  }
-  key = key.replace(/^\uFEFF/, '');
-
-  const before = key.length;
   key = key
+    .replace(/^﻿/, '')
     .replace(/\\r\\n/g, '\n')
     .replace(/\\r/g, '\n')
     .replace(/\\n/g, '\n')
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
-  if (key.length !== before) {
-    console.log(`${TAG} newline normalization changed length: ${before} -> ${key.length}`);
-  }
-
   key = key.replace(/(-----BEGIN [A-Z ]+-----)\s+/g, '$1\n');
   key = key.replace(/\s+(-----END [A-Z ]+-----)/g, '\n$1');
-
   return key;
 }
 
+/**
+ * Normalizes and checks a key once per process. Never logs key material —
+ * only whether it parsed.
+ */
+const validatedKeys = new Map<string, string>();
 function validatePrivateKey(raw: string, source: string): string {
-  console.log(`${TAG} --- Validating key from: ${source} ---`);
-  debugKeyRaw(raw, source);
-
+  const cached = validatedKeys.get(raw);
+  if (cached) return cached;
   const normalized = normalizePemKey(raw);
-  debugKeyNormalized(normalized, source);
-
-  if (!normalized.includes('-----BEGIN PRIVATE KEY-----')) {
-    console.error(`${TAG} FAIL: missing PEM header from ${source}`);
-    throw new Error(`Invalid private key format from ${source}: missing PEM header`);
+  if (!normalized.includes('-----BEGIN PRIVATE KEY-----') || !normalized.includes('-----END PRIVATE KEY-----')) {
+    console.error(`${TAG} key invalid (${source}): not a PEM private key`);
+    throw new Error(`Invalid private key format from ${source}`);
   }
-
-  if (!normalized.includes('-----END PRIVATE KEY-----')) {
-    console.error(`${TAG} FAIL: missing PEM footer from ${source}`);
-    throw new Error(`Invalid private key format from ${source}: missing PEM footer`);
-  }
-
   try {
-    const keyObj = crypto.createPrivateKey(normalized);
-    console.log(`${TAG} PASS: crypto.createPrivateKey OK (type: ${keyObj.asymmetricKeyType})`);
+    crypto.createPrivateKey(normalized);
   } catch (err: any) {
-    console.error(`${TAG} FAIL: crypto.createPrivateKey error: ${err.message} (code: ${err.code})`);
-    throw new Error(`Private key from ${source} is invalid: ${err.message}`);
+    console.error(`${TAG} key invalid (${source}): ${err.code || 'parse error'}`);
+    throw new Error(`Private key from ${source} is invalid`);
   }
-
-  try {
-    const keyObj = crypto.createPrivateKey(normalized);
-    const testPayload = Buffer.from('test-payload-for-signing');
-    const sig = crypto.sign('RSA-SHA256', testPayload, keyObj);
-    console.log(`${TAG} PASS: crypto.sign OK (sig length: ${sig.length})`);
-  } catch (err: any) {
-    console.error(`${TAG} FAIL: crypto.sign error: ${err.message}`);
-    throw new Error(`Private key from ${source} cannot sign: ${err.message}`);
-  }
-
+  console.log(`${TAG} key OK (${source})`);
+  validatedKeys.set(raw, normalized);
   return normalized;
 }
 
-async function getClient(businessId: string): Promise<{ sheets: any; config: GoogleSheetsConfig }> {
-  const db = supabaseAdmin();
-  console.log(`${TAG} getClient called for businessId: ${businessId}`);
+/** JWT clients keep their access token between calls, so reuse them. */
+const authClients = new Map<string, InstanceType<typeof google.auth.JWT>>();
 
+async function loadCredentials(businessId: string): Promise<{ clientEmail: string; privateKey: string; config: GoogleSheetsConfig }> {
+  const db = supabaseAdmin();
   const { data: integration, error: intErr } = await db
     .from('business_integrations')
     .select('config')
@@ -163,11 +74,10 @@ async function getClient(businessId: string): Promise<{ sheets: any; config: Goo
     .eq('type', 'google_sheets')
     .eq('is_enabled', true)
     .maybeSingle();
-
   if (intErr) console.error(`${TAG} business_integrations query error:`, intErr.message);
 
-  let config = (integration?.config as unknown as GoogleSheetsConfig) || {};
-  let keySource = 'business_integration';
+  let config = (integration?.config as unknown as GoogleSheetsConfig) || ({} as GoogleSheetsConfig);
+  let keySource = config.private_key ? 'business' : 'env';
 
   if (!config.client_email || !config.private_key) {
     const { data: globalSettings, error: gsErr } = await db
@@ -175,80 +85,132 @@ async function getClient(businessId: string): Promise<{ sheets: any; config: Goo
       .select('value')
       .eq('id', 'integrations_global')
       .maybeSingle();
-
     if (gsErr) console.error(`${TAG} system_settings query error:`, gsErr.message);
-
-    const globalConfig = (globalSettings?.value as any)?.google_sheets || {};
-    const hasGlobalSA = !!globalConfig.default_service_account?.private_key;
-    const hasEnvVar = !!process.env.GOOGLE_SHEETS_PRIVATE_KEY;
-
-    if (config.private_key) {
-      keySource = 'business_integration';
-    } else if (hasGlobalSA) {
-      keySource = 'system_settings_global';
-    } else {
-      keySource = 'env_var';
-    }
-
+    const globalSA = (globalSettings?.value as any)?.google_sheets?.default_service_account || {};
+    if (!config.private_key && globalSA.private_key) keySource = 'global';
     config = {
       ...config,
-      client_email: config.client_email || globalConfig.default_service_account?.client_email || process.env.GOOGLE_SHEETS_CLIENT_EMAIL,
-      private_key: config.private_key || globalConfig.default_service_account?.private_key || process.env.GOOGLE_SHEETS_PRIVATE_KEY,
+      client_email: config.client_email || globalSA.client_email || process.env.GOOGLE_SHEETS_CLIENT_EMAIL,
+      private_key: config.private_key || globalSA.private_key || process.env.GOOGLE_SHEETS_PRIVATE_KEY,
     };
   }
 
   if (!config.client_email || !config.private_key) {
-    const missing = [];
-    if (!config.client_email) missing.push('client_email');
-    if (!config.private_key) missing.push('private_key');
-    throw new Error(`Google Sheets integration is not fully configured. Missing: ${missing.join(', ')}`);
+    throw new Error('Google Sheets integration is not fully configured');
   }
 
   const isEncrypted = /^[0-9a-f]+:[0-9a-f]+:[0-9a-f]+$/i.test(config.private_key);
-
-  let privateKeyRaw: string;
+  let raw: string;
   try {
-    privateKeyRaw = isEncrypted ? decrypt(config.private_key) : config.private_key;
-    if (isEncrypted) {
-      keySource += ' (decrypted)';
-    }
-  } catch (decryptErr: any) {
-    throw new Error(`Failed to decrypt private key: ${decryptErr.message}`);
+    raw = isEncrypted ? decrypt(config.private_key) : config.private_key;
+  } catch {
+    throw new Error('Failed to decrypt the Google Sheets private key');
   }
 
   let privateKey: string;
   try {
-    privateKey = validatePrivateKey(privateKeyRaw, keySource);
-  } catch (validationErr: any) {
+    privateKey = validatePrivateKey(raw, keySource);
+  } catch (err) {
     const envKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
-    if (envKey && envKey !== config.private_key) {
-      try {
-        privateKey = validatePrivateKey(envKey, 'env_var_fallback');
-      } catch (fallbackErr: any) {
-        throw validationErr;
-      }
-    } else {
-      throw validationErr;
-    }
+    if (!envKey || envKey === config.private_key) throw err;
+    privateKey = validatePrivateKey(envKey, 'env_fallback');
   }
-
-  const auth = new google.auth.JWT({
-    email: config.client_email,
-    key: privateKey,
-    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
-  });
-
-  await auth.getAccessToken();
-
-  return {
-    sheets: google.sheets({ version: 'v4', auth }),
-    config
-  };
+  return { clientEmail: config.client_email, privateKey, config };
 }
 
+export async function getClient(businessId: string): Promise<{ sheets: any; config: GoogleSheetsConfig; clientEmail: string }> {
+  const { clientEmail, privateKey, config } = await loadCredentials(businessId);
+  const cacheKey = `${clientEmail}|${crypto.createHash('sha256').update(privateKey).digest('hex')}`;
+  let auth = authClients.get(cacheKey);
+  if (!auth) {
+    auth = new google.auth.JWT({
+      email: clientEmail,
+      key: privateKey,
+      scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    });
+    authClients.set(cacheKey, auth);
+  }
+  return { sheets: google.sheets({ version: 'v4', auth }), config, clientEmail };
+}
+
+// ------------------------------------------------------------
+// Reading
+// ------------------------------------------------------------
+
+export type SheetErrorKind = 'not_shared' | 'tab_not_found' | 'unavailable';
+
+/** Classifies a Google API error without exposing its text to customers. */
+export function classifySheetError(err: any): SheetErrorKind {
+  const status = Number(err?.code ?? err?.status ?? err?.response?.status);
+  const msg = String(err?.message ?? '');
+  if (status === 403 || status === 404) return 'not_shared';
+  if (status === 400 && /unable to parse range/i.test(msg)) return 'tab_not_found';
+  return 'unavailable';
+}
+
+export class SheetReadError extends Error {
+  constructor(public kind: SheetErrorKind, cause: unknown) {
+    super(`Google Sheets read failed (${kind}): ${String((cause as any)?.message ?? cause)}`);
+    this.name = 'SheetReadError';
+  }
+}
+
+/** A1 range for a whole tab; quoted so names with spaces work. */
+function tabRange(tab: string): string {
+  return `'${(tab || 'Sheet1').replace(/'/g, "''")}'`;
+}
+
+const TAB_CACHE_TTL_MS = 60_000;
+const TAB_CACHE_MAX = 200;
+const tabCache = new Map<string, { at: number; rows: unknown[][] }>();
+
 /**
- * Fetch all enabled spreadsheets for a business from the new table.
+ * Reads every used row of a tab (no column or row cap). Results are cached
+ * for 60 seconds per spreadsheet + tab so follow-up questions and bursts of
+ * chats don't refetch the whole sheet. `fresh` skips the cache (setup checks).
  */
+export async function readTab(sheets: any, spreadsheetId: string, tab: string, fresh = false): Promise<{ header: unknown[]; rows: unknown[][] }> {
+  const key = `${spreadsheetId}|${tab}`;
+  const hit = tabCache.get(key);
+  let values: unknown[][];
+  if (!fresh && hit && Date.now() - hit.at < TAB_CACHE_TTL_MS) {
+    values = hit.rows;
+  } else {
+    try {
+      const response = await sheets.spreadsheets.values.get({ spreadsheetId, range: tabRange(tab) });
+      values = (response.data.values as unknown[][]) || [];
+    } catch (err) {
+      throw new SheetReadError(classifySheetError(err), err);
+    }
+    if (tabCache.size >= TAB_CACHE_MAX) tabCache.delete(tabCache.keys().next().value as string);
+    tabCache.set(key, { at: Date.now(), rows: values });
+  }
+  return { header: values[0] || [], rows: values.slice(1) };
+}
+
+/** Tab titles and row counts, for the settings "Check sheet" button. */
+export async function listTabs(sheets: any, spreadsheetId: string): Promise<{ title: string; tabs: Array<{ title: string; rowCount: number }> }> {
+  try {
+    const res = await sheets.spreadsheets.get({
+      spreadsheetId,
+      fields: 'properties.title,sheets.properties(title,gridProperties.rowCount)',
+    });
+    return {
+      title: res.data.properties?.title || '',
+      tabs: (res.data.sheets || []).map((s: any) => ({
+        title: s.properties?.title || '',
+        rowCount: s.properties?.gridProperties?.rowCount || 0,
+      })),
+    };
+  } catch (err) {
+    throw new SheetReadError(classifySheetError(err), err);
+  }
+}
+
+// ------------------------------------------------------------
+// Spreadsheet records
+// ------------------------------------------------------------
+
 export async function getBusinessSpreadsheets(businessId: string): Promise<BusinessSpreadsheet[]> {
   const db = supabaseAdmin();
   const { data, error } = await db
@@ -257,7 +219,6 @@ export async function getBusinessSpreadsheets(businessId: string): Promise<Busin
     .eq('business_id', businessId)
     .eq('is_enabled', true)
     .order('name');
-
   if (error) {
     console.error(`${TAG} getBusinessSpreadsheets error:`, error.message);
     return [];
@@ -265,10 +226,16 @@ export async function getBusinessSpreadsheets(businessId: string): Promise<Busin
   return data || [];
 }
 
+/** The WhatsApp number of a contact, used for phone-checked sheets. */
+export async function getContactPhone(contactId: string | null | undefined): Promise<string | null> {
+  if (!contactId) return null;
+  const { data } = await supabaseAdmin().from('contacts').select('phone').eq('id', contactId).maybeSingle();
+  return (data?.phone as string) || null;
+}
+
 /**
  * Thrown by `lookupRow` when the business has no spreadsheet configured at all —
- * the ONLY failure that happens before any Google Sheets API call. Callers use
- * it to skip credit charging (a lookup that never reached the API isn't billed).
+ * the only failure that happens before any Google Sheets call.
  */
 export class SheetsNotConfiguredError extends Error {
   constructor(message = 'No spreadsheets configured for this business') {
@@ -277,22 +244,158 @@ export class SheetsNotConfiguredError extends Error {
   }
 }
 
+interface SheetTarget {
+  label: string;
+  spreadsheetId: string;
+  tab: string;
+  referenceColumn: string | null;
+  returnColumns: string | null;
+  matchType: MatchType;
+  phoneColumn: string | null;
+}
+
+function targetOf(s: BusinessSpreadsheet): SheetTarget {
+  return {
+    label: s.name,
+    spreadsheetId: s.spreadsheet_id,
+    tab: s.sheet_name || 'Sheet1',
+    referenceColumn: s.reference_column || null,
+    returnColumns: s.return_columns || null,
+    matchType: s.match_type === 'contains' ? 'contains' : 'exact',
+    phoneColumn: s.phone_column || null,
+  };
+}
+
+/** What the AI is told when a sheet can't be read. Detail stays in the logs. */
+function friendlyError(label: string, kind: SheetErrorKind): string {
+  if (kind === 'not_shared') {
+    return `[${label}] HopeChat can't open this spreadsheet right now (it may not be shared with HopeChat). Tell the customer the information is temporarily unavailable and a team member will follow up.`;
+  }
+  return `[${label}] The information is temporarily unavailable. Tell the customer to try again a little later.`;
+}
+
+/** Runs one sheet's lookup. `billable` is true only when data was read. */
+export async function searchTarget(
+  sheets: any,
+  target: SheetTarget,
+  query: string,
+  senderPhone: string | null,
+  businessId?: string,
+): Promise<{ text: string; billable: boolean; found: boolean }> {
+  try {
+    const { header, rows } = await readTab(sheets, target.spreadsheetId, target.tab);
+    if (header.length === 0) return { text: `[${target.label}] Spreadsheet is empty.`, billable: true, found: false };
+    const result = matchRows(header, rows, {
+      query,
+      referenceColumn: target.referenceColumn,
+      matchType: target.matchType,
+      phoneColumn: target.phoneColumn,
+      senderPhone,
+    });
+    if (result.status === 'missing_column') {
+      console.error(`${TAG} "${target.label}": column "${result.column}" not found in tab "${target.tab}"`);
+    }
+    void logHttpEvent({
+      businessId,
+      direction: 'system',
+      service: 'google-sheets',
+      endpoint: 'searchTarget',
+      payload: { spreadsheet: target.label, tab: target.tab, status: result.status, matchType: target.matchType, phoneChecked: !!target.phoneColumn, rows: rows.length },
+      note: `${result.status} in "${target.label}"`,
+    });
+    return {
+      text: describeMatch(target.label, query, header, result, target.returnColumns),
+      billable: true,
+      found: result.status === 'ok',
+    };
+  } catch (err: any) {
+    const kind: SheetErrorKind = err instanceof SheetReadError ? err.kind : 'unavailable';
+    console.error(`${TAG} "${target.label}" read failed (${kind}):`, err?.message);
+    return { text: friendlyError(target.label, kind), billable: false, found: false };
+  }
+}
+
 /**
- * Find a row by searching a column for a specific value.
- * @param spreadsheetId - Optional. If not provided, uses the first enabled spreadsheet from the new table.
+ * AI tool: search one named spreadsheet, or all of them. `billable` is true
+ * when at least one sheet was actually read, so failed reads aren't charged.
  */
-export async function lookupRow(businessId: string, sheetName: string, searchColumn: string, searchValue: string, spreadsheetId?: string) {
-  const { sheets } = await getClient(businessId);
-
-  let targetSpreadsheetId = spreadsheetId;
-
-  if (!targetSpreadsheetId) {
+export async function searchSheets(
+  businessId: string,
+  query: string,
+  spreadsheetName?: string,
+  senderPhone?: string | null,
+): Promise<{ text: string; billable: boolean }> {
+  try {
     const spreadsheets = await getBusinessSpreadsheets(businessId);
-    if (spreadsheets.length > 0) {
-      targetSpreadsheetId = spreadsheets[0].spreadsheet_id;
+    let targets: SheetTarget[];
+
+    if (spreadsheets.length === 0) {
+      // Legacy single-sheet config on the integration row.
+      const { data: integration } = await supabaseAdmin()
+        .from('business_integrations')
+        .select('config')
+        .eq('business_id', businessId)
+        .eq('type', 'google_sheets')
+        .eq('is_enabled', true)
+        .maybeSingle();
+      const cfg = (integration?.config as any) || {};
+      if (!cfg.spreadsheet_id) {
+        return { text: 'No spreadsheets are configured. Tell the customer this information is not available here.', billable: false };
+      }
+      targets = [{
+        label: cfg.sheet_name || 'Spreadsheet',
+        spreadsheetId: cfg.spreadsheet_id,
+        tab: cfg.sheet_name || 'Sheet1',
+        referenceColumn: cfg.reference_column || null,
+        returnColumns: cfg.return_columns || null,
+        matchType: 'contains',
+        phoneColumn: null,
+      }];
+    } else if (spreadsheetName) {
+      const sheet = spreadsheets.find((s) => s.name.toLowerCase() === spreadsheetName.trim().toLowerCase());
+      if (!sheet) {
+        return { text: `Spreadsheet "${spreadsheetName}" not found. Available: ${spreadsheets.map((s) => s.name).join(', ')}`, billable: false };
+      }
+      targets = [targetOf(sheet)];
     } else {
-      const db = supabaseAdmin();
-      const { data: integration } = await db
+      targets = spreadsheets.map(targetOf);
+    }
+
+    const { sheets } = await getClient(businessId);
+    const results = await Promise.all(targets.map((t) => searchTarget(sheets, t, query, senderPhone ?? null, businessId)));
+    const billable = results.some((r) => r.billable);
+    if (targets.length > 1) {
+      const found = results.filter((r) => r.found);
+      if (found.length > 0) return { text: found.map((r) => r.text).join('\n\n=====\n\n'), billable };
+    }
+    return { text: results.map((r) => r.text).join('\n\n'), billable };
+  } catch (err: any) {
+    console.error(`${TAG} searchSheets failed:`, err?.message);
+    return { text: 'The information is temporarily unavailable. Tell the customer to try again a little later.', billable: false };
+  }
+}
+
+/**
+ * Automation step: find one row by exact value in a column. Uses the same
+ * reader and matching rules as the AI. When the target matches a saved
+ * spreadsheet with a phone column, only the sender's own row is returned.
+ * Returns null when no row matches; throws when the sheet can't be read.
+ */
+export async function lookupRow(
+  businessId: string,
+  sheetName: string,
+  searchColumn: string,
+  searchValue: string,
+  spreadsheetId?: string,
+  senderPhone?: string | null,
+): Promise<Record<string, string> | null> {
+  const spreadsheets = await getBusinessSpreadsheets(businessId);
+  let targetId = spreadsheetId;
+  if (!targetId) {
+    if (spreadsheets.length > 0) {
+      targetId = spreadsheets[0].spreadsheet_id;
+    } else {
+      const { data: integration } = await supabaseAdmin()
         .from('business_integrations')
         .select('config')
         .eq('business_id', businessId)
@@ -301,195 +404,33 @@ export async function lookupRow(businessId: string, sheetName: string, searchCol
         .maybeSingle();
       const cfg = (integration?.config as any) || {};
       if (!cfg.spreadsheet_id) throw new SheetsNotConfiguredError();
-      targetSpreadsheetId = cfg.spreadsheet_id;
+      targetId = cfg.spreadsheet_id as string;
     }
   }
+  const saved = spreadsheets.find(
+    (s) => s.spreadsheet_id === targetId && (s.sheet_name || 'Sheet1').toLowerCase() === (sheetName || 'Sheet1').toLowerCase(),
+  );
 
-  const response = await sheets.spreadsheets.values.get({
-    spreadsheetId: targetSpreadsheetId,
-    range: `${sheetName}!A1:Z1000`,
+  const { sheets } = await getClient(businessId);
+  const { header, rows } = await readTab(sheets, targetId!, sheetName);
+  if (header.length === 0) return null;
+  if (findHeader(header, searchColumn) === -1) {
+    throw new Error(`Column "${searchColumn}" not found in sheet "${sheetName}"`);
+  }
+  const result = matchRows(header, rows, {
+    query: searchValue,
+    referenceColumn: searchColumn,
+    matchType: 'exact',
+    phoneColumn: saved?.phone_column || null,
+    senderPhone,
+    limit: 1,
   });
-
-  const rows = response.data.values;
-  if (!rows || rows.length === 0) return null;
-
-  const header = rows[0];
-  const colIndex = header.indexOf(searchColumn);
-  if (colIndex === -1) throw new Error(`Column "${searchColumn}" not found in sheet "${sheetName}"`);
-
-  const foundRow = rows.find((r: any) => String(r[colIndex]).toLowerCase() === String(searchValue).toLowerCase());
-  if (!foundRow) return null;
-
-  const result: Record<string, string> = {};
-  header.forEach((h: any, i: any) => {
-    result[h] = foundRow[i] ?? '';
+  if (result.status === 'missing_column') throw new Error(`Column "${result.column}" not found in sheet "${sheetName}"`);
+  if (result.status !== 'ok') return null;
+  const row: Record<string, string> = {};
+  header.forEach((h, i) => {
+    const name = String(h ?? '').trim();
+    if (name) row[name] = String(result.rows[0][i] ?? '');
   });
-
-  return result;
-}
-
-/**
- * Search all enabled spreadsheets for AI tool calling.
- * Returns results tagged with the spreadsheet name so the AI knows which data came from where.
- *
- * The result includes `apiCalled` — whether the Google Sheets API was actually
- * invoked — so callers can bill `spreadsheet_lookup` credits only when Google
- * was really queried (config early-returns and "no spreadsheets" skip it).
- */
-export async function searchSheets(businessId: string, query: string, spreadsheetName?: string): Promise<{ text: string; apiCalled: boolean }> {
-  try {
-    const { sheets } = await getClient(businessId);
-    const spreadsheets = await getBusinessSpreadsheets(businessId);
-
-    // Fallback: if no spreadsheets in the new table, try the old integration config
-    if (spreadsheets.length === 0) {
-      const db = supabaseAdmin();
-      const { data: integration } = await db
-        .from('business_integrations')
-        .select('config')
-        .eq('business_id', businessId)
-        .eq('type', 'google_sheets')
-        .eq('is_enabled', true)
-        .maybeSingle();
-      const cfg = (integration?.config as any) || {};
-      if (cfg.spreadsheet_id) {
-        return await searchSingleSheet(sheets, cfg.spreadsheet_id, cfg.reference_column, cfg.return_columns, query, cfg.sheet_name || 'Sheet1');
-      }
-      return { text: 'No spreadsheets are configured. Ask the business owner to add spreadsheets in Settings > Integrations.', apiCalled: false };
-    }
-
-    void logHttpEvent({
-      businessId,
-      direction: 'system',
-      service: 'google-sheets',
-      endpoint: 'searchSheets',
-      payload: { query, spreadsheets: spreadsheets.map(s => ({ name: s.name, id: s.spreadsheet_id, sheet: s.sheet_name || 'Sheet1', ref_col: s.reference_column })) },
-      note: `searching ${spreadsheets.length} spreadsheet(s)`,
-    });
-
-    if (spreadsheetName) {
-      const sheet = spreadsheets.find(s => s.name.toLowerCase() === spreadsheetName.toLowerCase());
-      if (!sheet) return { text: `Spreadsheet "${spreadsheetName}" not found. Available: ${spreadsheets.map(s => s.name).join(', ')}`, apiCalled: false };
-      return await searchSingleSheet(
-        sheets,
-        sheet.spreadsheet_id,
-        sheet.reference_column,
-        sheet.return_columns || undefined,
-        query,
-        sheet.sheet_name || 'Sheet1',
-        sheet.name
-      );
-    }
-
-    const allResults: string[] = [];
-    let calledApi = false;
-    for (const sheet of spreadsheets) {
-      const result = await searchSingleSheet(
-        sheets,
-        sheet.spreadsheet_id,
-        sheet.reference_column,
-        sheet.return_columns || undefined,
-        query,
-        sheet.sheet_name || 'Sheet1',
-        sheet.name
-      );
-      allResults.push(result.text);
-      calledApi = calledApi || result.apiCalled;
-    }
-
-    const noMatchPrefix = `No matches found for "${query}"`;
-    const allNoMatch = allResults.every(r => r.includes(noMatchPrefix));
-    if (allNoMatch) {
-      return { text: `No records found matching "${query}".`, apiCalled: calledApi };
-    }
-
-    return { text: allResults.join('\n\n=====\n\n'), apiCalled: calledApi };
-  } catch (err: any) {
-    console.error(`${TAG} searchSheets FAILED:`, {
-      message: err.message,
-      code: err.code,
-      name: err.name,
-    });
-    return { text: `Error searching spreadsheets: ${err.message}`, apiCalled: false };
-  }
-}
-
-async function searchSingleSheet(
-  sheets: any,
-  spreadsheetId: string,
-  referenceColumn: string | undefined,
-  returnColumns: string | undefined,
-  query: string,
-  sheetName: string,
-  spreadsheetName?: string
-): Promise<{ text: string; apiCalled: boolean }> {
-  try {
-    const range = `${sheetName}!A:Z`;
-    void logHttpEvent({
-      direction: 'system',
-      service: 'google-sheets',
-      endpoint: 'searchSingleSheet',
-      payload: { spreadsheetId, spreadsheetName, sheetName, range, query },
-      note: `querying "${spreadsheetName || spreadsheetId}"`,
-    });
-
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId,
-      range,
-    });
-
-    const rows = response.data.values;
-    if (!rows || rows.length < 2) return { text: `[${spreadsheetName || spreadsheetId}] Spreadsheet is empty.`, apiCalled: true };
-
-    const header = rows[0];
-    const refCol = referenceColumn?.trim();
-    const retColsRaw = returnColumns?.trim();
-
-    let refColIndex = -1;
-    if (refCol) {
-      refColIndex = header.findIndex((h: any) => String(h).toLowerCase() === refCol.toLowerCase());
-    }
-
-    const results = rows.slice(1).filter((row: any) => {
-      if (refColIndex !== -1) {
-        const cellValue = row[refColIndex];
-        return cellValue !== undefined && String(cellValue).toLowerCase().includes(query.toLowerCase());
-      } else {
-        return row.some((cell: any) => String(cell).toLowerCase().includes(query.toLowerCase()));
-      }
-    });
-
-    void logHttpEvent({
-      direction: 'system',
-      service: 'google-sheets',
-      endpoint: 'searchSingleSheet',
-      payload: { spreadsheetName, rowsReturned: rows?.length, refColIndex, matchedRows: results.length, query, refCol },
-      note: `matched ${results.length} of ${rows?.length ?? 0} rows in "${spreadsheetName || spreadsheetId}"`,
-    });
-
-    if (results.length === 0) {
-      return { text: `[${spreadsheetName || sheetName}] No matches found for "${query}".`, apiCalled: true };
-    }
-
-    let columnsToReturn: string[] = [];
-    if (retColsRaw) {
-      columnsToReturn = retColsRaw.split(',').map(c => c.trim().toLowerCase());
-    }
-
-    const formatted = results.slice(0, 5).map((row: any) => {
-      return header
-        .map((h: any, i: any) => {
-          const isAllowed = columnsToReturn.length === 0 || columnsToReturn.includes(String(h).trim().toLowerCase());
-          if (!isAllowed) return null;
-          return `${h}: ${row[i] ?? ''}`;
-        })
-        .filter((val: any) => val !== null)
-        .join(', ');
-    }).join('\n---\n');
-
-    const label = spreadsheetName || sheetName;
-    return { text: `Spreadsheet "${label}":\n${formatted}`, apiCalled: true };
-  } catch (err: any) {
-    return { text: `[${spreadsheetName || spreadsheetId}] Error: ${err.message}`, apiCalled: true };
-  }
+  return row;
 }

@@ -58,6 +58,10 @@ export const FAQS: { q: string; a: string }[] = [
     a: "Yes. Every successful Mobile Money or card payment has a receipt under Settings → Plan & Billing → Transaction history. Open it and choose Download PDF to save or print it for your accounts. Each receipt shows your business name, the date, the payment method and reference, and what you paid for.",
   },
   {
+    q: "Can customers look up their own records from my Google Sheet?",
+    a: "Yes. Connect a Google Sheet (order status, exam results, balances, prices) and the AI answers from it on WhatsApp. Paste the sheet link and press Check sheet, and HopeChat confirms it can read it, then you pick the search column and the columns it may share from the sheet's real headers. For private data, choose a phone column: a row is only shared when its phone number matches the WhatsApp number asking, so a parent sees only their own child's results. IDs must match exactly, so nobody can guess their way into other rows, and a free Try it box shows exactly what a customer would get. Each lookup uses one credit, only when the sheet is actually read.",
+  },
+  {
     q: "Can I export reports from my dashboard?",
     a: "Yes. Choose Export on the dashboard, pick the last 7, 30 or 90 days or any custom date range up to a year, and download a CSV that opens in Excel or Google Sheets. It lists, for each day, new conversations, messages received and sent, AI replies and new contacts, with totals at the bottom.",
   },

@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     if (!profile?.business_id) return NextResponse.json({ error: 'Business not found' }, { status: 404 });
 
     const body = await req.json();
-    const { name, description, spreadsheet_id, sheet_name, reference_column, return_columns } = body;
+    const { name, description, spreadsheet_id, sheet_name, reference_column, return_columns, match_type, phone_column } = body;
 
     if (!name || !name.trim()) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     if (!spreadsheet_id || !spreadsheet_id.trim()) return NextResponse.json({ error: 'Spreadsheet ID is required' }, { status: 400 });
@@ -61,6 +61,10 @@ export async function POST(req: Request) {
         sheet_name: sheet_name?.trim() || 'Sheet1',
         reference_column: reference_column.trim(),
         return_columns: return_columns?.trim() || null,
+        // Only sent when set, so saving still works before migration 073
+        // (the column default is 'exact').
+        ...(match_type === 'contains' ? { match_type: 'contains' } : {}),
+        ...(phone_column?.trim() ? { phone_column: phone_column.trim() } : {}),
       })
       .select()
       .single();
@@ -89,7 +93,7 @@ export async function PUT(req: Request) {
     if (!profile?.business_id) return NextResponse.json({ error: 'Business not found' }, { status: 404 });
 
     const body = await req.json();
-    const { id, name, description, spreadsheet_id, sheet_name, reference_column, return_columns, is_enabled } = body;
+    const { id, name, description, spreadsheet_id, sheet_name, reference_column, return_columns, is_enabled, match_type, phone_column } = body;
 
     if (!id) return NextResponse.json({ error: 'Spreadsheet ID is required' }, { status: 400 });
 
@@ -101,6 +105,8 @@ export async function PUT(req: Request) {
     if (reference_column !== undefined) updateData.reference_column = reference_column.trim();
     if (return_columns !== undefined) updateData.return_columns = return_columns?.trim() || null;
     if (is_enabled !== undefined) updateData.is_enabled = is_enabled;
+    if (match_type === 'exact' || match_type === 'contains') updateData.match_type = match_type;
+    if (phone_column !== undefined) updateData.phone_column = phone_column?.trim() || null;
     updateData.updated_at = new Date().toISOString();
 
     const { data, error } = await supabase

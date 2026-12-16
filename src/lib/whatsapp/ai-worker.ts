@@ -454,7 +454,7 @@ async function executeAiJob(job: any): Promise<void> {
   if (sheetsIntegration && sheetsIntegration.is_enabled) {
     const { data: spreadsheets } = await db
       .from('business_spreadsheets')
-      .select('name, description, reference_column, return_columns')
+      .select('name, description, reference_column, return_columns, phone_column')
       .eq('business_id', job.business_id)
       .eq('is_enabled', true)
       .order('name');
@@ -464,6 +464,8 @@ async function executeAiJob(job: any): Promise<void> {
       spreadsheets.forEach((s, i) => {
         systemInstruction += `${i + 1}. "${s.name}"`;
         if (s.description) systemInstruction += ` — ${s.description}`;
+        if (s.reference_column) systemInstruction += `. Ask the customer for their ${s.reference_column}`;
+        if (s.phone_column) systemInstruction += `. Private: results are only shared with the phone number registered in the sheet — if nothing is found, suggest the customer messages from that number or contacts the business`;
         systemInstruction += `\n`;
       });
       systemInstruction += `\nWhen a customer asks for business data, determine which spreadsheet is most relevant and ask them for the reference value (e.g., Order ID, Student ID, Defect ID). Once they provide it, call search_business_data with:\n- "query": ONLY the value the customer gave (e.g., "1002", "DEF-1155") — no extra words or labels\n- "spreadsheet": the name of the spreadsheet to search (e.g., "Products")\n\n`;

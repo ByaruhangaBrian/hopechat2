@@ -389,6 +389,12 @@ export interface BusinessSpreadsheet {
   sheet_name: string;
   reference_column: string;
   return_columns?: string | null;
+  /** 'exact' (IDs, phone numbers) or 'contains' (product names). */
+  match_type?: 'exact' | 'contains' | null;
+  /** When set, only rows whose phone here matches the WhatsApp sender are returned. */
+  phone_column?: string | null;
+  last_checked_at?: string | null;
+  last_check_ok?: boolean | null;
   is_enabled: boolean;
   created_at: string;
   updated_at: string;

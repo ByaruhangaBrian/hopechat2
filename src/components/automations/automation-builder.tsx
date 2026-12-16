@@ -45,6 +45,7 @@ import {
 import type {
   Automation,
   AutomationStepType,
+  BusinessSpreadsheet,
   AutomationTriggerType,
   KeywordMatchTriggerConfig,
 } from "@/types"
@@ -1150,6 +1151,17 @@ function StepEditor({
     case "lookup_spreadsheet":
       return (
         <>
+          <SavedSheetPicker
+            spreadsheetId={(cfg.spreadsheet_id as string) ?? ""}
+            sheetName={(cfg.sheet_name as string) ?? ""}
+            onPick={(sheet) =>
+              set({
+                spreadsheet_id: sheet.spreadsheet_id,
+                sheet_name: sheet.sheet_name || "Sheet1",
+                search_column: (cfg.search_column as string) || sheet.reference_column,
+              })
+            }
+          />
           <FieldBlock label="Sheet name">
             <Input
               value={(cfg.sheet_name as string) ?? "Sheet1"}
@@ -1234,6 +1246,68 @@ function StepEditor({
     default:
       return null
   }
+}
+
+/**
+ * Picks one of the business's saved spreadsheets (Settings → Integrations)
+ * for a "Lookup Spreadsheet" step, so owners don't paste raw IDs. Phone-checked
+ * sheets stay private here too: only the contact's own row is returned.
+ */
+function SavedSheetPicker({
+  spreadsheetId,
+  sheetName,
+  onPick,
+}: {
+  spreadsheetId: string
+  sheetName: string
+  onPick: (sheet: BusinessSpreadsheet) => void
+}) {
+  const [sheets, setSheets] = useState<BusinessSpreadsheet[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetch("/api/integrations/google-sheets/spreadsheets")
+      .then((r) => (r.ok ? r.json() : { spreadsheets: [] }))
+      .then((d) => { if (alive) setSheets(d.spreadsheets || []) })
+      .catch(() => { if (alive) setSheets([]) })
+    return () => { alive = false }
+  }, [])
+
+  if (!sheets || sheets.length === 0) {
+    return (
+      <p className="mb-2 text-[11px] text-muted-foreground/70">
+        {sheets ? "No saved spreadsheets yet. Add one in Settings → Integrations → Google Sheets, or fill the fields below." : "Loading spreadsheets…"}
+      </p>
+    )
+  }
+  const current = sheets.find(
+    (s) => s.spreadsheet_id === spreadsheetId && (s.sheet_name || "Sheet1").toLowerCase() === (sheetName || "Sheet1").toLowerCase(),
+  )
+  return (
+    <FieldBlock label="Spreadsheet">
+      <select
+        value={current?.id ?? ""}
+        onChange={(e) => {
+          const sheet = sheets.find((s) => s.id === e.target.value)
+          if (sheet) onPick(sheet)
+        }}
+        className="h-9 w-full rounded-md border border-border bg-muted px-2 text-sm text-foreground"
+      >
+        <option value="">{spreadsheetId ? "Custom (set below)" : "Choose a saved spreadsheet"}</option>
+        {sheets.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}{s.phone_column ? " (private, phone-checked)" : ""}
+          </option>
+        ))}
+      </select>
+      {current && (
+        <p className="mt-1 text-[10px] text-muted-foreground/70">
+          Columns: search by {current.reference_column}
+          {current.return_columns ? `; shares ${current.return_columns}` : ""}
+          {current.phone_column ? `; only the contact's own row (matched on ${current.phone_column})` : ""}
+        </p>
+      )}
+    </FieldBlock>
+  )
 }
 
 function FieldBlock({

@@ -245,7 +245,13 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
 ## Integrations (live today)
 
 - WhatsApp Cloud API (official Meta)
-- Google Sheets (live lookups for the AI and automations)
+- Google Sheets (live lookups for the AI and automations). Setup: paste the
+  sheet link, press Check sheet (it says if the sheet isn't shared with
+  HopeChat yet), then pick the search column and the columns the AI may
+  share. Optional phone column: a row is only shared with the WhatsApp
+  number in that row, so results and balances stay private. IDs match
+  exactly by default; "partial" matching is for product names. A free
+  "Try it" box shows what a customer would get.
 - Cal.com (bookings)
 - Webhooks and REST API (connect your own systems, or tools such as
   Zapier, Make or n8n through webhooks)

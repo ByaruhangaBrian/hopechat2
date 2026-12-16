@@ -4,11 +4,9 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { TableProperties, Plus, Pencil, Trash2, ExternalLink, Info, Copy, AlertCircle } from 'lucide-react';
+import { TableProperties, Plus, Pencil, Trash2, ExternalLink, Info, Copy, AlertCircle, ShieldCheck } from 'lucide-react';
+import { SpreadsheetForm } from './spreadsheet-form';
 import { BusinessSpreadsheet } from '@/types';
 import { ConfirmationModal } from '@/components/ui/confirmation-modal';
 
@@ -17,24 +15,8 @@ export function SpreadsheetManager({ globalBotEmail }: { globalBotEmail?: string
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BusinessSpreadsheet | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    spreadsheet_url: '',
-    sheet_name: 'Sheet1',
-    reference_column: '',
-    return_columns: '',
-    is_enabled: true,
-  });
-
-  const extractSpreadsheetId = (val: string): string => {
-    const match = val.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-    return match ? match[1] : val.trim();
-  };
 
   const fetchSpreadsheets = async () => {
     try {
@@ -53,77 +35,29 @@ export function SpreadsheetManager({ globalBotEmail }: { globalBotEmail?: string
   }, []);
 
   const resetForm = () => {
-    setForm({
-      name: '',
-      description: '',
-      spreadsheet_url: '',
-      sheet_name: 'Sheet1',
-      reference_column: '',
-      return_columns: '',
-      is_enabled: true,
-    });
     setEditingId(null);
     setShowForm(false);
   };
 
   const openEdit = (sheet: BusinessSpreadsheet) => {
-    setForm({
-      name: sheet.name,
-      description: sheet.description || '',
-      spreadsheet_url: sheet.spreadsheet_id,
-      sheet_name: sheet.sheet_name || 'Sheet1',
-      reference_column: sheet.reference_column,
-      return_columns: sheet.return_columns || '',
-      is_enabled: sheet.is_enabled,
-    });
     setEditingId(sheet.id);
     setShowForm(true);
   };
 
-  const handleSave = async () => {
-    const sheetId = extractSpreadsheetId(form.spreadsheet_url);
-    if (!form.name.trim()) { toast.error('Spreadsheet name is required'); return; }
-    if (!sheetId) { toast.error('Spreadsheet ID or URL is required'); return; }
-    if (!form.reference_column.trim()) { toast.error('Reference column is required'); return; }
+  const editingSheet = editingId ? spreadsheets.find((s) => s.id === editingId) || null : null;
 
-    setSaving(true);
+  const setExact = async (sheet: BusinessSpreadsheet) => {
     try {
-      const payload: any = {
-        name: form.name.trim(),
-        description: form.description.trim() || null,
-        spreadsheet_id: sheetId,
-        sheet_name: form.sheet_name.trim() || 'Sheet1',
-        reference_column: form.reference_column.trim(),
-        return_columns: form.return_columns.trim() || null,
-      };
-
-      let res;
-      if (editingId) {
-        res = await fetch('/api/integrations/google-sheets/spreadsheets', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingId, ...payload, is_enabled: form.is_enabled }),
-        });
-      } else {
-        res = await fetch('/api/integrations/google-sheets/spreadsheets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Save failed');
-      }
-
-      toast.success(editingId ? 'Spreadsheet updated' : 'Spreadsheet added');
-      resetForm();
+      const res = await fetch('/api/integrations/google-sheets/spreadsheets', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sheet.id, match_type: 'exact' }),
+      });
+      if (!res.ok) throw new Error('Could not update the spreadsheet');
+      toast.success(`"${sheet.name}" now needs an exact match`);
       fetchSpreadsheets();
     } catch (err: any) {
       toast.error(err.message);
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -241,6 +175,28 @@ export function SpreadsheetManager({ globalBotEmail }: { globalBotEmail?: string
                   {sheet.description && (
                     <p className="text-xs text-muted-foreground">{sheet.description}</p>
                   )}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {sheet.phone_column ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                        <ShieldCheck className="size-3" /> Private: phone-checked
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                        Anyone with the {sheet.reference_column} can see it
+                      </span>
+                    )}
+                    {sheet.match_type === 'contains' && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                        Partial matches allowed
+                        <button type="button" className="underline ml-1" onClick={() => setExact(sheet)}>Use exact match</button>
+                      </span>
+                    )}
+                    {sheet.last_check_ok === false && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 border border-red-500/20">
+                        <AlertCircle className="size-3" /> Last check failed. Open Edit to fix
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button variant="ghost" size="icon" className="size-8" onClick={() => openEdit(sheet)} title="Edit">
@@ -281,98 +237,13 @@ export function SpreadsheetManager({ globalBotEmail }: { globalBotEmail?: string
           ))}
 
           {showForm && (
-            <div className="border border-border rounded-xl p-5 space-y-5 bg-muted/20">
-              <div className="flex items-center justify-between">
-                <h4 className="font-bold text-foreground">{editingId ? 'Edit Spreadsheet' : 'Add New Spreadsheet'}</h4>
-                <Button variant="ghost" size="sm" onClick={resetForm} className="text-muted-foreground">Cancel</Button>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Name <span className="text-red-400">*</span></Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Products, Orders, Inventory"
-                  className="bg-muted border-border text-foreground"
-                />
-                <p className="text-[10px] text-muted-foreground/60">
-                  A friendly label so the AI knows what this spreadsheet contains. Customers will not see this.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Description <span className="text-muted-foreground/40">(recommended)</span></Label>
-                <Input
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="e.g. Search by Order ID — returns Status, Total, Delivery Date"
-                  className="bg-muted border-border text-foreground"
-                />
-                <p className="text-[10px] text-muted-foreground/60">
-                  Tells the AI what to search by and what data is available. Makes responses more accurate.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Google Sheet Link or Spreadsheet ID <span className="text-red-400">*</span></Label>
-                <Input
-                  value={form.spreadsheet_url}
-                  onChange={(e) => setForm({ ...form, spreadsheet_url: e.target.value })}
-                  placeholder="Paste Google Sheet URL or Spreadsheet ID"
-                  className="bg-muted border-border text-foreground"
-                />
-                <p className="text-[10px] text-muted-foreground/60">
-                  Paste the full browser URL (e.g. https://docs.google.com/spreadsheets/d/.../edit) or just the ID.
-                </p>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label className="text-muted-foreground">Sheet Tab Name</Label>
-                  <Input
-                    value={form.sheet_name}
-                    onChange={(e) => setForm({ ...form, sheet_name: e.target.value })}
-                    placeholder="Sheet1"
-                    className="bg-muted border-border text-foreground"
-                  />
-                  <p className="text-[10px] text-muted-foreground/60">
-                    The tab name inside the spreadsheet. Defaults to &quot;Sheet1&quot;.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-muted-foreground">Reference Column <span className="text-red-400">*</span></Label>
-                  <Input
-                    value={form.reference_column}
-                    onChange={(e) => setForm({ ...form, reference_column: e.target.value })}
-                    placeholder="e.g. Order ID, Phone Number, Student ID"
-                    className="bg-muted border-border text-foreground"
-                  />
-                  <p className="text-[10px] text-muted-foreground/60">
-                    The column the AI searches by (e.g. &quot;Order ID&quot;). Customers will be asked for this value.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Return Columns <span className="text-muted-foreground/40">(optional)</span></Label>
-                <Input
-                  value={form.return_columns}
-                  onChange={(e) => setForm({ ...form, return_columns: e.target.value })}
-                  placeholder="e.g. Status, Delivery Date, Total"
-                  className="bg-muted border-border text-foreground"
-                />
-                <p className="text-[10px] text-muted-foreground/60">
-                  Comma-separated list of columns the AI is allowed to share with customers. Leave blank to return all columns.
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={resetForm}>Cancel</Button>
-                <Button onClick={handleSave} disabled={saving}>
-                  {saving ? 'Saving...' : editingId ? 'Update Spreadsheet' : 'Add Spreadsheet'}
-                </Button>
-              </div>
-            </div>
+            <SpreadsheetForm
+              key={editingId || 'new'}
+              initial={editingSheet}
+              globalBotEmail={globalBotEmail}
+              onCancel={resetForm}
+              onSaved={() => { resetForm(); fetchSpreadsheets(); }}
+            />
           )}
         </CardContent>
       </Card>
@@ -407,7 +278,7 @@ export function SpreadsheetManager({ globalBotEmail }: { globalBotEmail?: string
           <div className="mt-4 p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 flex gap-2.5">
             <AlertCircle className="size-4 text-amber-500 shrink-0 mt-0.5" />
             <div className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
-              <strong>Tip:</strong> Use clear, unique reference columns (e.g. &quot;Order ID&quot; not &quot;Name&quot;). The AI works best when it can uniquely identify each row.
+              <strong>Tip:</strong> Use a unique reference column (e.g. &quot;Order ID&quot; or &quot;Student ID&quot;, not &quot;Name&quot;). For private data such as results or balances, also pick a <strong>phone column</strong> so each customer only ever sees their own row.
             </div>
           </div>
         </CardContent>

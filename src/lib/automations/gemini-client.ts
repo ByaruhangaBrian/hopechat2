@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { searchSheets } from '@/lib/integrations/google-sheets';
+import { getContactPhone, searchSheets } from '@/lib/integrations/google-sheets';
 import { supabaseAdmin } from '@/lib/automations/admin-client';
 import { logAIUsage, type AIUsageAction } from '@/lib/ai-usage';
 import { getCreditCost, checkCredits, consumeCredits, type CreditAction } from '@/lib/credits';
@@ -138,9 +138,6 @@ export async function generateGeminiResponse(
           .order('name');
 
         if (spreadsheets && spreadsheets.length > 0) {
-          const sheetList = spreadsheets.map(s =>
-            `"${s.name}"${s.description ? ` (${s.description})` : ''}`
-          ).join(', ');
           toolDescription = `The exact reference value the customer provided (e.g., "1002" or "DEF-1155"). Do NOT include the spreadsheet name, column name, or any extra words — just the value.`;
         } else if ((integration.config as any)?.reference_column) {
           const refCol = (integration.config as any).reference_column.trim();
@@ -243,11 +240,12 @@ export async function generateGeminiResponse(
             if (!gate.ok) {
               result = `The business has insufficient credits for a spreadsheet lookup (${gate.remaining} left, ${gate.required} required). Do NOT query the spreadsheet; politely tell the customer the data service is temporarily unavailable.`;
             } else {
-              const { text, apiCalled } = await searchSheets(businessId, query, spreadsheetName);
+              // Phone-checked sheets only return the sender's own rows.
+              const senderPhone = await getContactPhone(String(options.metadata?.contact_id ?? '').trim() || null);
+              const { text, billable } = await searchSheets(businessId, query, spreadsheetName, senderPhone);
               result = text;
-              // Bill only when the Google Sheets API actually ran. Errors after a
-              // real API call still count — Google invoiced the request.
-              if (apiCalled) {
+              // Bill only when sheet data was actually read; failed reads are free.
+              if (billable) {
                 const credit = await consumeCredits(businessId, 'spreadsheet_lookup', {
                   referenceId: String(options.metadata?.conversation_id ?? '').trim() || undefined,
                   contactId: String(options.metadata?.contact_id ?? '').trim() || null,

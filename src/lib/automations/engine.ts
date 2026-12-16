@@ -29,7 +29,8 @@ import { generateGeminiResponse } from './gemini-client'
 import { getOrSetCache } from '@/lib/whatsapp/gemini-cache'
 import { logHttpEvent } from '@/lib/logs/http-logs'
 import { decrypt } from '@/lib/whatsapp/encryption'
-import { lookupRow, SheetsNotConfiguredError } from '@/lib/integrations/google-sheets'
+import { getContactPhone, lookupRow } from '@/lib/integrations/google-sheets'
+import { normalizeCell } from '@/lib/integrations/sheet-match'
 import { consumeCredits, checkCredits } from '@/lib/credits'
 
 // ------------------------------------------------------------
@@ -982,24 +983,18 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         }
       }
 
-      let row: Record<string, string> | null
-      try {
-        row = await lookupRow(args.businessId, cfg.sheet_name, cfg.search_column, searchValue, cfg.spreadsheet_id)
-      } catch (err) {
-        // A throw after the API (e.g. column not found) means Google billed the
-        // values.get — bill it too. The only pre-API failure (no spreadsheet
-        // configured) is exempt.
-        if (!(err instanceof SheetsNotConfiguredError)) {
-          await chargeLookup()
-        }
-        throw err
-      }
+      // Failed reads (not configured, not shared, missing column) throw before
+      // any charge; only a lookup that actually read the sheet is billed.
+      const senderPhone = await getContactPhone(args.contactId)
+      const row = await lookupRow(args.businessId, cfg.sheet_name, cfg.search_column, searchValue, cfg.spreadsheet_id, senderPhone)
 
       await chargeLookup()
       if (!row) return `no row found for ${searchValue}`
       if (!args.context.vars) args.context.vars = {}
+      // Column names in the mapping match headers case- and space-insensitively.
+      const byName = new Map(Object.entries(row).map(([k, v]) => [normalizeCell(k), v]))
       for (const [colName, varName] of Object.entries(cfg.mapping || {})) {
-        args.context.vars[varName] = row[colName] || ''
+        args.context.vars[varName] = byName.get(normalizeCell(colName)) || ''
       }
       return `found row for ${searchValue}, mapped ${Object.keys(cfg.mapping || {}).length} variables`
     }
