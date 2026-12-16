@@ -50,7 +50,7 @@ export default function DocsBillingPage() {
               <b>Bulk broadcast</b> — 1 credit per recipient (WhatsApp).
             </span>,
             <span key="4">
-              <b>SMS broadcast</b> — 1 credit per SMS sent.
+              <b>SMS broadcast</b> — 2 credits per SMS sent.
             </span>,
             <span key="5">
               <b>Google Sheets data lookup</b> — 1 credit per spreadsheet query, charged only when a spreadsheet is actually read by the AI or an automation step.

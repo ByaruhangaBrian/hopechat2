@@ -156,7 +156,7 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
 
 - AI chat session = 1 credit
 - Interactive form / WhatsApp flow = 1 credit
-- SMS = 1 credit per message
+- SMS = 2 credits per message
 - Google Sheets lookup = 1 credit, only when a sheet is actually read
 - Completed test attempt = 1 credit (only when the person finishes)
 - Reading a past paper with AI to make test questions = a few credits per
@@ -357,7 +357,7 @@ get a receipt for every payment, and you can top up credits any time."
 
 Q: Can I send SMS too?
 A: "Yes. Bulk SMS runs from the same dashboard, so you can reach customers
-who aren't on WhatsApp. Each SMS uses 1 credit."
+who aren't on WhatsApp. Each SMS uses 2 credits."
 
 Q: Can customers book appointments?
 A: "Yes 📅 Connect your Cal.com account, set your hours, and share booking
