@@ -2,11 +2,13 @@
  * CSV helpers for bulk-importing test questions.
  *
  * Expected CSV format (header row required):
- *   question,option_a,option_b,option_c,option_d,correct_option,points
+ *   question,option_a,option_b,option_c,option_d,correct_option,points,explanation
  *
  * - `option_*` columns are flexible: any number of option columns are supported.
  * - `correct_option` is the letter of the correct answer (A, B, C …) or blank.
  * - `points` defaults to 1.
+ * - `explanation` is optional, found by its header ("explanation", "reason"
+ *   or "why") in any position; files without it import exactly as before.
  * - Rows with an empty question are skipped.
  * - The first row is treated as a header (and skipped) when it looks like one —
  *   a title row, the branded template, or any row whose cells are column
@@ -66,7 +68,11 @@ export interface ParsedQuestion {
   options: Array<{ key: string; label: string }>
   correct_answer: string | null
   points: number
+  /** shown after answering in practice mode; '' when the file has none */
+  explanation: string
 }
+
+const EXPLANATION_HEADER = /^\s*(explanation|reason|why)\b/i
 
 export function parseImportCsv(csv: string): ParsedQuestion[] {
   const clean = csv.replace(/^\uFEFF/, '')
@@ -76,11 +82,21 @@ export function parseImportCsv(csv: string): ParsedQuestion[] {
   // Detect a header row — if the first line looks like labels, skip it.
   const hasHeader = looksLikeHeaderRow(lines[0])
   const dataLines = hasHeader ? lines.slice(1) : lines
+  // The explanation column is matched by name, then taken out so the
+  // positional rules below (options…, correct, points) still hold.
+  const explanationCol = hasHeader
+    ? splitCsvLine(lines[0]).findIndex((c) => EXPLANATION_HEADER.test(c))
+    : -1
 
   const results: ParsedQuestion[] = []
 
   for (const line of dataLines) {
     const cells = splitCsvLine(line)
+    let explanation = ''
+    if (explanationCol > 0) {
+      explanation = (cells[explanationCol] ?? '').replace(/^["']|["']$/g, '').trim()
+      cells.splice(explanationCol, 1)
+    }
     const [questionRaw, ...rest] = cells
     const question = questionRaw.replace(/^["']|["']$/g, '').trim()
     if (!question) continue
@@ -104,7 +120,7 @@ export function parseImportCsv(csv: string): ParsedQuestion[] {
         ? correctLetter
         : null
 
-    results.push({ question, options, correct_answer: correctKey, points })
+    results.push({ question, options, correct_answer: correctKey, points, explanation })
   }
 
   return results
@@ -112,10 +128,10 @@ export function parseImportCsv(csv: string): ParsedQuestion[] {
 
 export function generateCsvTemplate(): string {
   const rows = [
-    'question,option_a,option_b,option_c,option_d,correct_option,points',
-    '"What is 2 + 2?","1","2","4","6","C","1"',
-    '"Capital of France?","London","Paris","Berlin","Rome","B","1"',
-    '"Which planet is closest to the Sun?","Venus","Earth","Mercury","Mars","C","1"',
+    'question,option_a,option_b,option_c,option_d,correct_option,points,explanation',
+    '"What is 2 + 2?","1","2","4","6","C","1","Two plus two makes four."',
+    '"Capital of Uganda?","Gulu","Kampala","Mbarara","Jinja","B","1","Kampala is the capital city."',
+    '"Which planet is closest to the Sun?","Venus","Earth","Mercury","Mars","C","1",""',
   ]
   return rows.join('\n')
 }

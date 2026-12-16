@@ -223,7 +223,7 @@ and pipelines. Broadcasts, flows and multimodal AI unlock on a paid plan.
   (e.g. TEST), picks their class, then their subject, and goes straight into
   the matching test. Teachers see a class-by-subject grid of which tests
   exist. Ways to add questions: type them, paste many from Word or WhatsApp,
-  import a CSV (all free), or upload a past paper as a PDF or photo and the
+  import a CSV with an optional explanation column (all free), or upload a past paper as a PDF or photo and the
   AI extracts the questions, answers and explanations for the teacher to
   check before saving (uses credits). Every question can be previewed as it
   looks on WhatsApp. Tests can also be sent by an automation or offered by

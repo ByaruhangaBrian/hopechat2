@@ -596,7 +596,7 @@ function CsvBox({ onParsed, onCancel }: { onParsed: (d: DraftQuestion[]) => void
           question: q.question,
           options: q.options,
           correct_answer: q.correct_answer,
-          explanation: "",
+          explanation: q.explanation,
           needs_review: !q.correct_answer,
         })),
       );
@@ -619,8 +619,8 @@ function CsvBox({ onParsed, onCancel }: { onParsed: (d: DraftQuestion[]) => void
       <div>
         <p className="text-sm font-semibold">Import from a spreadsheet</p>
         <p className="text-xs text-muted-foreground">
-          Columns: question, option_a, option_b, option_c, option_d, correct_option (A–D), points. Save from Excel or Google
-          Sheets as CSV.
+          Columns: question, option_a, option_b, option_c, option_d, correct_option (A–D), points, and an optional
+          explanation. Save from Excel or Google Sheets as CSV.
         </p>
       </div>
       <input

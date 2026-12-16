@@ -320,7 +320,7 @@ export function LandingPage() {
       desc: "Build practice drills or timed tests in minutes: type questions, paste them from Word, or upload a past paper and let AI pull the questions out. Students answer on WhatsApp, one question at a time, with automatic scoring.",
       points: [
         "Upload a past paper (PDF or photo): AI extracts the questions, answers and explanations for you to check",
-        "Paste many questions at once from Word or WhatsApp, or import a CSV",
+        "Paste many questions at once from Word or WhatsApp, or import a CSV with answers and explanations",
         "Practice mode shows right/wrong and a short explanation after each answer",
         "Timed test mode enforces a deadline and reports time used",
         "Preview every question exactly as students see it on WhatsApp",
