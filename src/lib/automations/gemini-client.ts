@@ -59,8 +59,8 @@ function isTransientGeminiError(error: any): boolean {
 }
 
 interface MessageContent {
-  role: 'user' | 'model' | 'function';
-  parts: { text?: string; functionCall?: any; functionResponse?: any }[];
+  role: 'user' | 'model';
+  parts: { text?: string; functionCall?: any; functionResponse?: any; thoughtSignature?: string; thought?: boolean }[];
 }
 
 /**
@@ -290,7 +290,15 @@ export async function generateGeminiResponse(
         }
 
         // Add the model's function call and our response to the conversation
-        contents.push({ role: 'model', parts: [{ functionCall }] });
+        // Send the model's turn back exactly as returned: its parts carry a
+        // thought_signature that Gemini now requires on function calls
+        // (rebuilding it from functionCall alone fails with 400).
+        const modelTurn = response.candidates?.[0]?.content;
+        contents.push(
+          modelTurn?.parts?.length
+            ? ({ role: 'model', parts: modelTurn.parts } as MessageContent)
+            : { role: 'model', parts: [{ functionCall }] },
+        );
         // Gemini only accepts 'user' and 'model' roles; a tool result is sent
         // back as a functionResponse part on a 'user' turn ('function' is
         // rejected with 400 INVALID_ARGUMENT, which silently dropped replies).
@@ -302,7 +310,7 @@ export async function generateGeminiResponse(
               response: { content: result }
             }
           }]
-        } as any);
+        });
 
         // Generate final response with tool results
         response = await ai.models.generateContent({

@@ -891,7 +891,7 @@ export async function buildSystemInstruction(
       systemInstruction += `- They named a specific test (e.g. "the Science test")? Offer that test.\n`;
       systemInstruction += `- Otherwise, offer the ENTRY screening test above — but to the customer, refer to it simply as "the test" or "a quick test". NEVER call it "Entry Screening" or say "screening test" to the customer. Do NOT list the tests or ask which test the customer wants.\n`;
       systemInstruction += `- No entry test exists? Offer the single best-matching active test, or ask only if no clear single fit.\n`;
-      systemInstruction += `NEVER start a test directly — always offer it via start_test, then confirm with the customer before it runs. Keep confirmation simple: e.g. "I can offer you a quick test to help you get started. Would you like to start now?"\n\n`;
+      systemInstruction += `NEVER start a test directly — always offer it via start_test, then confirm with the customer before it runs. Never ask "would you like to start the test?" in plain text without calling start_test in the same turn — the Start / Not now buttons only work after start_test. Keep confirmation simple: e.g. "I can offer you a quick test to help you get started. Would you like to start now?"\n\n`;
     }
   }
 
