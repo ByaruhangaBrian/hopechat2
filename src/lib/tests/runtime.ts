@@ -213,10 +213,11 @@ function sendTestQuestion(
   conversationId: string,
   contactId: string,
   question: TestQuestionRow,
+  position?: { index: number; total: number },
 ): Promise<void> {
-  // Long answers move into the body with letter-only buttons, so nothing
-  // reaches the student cut off (see formatQuestionForWhatsApp).
-  const formatted = formatQuestionForWhatsApp(question.question, question.options || [])
+  // Answers listed in the body ("A) …") with "Option A" buttons, plus a
+  // "Question 1 of 10" header (see formatQuestionForWhatsApp).
+  const formatted = formatQuestionForWhatsApp(question.question, question.options || [], position)
   return sendInteractive(
     userId,
     conversationId,
@@ -281,15 +282,16 @@ async function nudgeAndReaskQuestion(
   state: TestSessionState,
   question: TestQuestionRow,
   nudges: number,
+  position?: { index: number; total: number },
 ): Promise<void> {
   const { user_id, conversation_id } = state
-  const options = (question.options || []).filter((o) => o && o.key).map((o) => o.label)
-  const text = options.length
-    ? `I didn't get that. Please answer with one of: ${options.join(' / ')}.`
+  const keys = (question.options || []).filter((o) => o && o.key).map((o) => o.key)
+  const text = keys.length
+    ? `I didn't get that. Please tap an option, or reply ${keys.length > 1 ? `${keys.slice(0, -1).join(', ')} or ${keys[keys.length - 1]}` : keys[0]}.`
     : "I didn't get that. Please type your answer as text."
   await engineSendText({ userId: user_id, conversationId: conversation_id, contactId, text })
   if (nudges < 3) {
-    await sendTestQuestion(user_id, conversation_id, contactId, question)
+    await sendTestQuestion(user_id, conversation_id, contactId, question, position)
   }
 }
 
@@ -533,7 +535,7 @@ await db.from('user_sessions').upsert(
   if (firstField) {
     await sendIntroQuestion(userId, conversationId, contactId, firstField)
   } else if (questions.length > 0) {
-    await sendTestQuestion(userId, conversationId, contactId, questions[0])
+    await sendTestQuestion(userId, conversationId, contactId, questions[0], { index: 0, total: questions.length })
   }
 }
 
@@ -755,7 +757,10 @@ export async function handleTestReply(
 
     if (state.stage === 'question') {
       await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
-      await sendTestQuestion(state.user_id, state.conversation_id, contactId, questions[0])
+      await sendTestQuestion(state.user_id, state.conversation_id, contactId, questions[0], {
+        index: 0,
+        total: questions.length,
+      })
       return { handled: true }
     }
 
@@ -821,7 +826,10 @@ export async function handleTestReply(
       state.invalid_replies = (state.invalid_replies ?? 0) + 1
       if (messageId) state.last_message_id = messageId
       await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
-      await nudgeAndReaskQuestion(contactId, state, current, state.invalid_replies)
+      await nudgeAndReaskQuestion(contactId, state, current, state.invalid_replies, {
+        index: state.index,
+        total: questions.length,
+      })
       return { handled: true }
     }
     finalAnswer = tapped ? typed : matched!.key
@@ -843,9 +851,10 @@ export async function handleTestReply(
 
   // Practice mode reveals the answer inline; test mode stays silent.
   if (test.mode === 'practice') {
-    const verdict = correct ? 'Correct!' : `Incorrect. The correct answer is ${answerLabel(current)}.`
+    const verdict = correct ? '✅ *Correct!*' : `❌ *Not quite.* The correct answer is ${answerLabel(current)}.`
     const note = String(current.explanation ?? '').trim()
-    const body = note ? `${verdict}\n\n${note}` : verdict
+    const score = `📊 Score so far: *${state.answered.filter((a) => a.correct).length}/${state.answered.length}*`
+    const body = [verdict, note, score].filter(Boolean).join('\n\n')
     await engineSendText({
       userId: state.user_id,
       conversationId: state.conversation_id,
@@ -859,7 +868,10 @@ export async function handleTestReply(
     return { handled: true }
   }
 
-  await sendTestQuestion(state.user_id, state.conversation_id, contactId, questions[state.index])
+  await sendTestQuestion(state.user_id, state.conversation_id, contactId, questions[state.index], {
+    index: state.index,
+    total: questions.length,
+  })
   return { handled: true }
 }
 

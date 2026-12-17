@@ -18,18 +18,20 @@ export function WhatsAppQuestionPreview({
   total?: number;
   className?: string;
 }) {
-  const f = formatQuestionForWhatsApp(question, options);
+  const f = formatQuestionForWhatsApp(
+    question,
+    options,
+    typeof index === "number" && total ? { index, total } : undefined,
+  );
   return (
     <div className={cn("space-y-2", className)}>
       <div className="rounded-[1.25rem] bg-[#e9e3d3] p-3 dark:bg-[#1b2622]">
-        {typeof index === "number" && (
-          <p className="mb-1.5 text-center text-[10px] font-medium text-muted-foreground">
-            Question {index + 1}
-            {total ? ` of ${total}` : ""}
-          </p>
-        )}
         <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-[13px] leading-snug text-[#14261f] shadow-sm dark:bg-[#233631] dark:text-[#e6efe9]">
-          <p className="whitespace-pre-wrap">{f.body || "Your question appears here"}</p>
+          <p className="whitespace-pre-wrap">
+            {(f.body || "Your question appears here").split(/(\*[^*\n]+\*)/g).map((part, i) =>
+              /^\*[^*\n]+\*$/.test(part) ? <strong key={i}>{part.slice(1, -1)}</strong> : part,
+            )}
+          </p>
         </div>
         {f.kind === "buttons" ? (
           <div className="mt-1 max-w-[92%] space-y-1">
@@ -57,11 +59,6 @@ export function WhatsAppQuestionPreview({
           </div>
         )}
       </div>
-      {f.lettered && (
-        <p className="text-[11px] text-muted-foreground">
-          Some answers are too long for WhatsApp buttons, so they’re listed in the message and the buttons show letters.
-        </p>
-      )}
       {f.warnings.map((w) => (
         <p key={w} className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-400">
           <AlertTriangle className="mt-px size-3.5 shrink-0" /> {w}
