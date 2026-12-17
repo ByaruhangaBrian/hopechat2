@@ -94,8 +94,26 @@ export function TestLibraryScreen() {
       <section className="bento space-y-3 p-5">
         <div>
           <h2 className="app-title text-base">Tests by class and subject</h2>
-          <p className="text-xs text-muted-foreground">Tap an empty box to create the test for it.</p>
+          <p className="text-xs text-muted-foreground">
+            Tap an empty box to create the test for it. Students are only offered classes and subjects that have a Live
+            test.
+          </p>
         </div>
+        {(() => {
+          const routed = tests.filter((t) => !t.is_entry && t.route_rules && Object.keys(t.route_rules).length > 0);
+          const drafts = routed.filter((t) => !t.is_active).length;
+          if (routed.length === 0 || routed.length === drafts) {
+            return (
+              <p className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                {routed.length === 0
+                  ? "No tests are set up for the screening yet, so students who ask for a test will be told none are open."
+                  : "All your tests are Drafts, so students who ask for a test will be told none are open. Open a test and switch it to Live."}
+              </p>
+            );
+          }
+          return null;
+        })()}
         {screening.subjects.length === 0 || rows.length === 0 ? (
           <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
             Add your classes and subjects above to see the grid.

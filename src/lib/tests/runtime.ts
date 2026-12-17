@@ -3,6 +3,7 @@ import { engineSendText, engineSendInteractive } from '@/lib/automations/meta-se
 import { consumeCredits } from '@/lib/credits'
 import { getSessionTimeoutHours } from '@/lib/tests/settings'
 import { formatQuestionForWhatsApp } from '@/lib/tests/whatsapp-format'
+import { reachableOptions, routeMatches } from '@/lib/tests/routing'
 
 interface TestIntroField {
   key: string
@@ -79,6 +80,42 @@ function sortQuestions(rows: TestQuestionRow[]): TestQuestionRow[] {
 
 function introFieldsOf(test: { intro_fields?: unknown }): TestIntroField[] {
   return Array.isArray(test.intro_fields) ? (test.intro_fields as TestIntroField[]) : []
+}
+
+const NO_LIVE_TEST_TEXT =
+  "Sorry, there's no test open for that yet. Please check back later, or ask us which tests are available."
+
+function answersOf(introAnswers: Record<string, string>[]): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const item of introAnswers) for (const [k, v] of Object.entries(item)) out[k] = v
+  return out
+}
+
+/** Route rules of the business's LIVE routed tests (drafts are unreachable). */
+async function liveRouteRules(businessId: string, entryTestId: string): Promise<Record<string, string>[]> {
+  const { data } = await supabaseAdmin()
+    .from('tests')
+    .select('route_rules')
+    .eq('business_id', businessId)
+    .eq('is_active', true)
+    .not('route_rules', 'is', null)
+    .neq('id', entryTestId)
+  return (data ?? []).map((t) => (t.route_rules ?? {}) as Record<string, string>)
+}
+
+/**
+ * For an entry screening, narrow a choice question to the options that still
+ * lead to a live test — so students are never offered a class or subject
+ * whose test is a draft or missing (which used to loop forever).
+ */
+async function screeningField(
+  entryTest: { id: string; business_id: string; is_entry?: boolean | null },
+  field: TestIntroField | undefined,
+  introAnswers: Record<string, string>[],
+): Promise<TestIntroField | undefined> {
+  if (!field || entryTest.is_entry !== true || field.type !== 'choice' || !field.options?.length) return field
+  const rules = await liveRouteRules(entryTest.business_id, entryTest.id)
+  return { ...field, options: reachableOptions(field.key, field.options, answersOf(introAnswers), rules) }
 }
 
 /** A timed exam: mode 'test' with a duration. Practice tests are exempt. */
@@ -421,7 +458,7 @@ async function resolveUserAndConversation(businessId: string, contactId: string)
  */
 async function beginSession(
   contactId: string,
-  test: { id: string; business_id: string; title: string; start_message?: string | null; intro_fields?: unknown; test_questions?: unknown; mode?: string; duration_minutes?: number | null },
+  test: { id: string; business_id: string; title: string; start_message?: string | null; intro_fields?: unknown; test_questions?: unknown; mode?: string; duration_minutes?: number | null; is_entry?: boolean | null },
   opts: {
     entry_test_id?: string | null
     intro_answers?: Record<string, string>[]
@@ -442,6 +479,15 @@ async function beginSession(
   // Timed exams are once per phone number (based on completed attempts).
   if (await isAttemptBlocked(contactId, test)) {
     await engineSendText({ userId, conversationId, contactId, text: attemptLimitMessage(test.title) })
+    return
+  }
+
+  // Entry screening with nothing live behind it: say so instead of asking
+  // questions that can only dead-end.
+  const firstField = await screeningField(test, introFields[0], opts.intro_answers ?? [])
+  if (test.is_entry === true && firstField?.type === 'choice' && (firstField.options ?? []).length === 0) {
+    await supabaseAdmin().from('user_sessions').delete().eq('business_id', test.business_id).eq('contact_id', contactId)
+    await engineSendText({ userId, conversationId, contactId, text: NO_LIVE_TEST_TEXT })
     return
   }
 
@@ -484,8 +530,8 @@ await db.from('user_sessions').upsert(
     })
   }
 
-  if (introFields.length > 0) {
-    await sendIntroQuestion(userId, conversationId, contactId, introFields[0])
+  if (firstField) {
+    await sendIntroQuestion(userId, conversationId, contactId, firstField)
   } else if (questions.length > 0) {
     await sendTestQuestion(userId, conversationId, contactId, questions[0])
   }
@@ -659,7 +705,7 @@ export async function handleTestReply(
 
   // --- INTRO STAGE ---
   if (state.stage === 'intro') {
-    const field = introFields[state.index]
+    const field = await screeningField(test, introFields[state.index], state.intro_answers)
 
     if (field) {
       const typed = String(answerValue ?? '').trim()
@@ -703,17 +749,24 @@ export async function handleTestReply(
     // Entry test: the last intro answer triggers routing to the matching test.
     if (state.stage === 'question' && (isEntry || questions.length === 0)) {
       await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
-      await routeToTest(contactId, state, test, introFields)
+      await routeToTest(contactId, state, test)
       return { handled: true }
     }
 
-    await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
-
     if (state.stage === 'question') {
+      await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
       await sendTestQuestion(state.user_id, state.conversation_id, contactId, questions[0])
-    } else {
-      await sendIntroQuestion(state.user_id, state.conversation_id, contactId, introFields[state.index])
+      return { handled: true }
     }
+
+    const nextField = await screeningField(test, introFields[state.index], state.intro_answers)
+    if (isEntry && nextField?.type === 'choice' && (nextField.options ?? []).length === 0) {
+      await db.from('user_sessions').delete().eq('contact_id', contactId)
+      await engineSendText({ userId: state.user_id, conversationId: state.conversation_id, contactId, text: NO_LIVE_TEST_TEXT })
+      return { handled: true }
+    }
+    await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
+    if (nextField) await sendIntroQuestion(state.user_id, state.conversation_id, contactId, nextField)
     return { handled: true }
   }
 
@@ -819,7 +872,6 @@ async function routeToTest(
   contactId: string,
   state: TestSessionState,
   entryTest: any,
-  introFields: TestIntroField[],
 ): Promise<void> {
   const db = supabaseAdmin()
 
@@ -840,14 +892,7 @@ async function routeToTest(
     console.error('[tests/runtime] route lookup error:', error)
   }
 
-  const target = (candidates || []).find((t) => {
-    const rules = (t.route_rules || {}) as Record<string, string>
-    const matches = (wanted: string, given: string) =>
-      String(wanted).trim().toLowerCase() === String(given ?? '').trim().toLowerCase()
-    return (
-      Object.keys(rules).length > 0 && Object.entries(rules).every(([k, v]) => matches(v, answersObj[k]))
-    )
-  })
+  const target = (candidates || []).find((t) => routeMatches(t.route_rules as Record<string, string>, answersObj))
 
   if (!target) {
     const summary = state.intro_answers.map((a) => Object.values(a)[0] ?? '').join(', ') || 'your selections'
@@ -855,16 +900,11 @@ async function routeToTest(
       userId: state.user_id,
       conversationId: state.conversation_id,
       contactId,
-      text: `Sorry, we couldn't find a test matching ${summary}. Please start over.`,
+      text: `Sorry, there's no test open for ${summary} yet. Please check back later, or ask us which tests are available.`,
     })
-    // Re-ask the screening from the top.
-    state.stage = 'intro'
-    state.index = 0
-    state.intro_answers = []
-    await db.from('user_sessions').update({ session_data: state }).eq('contact_id', contactId)
-    if (introFields[0]) {
-      await sendIntroQuestion(state.user_id, state.conversation_id, contactId, introFields[0])
-    }
+    // End the screening. Restarting it here looped forever when the matching
+    // test was missing or still a draft.
+    await db.from('user_sessions').delete().eq('contact_id', contactId)
     return
   }
 
