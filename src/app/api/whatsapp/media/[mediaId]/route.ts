@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { mediaResponse } from '@/lib/whatsapp/media-response'
 
 export async function GET(
   request: Request,
@@ -10,9 +11,9 @@ export async function GET(
   try {
     const { mediaId } = await params
 
-    if (!mediaId) {
+    if (!/^\d+$/.test(mediaId ?? '')) {
       return NextResponse.json(
-        { error: 'Media ID is required' },
+        { error: 'Invalid media ID' },
         { status: 400 }
       )
     }
@@ -31,11 +32,11 @@ export async function GET(
       )
     }
 
-    // Fetch and decrypt WhatsApp config
+    // Fetch and decrypt WhatsApp config (RLS scopes to the business, so
+    // teammates can open media too, not only whoever connected the number)
     const { data: config, error: configError } = await supabase
       .from('whatsapp_config')
       .select('*')
-      .eq('user_id', user.id)
       .single()
 
     if (configError || !config) {
@@ -56,13 +57,11 @@ export async function GET(
       accessToken,
     })
 
-    return new Response(new Uint8Array(buffer), {
-      status: 200,
-      headers: {
-        'Content-Type': contentType || mediaInfo.mimeType || 'application/octet-stream',
-        'Cache-Control': 'public, max-age=86400',
-      },
-    })
+    return mediaResponse(
+      new Uint8Array(buffer),
+      contentType || mediaInfo.mimeType || 'application/octet-stream',
+      request.headers.get('range'),
+    )
   } catch (error) {
     console.error('Error in WhatsApp media GET:', error)
     return NextResponse.json(

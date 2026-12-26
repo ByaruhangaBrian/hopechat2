@@ -8,7 +8,8 @@ import { getOrSetCache, deleteCache } from './gemini-cache';
 import { runAutomationsForTrigger, resumeAutomationWithInteraction } from '@/lib/automations/engine';
 import { engineSendInteractive } from '@/lib/automations/meta-send';
 import { handleTestReply, handleFlowReply } from '@/lib/tests/runtime';
-import { isUnsupportedMessage, UNSUPPORTED_MESSAGE_TEXT } from '@/lib/whatsapp/unsupported';
+import { isUnsupportedMessage } from '@/lib/whatsapp/unsupported';
+import { describeInbound } from '@/lib/whatsapp/inbound-content';
 import { getBusinessSettings } from '@/lib/tests/settings';
 import { isWithinAiSchedule } from '@/lib/ai/schedule';
 import { detectEscalation, normalizeEscalationPolicy, recordEscalation, stripEscalationMarker } from '@/lib/ai/escalation';
@@ -33,6 +34,7 @@ interface WhatsAppMessage {
   sticker?: { id: string; mime_type: string };
   location?: { latitude: number; longitude: number; name?: string; address?: string };
   reaction?: { message_id: string; emoji: string };
+  button?: { text: string; payload?: string };
   context?: { id: string };
 }
 
@@ -134,7 +136,7 @@ export async function enqueueWhatsAppAiJobs(body: { entry?: WhatsAppWebhookEntry
           continue;
         }
 
-        const { conversationId, handledByTest, aiReplied } = saveResult;
+        const { conversationId, handledByTest, aiReplied, preview } = saveResult;
 
         // Phone/desktop alert for the team. Skipped for duplicates and
         // messages consumed by a running test session. No-op until VAPID
@@ -144,7 +146,7 @@ export async function enqueueWhatsAppAiJobs(body: { entry?: WhatsAppWebhookEntry
             businessId: config.business_id,
             conversationId,
             contactName,
-            text: isUnsupportedMessage(message) ? UNSUPPORTED_MESSAGE_TEXT : message.text?.body,
+            text: preview,
           });
         }
 
@@ -642,7 +644,7 @@ async function handleIncomingMessageSaving(
   contactName: string,
   userId: string,
   businessId: string
-): Promise<{ conversationId: string; handledByTest: boolean; aiReplied: boolean } | null> {
+): Promise<{ conversationId: string; handledByTest: boolean; aiReplied: boolean; preview: string } | null> {
   const db = supabaseAdmin();
   const senderPhone = normalizePhone(message.from);
 
@@ -692,16 +694,16 @@ async function handleIncomingMessageSaving(
   }
 
   const unsupported = isUnsupportedMessage(message);
-  const messageText = unsupported
-    ? UNSUPPORTED_MESSAGE_TEXT
-    : message.text?.body || selectedOptionTitle || (isInteractive ? '[Interaction Reply]' : '');
+  const content = describeInbound(message, selectedOptionTitle || (isInteractive ? '[Interaction Reply]' : ''));
 
   // 1. Save Message immediately to guarantee idempotency and drop duplicate retries from Meta
   if (message.id) {
     const { error: insertErr } = await db.from('messages').insert({
       conversation_id: conv.id,
       sender_type: 'customer',
-      content_text: messageText,
+      content_type: content.contentType,
+      content_text: content.text,
+      media_url: content.mediaUrl,
       message_id: message.id,
       status: 'delivered',
       created_at: new Date(Number(message.timestamp) * 1000).toISOString()
@@ -710,7 +712,7 @@ async function handleIncomingMessageSaving(
       // 23505 is PostgreSQL unique constraint violation on message_id
       if ((insertErr as any).code === '23505') {
         console.log('[ai-worker] Duplicate message received concurrently, skipping:', message.id);
-        return { conversationId: conv.id, handledByTest: true, aiReplied: false };
+        return { conversationId: conv.id, handledByTest: true, aiReplied: false, preview: content.preview };
       }
       console.error('[ai-worker] Message insert error:', insertErr);
     }
@@ -718,7 +720,9 @@ async function handleIncomingMessageSaving(
     await db.from('messages').insert({
       conversation_id: conv.id,
       sender_type: 'customer',
-      content_text: messageText,
+      content_type: content.contentType,
+      content_text: content.text,
+      media_url: content.mediaUrl,
       status: 'delivered',
       created_at: new Date(Number(message.timestamp) * 1000).toISOString()
     });
@@ -726,14 +730,14 @@ async function handleIncomingMessageSaving(
 
   // Update Conversation
   await db.from('conversations').update({
-    last_message_text: messageText,
+    last_message_text: content.preview,
     last_message_at: new Date().toISOString(),
     unread_count: 1
   }).eq('id', conv.id);
 
   // Unsupported message: saved and visible in the inbox, but no automations.
   if (unsupported) {
-    return { conversationId: conv.id, handledByTest: false, aiReplied: false };
+    return { conversationId: conv.id, handledByTest: false, aiReplied: false, preview: content.preview };
   }
 
   // 2. Test/Practice session resolution. Any interactive reply (or plain
@@ -789,7 +793,7 @@ async function handleIncomingMessageSaving(
         triggerType: 'new_message_received',
         contactId: contact.id,
         context: {
-          message_text: messageText,
+          message_text: content.typedText,
           conversation_id: conv.id,
         },
       });
@@ -799,7 +803,7 @@ async function handleIncomingMessageSaving(
     }
   }
 
-  return { conversationId: conv.id, handledByTest, aiReplied };
+  return { conversationId: conv.id, handledByTest, aiReplied, preview: content.preview };
 }
 
 /**
