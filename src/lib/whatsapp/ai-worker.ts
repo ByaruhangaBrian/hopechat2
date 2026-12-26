@@ -8,6 +8,7 @@ import { getOrSetCache, deleteCache } from './gemini-cache';
 import { runAutomationsForTrigger, resumeAutomationWithInteraction } from '@/lib/automations/engine';
 import { engineSendInteractive } from '@/lib/automations/meta-send';
 import { handleTestReply, handleFlowReply } from '@/lib/tests/runtime';
+import { isUnsupportedMessage, UNSUPPORTED_MESSAGE_TEXT } from '@/lib/whatsapp/unsupported';
 import { getBusinessSettings } from '@/lib/tests/settings';
 import { isWithinAiSchedule } from '@/lib/ai/schedule';
 import { detectEscalation, normalizeEscalationPolicy, recordEscalation, stripEscalationMarker } from '@/lib/ai/escalation';
@@ -143,8 +144,13 @@ export async function enqueueWhatsAppAiJobs(body: { entry?: WhatsAppWebhookEntry
             businessId: config.business_id,
             conversationId,
             contactName,
-            text: message.text?.body,
+            text: isUnsupportedMessage(message) ? UNSUPPORTED_MESSAGE_TEXT : message.text?.body,
           });
+        }
+
+        // Nothing readable to answer: the team is alerted, no AI reply.
+        if (isUnsupportedMessage(message)) {
+          continue;
         }
 
         // If the interaction was already handled by the workflow node manager,
@@ -685,7 +691,10 @@ async function handleIncomingMessageSaving(
     }
   }
 
-  const messageText = message.text?.body || selectedOptionTitle || (isInteractive ? '[Interaction Reply]' : '');
+  const unsupported = isUnsupportedMessage(message);
+  const messageText = unsupported
+    ? UNSUPPORTED_MESSAGE_TEXT
+    : message.text?.body || selectedOptionTitle || (isInteractive ? '[Interaction Reply]' : '');
 
   // 1. Save Message immediately to guarantee idempotency and drop duplicate retries from Meta
   if (message.id) {
@@ -721,6 +730,11 @@ async function handleIncomingMessageSaving(
     last_message_at: new Date().toISOString(),
     unread_count: 1
   }).eq('id', conv.id);
+
+  // Unsupported message: saved and visible in the inbox, but no automations.
+  if (unsupported) {
+    return { conversationId: conv.id, handledByTest: false, aiReplied: false };
+  }
 
   // 2. Test/Practice session resolution. Any interactive reply (or plain
   //    text while an intro prompt is pending) is consumed by the active
